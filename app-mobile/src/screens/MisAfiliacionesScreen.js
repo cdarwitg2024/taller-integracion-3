@@ -84,7 +84,7 @@ export default function MisAfiliacionesScreen({ onBack, nombreUsuario, usuarioId
         onBack={volver}
         backAccessibilityLabel={actual ? 'Volver a Mis afiliaciones' : 'Volver al perfil'}
       />
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <Text style={styles.cuenta}>{nombreUsuario ? `Cuenta activa: ${nombreUsuario}` : 'Tu cuenta de estudiante'}</Text>
         {perfil.estado === 'cargando' && <View><ActivityIndicator accessibilityLabel="Actualizando solicitudes" />
           <Text style={styles.description}>Actualizando el estado de tus solicitudes…</Text></View>}

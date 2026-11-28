@@ -5,7 +5,7 @@
  *
  * Se sustituyen la validación de sesión y las RPC de Supabase para comprobar
  * el contrato HTTP: JWT por request, alcance por cafetería, paginación,
- * saldo, retiro simulado, e idempotencia del comprobante.
+ * saldo, retiro simulado, traspaso a Wallet e idempotencia del comprobante.
  * La persistencia real se cubre en la integración con PostgreSQL desechable.
  */
 
@@ -40,6 +40,7 @@ const retiroSimulado = {
   ok: true, estado: 'confirmado', monto_clp: 500, referencia: 'ref-retiro',
   destino: 'Cuenta de prueba CoffeeFast (destino ficticio)', disponible_clp: 100,
 };
+const retiroWallet = { ...retiroSimulado, destino: 'Wallet de compras' };
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -112,6 +113,25 @@ test('retiro sin destino conserva el retiro simulado y valida el comprobante', a
   });
 });
 
+test('traspaso a Wallet usa su RPC con el JWT y conserva el mismo comprobante al reintentar', async () => {
+  rpc.mockResolvedValue({ data: retiroWallet, error: null, status: 200 });
+  const cuerpo = { monto_clp: 500, clave_idempotencia: 'wallet-1', destino: 'wallet' };
+  const primero = await auth(request(app).post('/api/afiliados/retiros')).send(cuerpo).expect(200);
+  const segundo = await auth(request(app).post('/api/afiliados/retiros')).send(cuerpo).expect(200);
+
+  expect(primero.body).toEqual({
+    monto_clp: 500, estado: 'confirmado', referencia: 'ref-retiro',
+    destino: 'Wallet de compras', disponible_clp: 100,
+  });
+  expect(segundo.body).toEqual(primero.body);
+  expect(rpc).toHaveBeenCalledTimes(2);
+  expect(rpc.mock.calls).toEqual([
+    ['traspasar_comisiones_a_wallet', { p_monto_clp: 500, p_clave_idempotencia: 'wallet-1' }],
+    ['traspasar_comisiones_a_wallet', { p_monto_clp: 500, p_clave_idempotencia: 'wallet-1' }],
+  ]);
+  expect(crearClienteAutenticado).toHaveBeenCalledWith(TOKEN);
+});
+
 test('un destino distinto de wallet o un cuerpo inválido no llaman a Supabase', async () => {
   await auth(request(app).post('/api/afiliados/retiros'))
     .send({ monto_clp: 500, clave_idempotencia: 'x', destino: 'cuenta' }).expect(400);
@@ -131,6 +151,19 @@ test.each([
   await auth(request(app).post('/api/afiliados/retiros'))
     .send({ monto_clp: 500, clave_idempotencia: 'retiro-1' })
     .expect(status, { error });
+});
+
+test('el límite de Wallet se informa como 422 y no se confunde con un 503', async () => {
+  rpc.mockResolvedValue({ data: null, error: { code: '22003' }, status: 500 });
+  await auth(request(app).post('/api/afiliados/retiros'))
+    .send({ monto_clp: 500, clave_idempotencia: 'wallet-1', destino: 'wallet' })
+    .expect(422, { error: 'limite_wallet' });
+});
+
+test('un comprobante de Wallet con destino incorrecto no se publica', async () => {
+  rpc.mockResolvedValue({ data: { ...retiroWallet, destino: 'Cuenta ficticia' }, error: null, status: 200 });
+  await auth(request(app).post('/api/afiliados/retiros'))
+    .send({ monto_clp: 500, clave_idempotencia: 'wallet-1', destino: 'wallet' }).expect(503);
 });
 
 test('las rutas administrativas, de oportunidades y de solicitudes quedan montadas', async () => {

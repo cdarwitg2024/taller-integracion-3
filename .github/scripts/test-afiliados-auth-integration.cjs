@@ -162,6 +162,17 @@ async function main() {
             ADD COLUMN qr_token text, ADD COLUMN codigo_retiro_diario text;
           GRANT SELECT ON public.usuarios, public.roles, public.pedidos, public.cafeteria_usuarios TO service_role;`);
       }
+      if (probarA06) {
+        sql(`CREATE TABLE public.wallets (
+          id bigserial PRIMARY KEY, usuario_id bigint UNIQUE NOT NULL REFERENCES public.usuarios(id),
+          saldo_actual integer NOT NULL DEFAULT 0 CHECK (saldo_actual >= 0),
+          moneda varchar(10) NOT NULL DEFAULT 'CLP', actualizado_en timestamptz DEFAULT now());
+          CREATE TABLE public.movimientos_wallet (
+            id bigserial PRIMARY KEY, wallet_id bigint NOT NULL REFERENCES public.wallets(id),
+            tipo varchar(50) NOT NULL CHECK (tipo IN ('recarga','compra','reembolso')),
+            monto integer NOT NULL, descripcion text NOT NULL);`);
+        sql(fs.readFileSync(path.join(root, 'database/fixes/traspasar_comisiones_a_wallet.sql'), 'utf8'));
+      }
     }
 
     docker(['run', '-d', '--name', names.auth, '--network', id, '-p', '127.0.0.1::9999',

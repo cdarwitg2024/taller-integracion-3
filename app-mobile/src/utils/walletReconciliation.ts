@@ -18,7 +18,7 @@
 /** Tipo mínimo que necesita la reconciliación (compatible con `Movimiento`). */
 export type MovimientoWallet = {
   id: string;
-  tipo: 'recarga' | 'compra' | 'reembolso';
+  tipo: 'recarga' | 'compra' | 'reembolso' | 'comision_afiliado';
   monto: number;
   descripcion: string;
   creado_en: string;

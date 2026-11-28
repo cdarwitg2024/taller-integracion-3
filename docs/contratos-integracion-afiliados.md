@@ -80,7 +80,27 @@ cuando se integre la operación de retiro. [Registro A11](mobile/validacion/A11-
 
 ### Saldo y retiro por el gateway (C15)
 
-Los gateways de Compose y Kubernetes dirigen `/api/afiliados` a `backend-node`. El backend valida el JWT de Supabase y ejecuta las RPC con la sesión del usuario.
+La app móvil envía `destino: "wallet"` para los traspasos nuevos. El gateway
+usa `traspasar_comisiones_a_wallet` con el JWT del estudiante. La
+[migración](../database/fixes/traspasar_comisiones_a_wallet.sql) registra el
+retiro de comisiones, abona la Wallet de compras y registra el movimiento
+`comision_afiliado` en una sola transacción. La misma cuenta, clave y monto
+recuperan el comprobante con `destino: "Wallet de compras"` y conservan un
+solo abono. Si la Wallet rechaza el importe, el gateway devuelve HTTP 422
+`limite_wallet` y el saldo de comisiones se conserva.
+
+Los clientes anteriores y los intentos guardados antes del cambio mantienen
+el contrato sin `destino`. Los retiros simulados históricos conservan su
+comprobante. La clave de un retiro simulado confirmado no puede reutilizarse
+para abonarlo a la Wallet. El traspaso genera saldo para comprar en CoffeeFast.
+
+Para habilitarlo en un entorno, aplicar la migración después de V14 y publicar
+`backend-node` antes de distribuir la app móvil que envía `destino: "wallet"`.
+La prueba funcional ejecuta el flujo con PostgreSQL desechable.
+En la validación local con Node.js 22.23.5, perder la respuesta a un abono de
+$500 CLP y repetir la solicitud conservó un solo movimiento de Wallet por
+$500 CLP. El ensayo de límite devolvió HTTP 422 y dejó intacto el saldo de
+comisiones. También se verificó el HTTP 409 al reutilizar una clave histórica.
 
 | Solicitud del estudiante | Respuesta |
 |---|---|

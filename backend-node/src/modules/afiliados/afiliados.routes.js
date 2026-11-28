@@ -294,7 +294,8 @@ router.post('/retiros', exigirSesion, async (req, res, next) => {
   try {
     res.set('Cache-Control', 'no-store');
     if (Object.keys(req.query).length || !esObjeto(req.body) ||
-        Object.keys(req.body).some(campo => !['monto_clp', 'clave_idempotencia'].includes(campo))) {
+        Object.keys(req.body).some(campo => !['monto_clp', 'clave_idempotencia', 'destino'].includes(campo)) ||
+        (Object.hasOwn(req.body, 'destino') && req.body.destino !== 'wallet')) {
       throw new HttpError(400, 'parametros_no_admitidos');
     }
 
@@ -307,7 +308,9 @@ router.post('/retiros', exigirSesion, async (req, res, next) => {
       throw new HttpError(422, 'clave_idempotencia_invalida');
     }
 
-    const { data, error, status } = await clienteAutenticado(req).rpc('registrar_retiro_simulado', {
+    const aWallet = req.body.destino === 'wallet';
+    const rpc = aWallet ? 'traspasar_comisiones_a_wallet' : 'registrar_retiro_simulado';
+    const { data, error, status } = await clienteAutenticado(req).rpc(rpc, {
       p_monto_clp: monto_clp,
       p_clave_idempotencia: clave_idempotencia,
     });
@@ -315,6 +318,7 @@ router.post('/retiros', exigirSesion, async (req, res, next) => {
       throw new HttpError(401, 'sesion_invalida');
     }
     if (status === 403 || error?.code === '42501') throw new HttpError(403, 'estudiante_requerido');
+    if (aWallet && error?.code === '22003') throw new HttpError(422, 'limite_wallet');
     if (error || status >= 400) throw new HttpError(503, 'No se pudo registrar el retiro');
 
     if (data?.ok === false) {
@@ -325,7 +329,7 @@ router.post('/retiros', exigirSesion, async (req, res, next) => {
     }
     if (data?.ok !== true || data.estado !== 'confirmado' || data.monto_clp !== monto_clp ||
         typeof data.referencia !== 'string' || !data.referencia ||
-        typeof data.destino !== 'string' || !data.destino ||
+        typeof data.destino !== 'string' || !data.destino || (aWallet && data.destino !== 'Wallet de compras') ||
         !Number.isFinite(data.disponible_clp) || data.disponible_clp < 0) {
       throw new HttpError(503, 'Respuesta de retiro inválida');
     }
