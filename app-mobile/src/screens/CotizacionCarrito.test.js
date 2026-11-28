@@ -8,6 +8,9 @@ import Button from '../components/Button';
 import Input from '../components/Input';
 import CartScreen from './CartScreen';
 
+jest.mock('../services/horarioRetiro', () => ({
+  consultarHorarioRetiro: async () => ({ desde: 8 * 60, hasta: 17 * 60 }),
+}));
 jest.mock('../lib/supabase', () => ({ supabase: { auth: { getSession: jest.fn() } } }));
 
 const producto = { id: 41, name: 'Café', price: 9000, quantity: 1, cafeteriaId: 7 };
@@ -42,6 +45,8 @@ const escribir = codigo => act(async () => tree.root.findByType(Input).props.onC
 const solicitudes = () => transporte.mock.calls.map(([, opciones]) => JSON.parse(opciones.body));
 
 beforeEach(async () => {
+  jest.useFakeTimers();
+  jest.setSystemTime(new Date('2026-01-15T12:00:00-03:00'));
   await AsyncStorage.clear();
   await AsyncStorage.setItem('@coffeefast/cart', JSON.stringify([producto]));
   process.env.EXPO_PUBLIC_API_URL = gateway;
@@ -54,6 +59,7 @@ beforeEach(async () => {
 afterEach(() => {
   if (tree) act(() => tree.unmount());
   tree = undefined;
+  jest.useRealTimers();
   global.fetch = fetchAnterior;
   if (urlAnterior === undefined) delete process.env.EXPO_PUBLIC_API_URL;
   else process.env.EXPO_PUBLIC_API_URL = urlAnterior;
@@ -71,7 +77,7 @@ test('cotiza sin código, muestra los tres importes exactos al aplicar y recotiz
   expect(texto()).toContain(`Descuento de afiliado | ${importe(1500)}`);
   expect(texto()).toContain(`Total cotizado | IVA incluido | ${importe(8500)}`);
   expect(texto()).toContain(importe(10000));
-  await act(async () => tree.root.findByProps({ accessibilityLabel: 'Retirar lo antes posible' }).props.onPress());
+  await act(async () => tree.root.findAll(nodo => !nodo.props.disabled && nodo.props.accessibilityLabel?.startsWith('Retiro ') && typeof nodo.props.onPress === 'function')[0].props.onPress());
   expect(boton('Proceder al Pago').props.disabled).toBe(false);
   await pulsar('Proceder al Pago');
   expect(confirmarCompra).toHaveBeenLastCalledWith(expect.objectContaining({ codigo: 'NORTE', totalAceptado: 8500 }));
@@ -125,7 +131,7 @@ test.each([
   expect(texto()).toContain('Total estimado');
   expect(texto()).not.toContain('Total cotizado');
   expect(texto()).toContain(mensaje);
-  await act(async () => tree.root.findByProps({ accessibilityLabel: 'Retirar lo antes posible' }).props.onPress());
+  await act(async () => tree.root.findAll(nodo => !nodo.props.disabled && nodo.props.accessibilityLabel?.startsWith('Retiro ') && typeof nodo.props.onPress === 'function')[0].props.onPress());
   expect(boton('Proceder al Pago').props.disabled).toBe(true);
   await pulsar('Quitar');
   expect(texto()).toContain(importe(11000));
