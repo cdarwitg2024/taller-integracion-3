@@ -164,6 +164,10 @@ se aplica después de C03 y de la regla de beneficio por comprador y código.
 La cotización y el pago rechazan `codigo_propio`, conservan la cafetería
 de origen y cuentan solo pedidos atribuidos vigentes. El pago bloquea la
 afiliación antes de cotizar para conciliar el tope incluso con compras simultáneas.
+En escritorio, **Promociones → Condiciones de campaña** muestra ambos valores
+de la campaña de carrito completo seleccionada. **Ver condiciones** abre un
+detalle de solo lectura con las tasas y la vigencia de la versión actual, los
+límites vigentes y el registro de aceptación.
 
 Ana envía su sesión desde móvil. La cotización calcula el precio vigente sin cobrar ni consumir el beneficio.
 

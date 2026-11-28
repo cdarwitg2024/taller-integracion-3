@@ -1018,6 +1018,7 @@ test('el servicio de escritorio conserva las columnas de public.campanas', async
     'tasa_descuento', 'tasa_descuento_oferta', 'tasa_comision', 'vigencia_desde', 'vigencia_hasta',
     'confirmada_por_dueno', 'fecha_confirmacion', 'usuario_confirma_id',
     'version_confirmada', 'creado_en', 'actualizado_en',
+    'usos_maximos_por_comprador', 'tope_comision_clp',
   ]) {
     assert.match(seleccion, new RegExp(`\\b${campo}\\b`), `falta ${campo}`);
   }
@@ -1070,6 +1071,52 @@ test('muestra descuento normal, oferta y comisión; NULL no se convierte en cero
   assert.match(h.texto(), /10,25/);
   assert.doesNotMatch(h.texto(), /0,00%/);
   assert.doesNotMatch(h.texto(), /4,50/);
+});
+
+test('muestra los usos y el tope vigentes de la campaña seleccionada', async t => {
+  const h = await montarCond(t);
+  const valor = etiqueta => h.tree.root.findAllByType('Typography')
+    .find(nodo => nodo.children.includes(`${etiqueta}: `)).findByType('strong').children.join('');
+  assert.equal(valor('Usos por comprador'), '1');
+  assert.equal(valor('Tope por afiliado'), 'Sin tope');
+
+  h.service.obtenerCampanaVigente = async () => campanaCond({ usos_maximos_por_comprador: 2, tope_comision_clp: 50000 });
+  await h.emitir();
+  assert.equal(valor('Usos por comprador'), '2');
+  assert.equal(valor('Tope por afiliado'), '$50.000');
+
+  h.service.obtenerCampanaVigente = async () => campanaCond({ usos_maximos_por_comprador: 2, tope_comision_clp: 0 });
+  await h.emitir();
+  assert.equal(valor('Tope por afiliado'), '$0');
+});
+
+test('Ver condiciones abre el detalle de solo lectura y muestra el estado de aceptación', async t => {
+  const h = await montarCond(t);
+  const campaña = campanaCond({ usos_maximos_por_comprador: 2, tope_comision_clp: 50000 });
+  h.service.obtenerCampanaVigente = async () => campaña;
+  let confirmaciones = 0;
+  h.service.confirmarCondiciones = async () => { confirmaciones++; };
+  await h.emitir();
+  assert.equal(h.tree.root.findAllByType('Dialog').length, 0);
+
+  await act(async () => h.tree.root.findAllByType('Button').find(boton => boton.children.includes('Ver condiciones')).props.onClick());
+  const leerTexto = nodo => typeof nodo === 'string' ? nodo : nodo.children.map(leerTexto).join('');
+  const detalle = () => leerTexto(h.tree.root.findByType('Dialog').findByType('DialogContent'));
+  for (const esperado of [/Versión 1\.0/, /10,25/, /4,50%/, /2,75/, /Vigencia/, /Límites vigentes/, /\$50\.000/, /cafetería que creó/, /Pendiente de aceptación/]) {
+    assert.match(detalle(), esperado);
+  }
+  assert.match(detalle(), /Usos máximos por comprador y código: 2/);
+  assert.equal(h.checkbox().props.checked, false);
+  assert.equal(confirmaciones, 0);
+
+  const fecha = new Date().toISOString();
+  h.service.obtenerCampanaVigente = async () => aceptadaCond({ ...campaña, fecha_confirmacion: fecha });
+  await h.emitir();
+  assert.match(detalle(), /Condiciones aceptadas/);
+  assert.match(detalle(), /Fecha de confirmación/);
+  await act(async () => h.tree.root.findByType('DialogActions').findByType('Button').props.onClick());
+  assert.equal(h.tree.root.findAllByType('Dialog').length, 0);
+  assert.equal(confirmaciones, 0);
 });
 
 test('el validador del formulario devuelve errores por campo sin descartar valores válidos', () => {
