@@ -1,8 +1,9 @@
 'use strict';
 
 const { Router } = require('express');
-const { auth, HttpError } = require('@coffeefaster/shared');
-const crearClienteAutenticado = require('@coffeefaster/shared/src/cliente-autenticado');
+const { HttpError } = require('../../utils/httpError');
+const { crearClienteAutenticado } = require('../../lib/supabaseSesion');
+const { exigirSesion } = require('./sesion.middleware');
 
 const SOLICITUDES = '/cafeterias/:cafeteriaId/campanas/:campanaId/solicitudes';
 const ERRORES_SQL = {
@@ -67,7 +68,7 @@ async function listarPagina(req, rpc, args, transformar) {
 }
 
 function conSesion(manejar, admitePaginacion = false) {
-  return [auth.exigirAuth, async (req, res, next) => {
+  return [exigirSesion, async (req, res, next) => {
     try {
       if (!admitePaginacion && Object.keys(req.query).length) throw new HttpError(400, 'parametros_no_admitidos');
       res.set('Cache-Control', 'no-store');

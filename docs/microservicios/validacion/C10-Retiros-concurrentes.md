@@ -9,7 +9,7 @@ el retiro confirmado. La prueba admite que gane cualquiera de las solicitudes.
 ## Entorno y reproducción
 
 En Windows, con Docker Desktop, Node.js 22 y las dependencias de
-`ms-afiliados` instaladas, ejecutar desde la raíz. El runner levanta y elimina
+`backend-node` instaladas, ejecutar desde la raíz. El runner levanta y elimina
 PostgreSQL 15, Supabase Auth, PostgREST y Nginx desechables y ejecuta el
 servicio real. Usa el checkout vecino de `db_CoffeeFaster` en
 `c595eccb70f5d59e82d30ded1c662ce5b80c2d14` para instalar V12, V13 y V14.

@@ -14,25 +14,12 @@ const fs = require('fs');
 const path = require('path');
 const request = require('supertest');
 const app = require('../src/app');
-const crearCliente = require('@coffeefaster/shared/src/cliente-autenticado');
+const { crearClienteAutenticado: crearCliente } = require('../src/lib/supabaseSesion');
 
-jest.mock('@coffeefaster/shared/src/cliente-autenticado', () => jest.fn());
-jest.mock('@coffeefaster/shared', () => {
-  const shared = jest.requireActual('@coffeefaster/shared');
-  return {
-    ...shared,
-    auth: {
-      exigirAuth(req, res, next) {
-        const token = req.get('Authorization')?.replace(/^Bearer /, '');
-        const sesion = sesiones[token];
-        if (!token || !sesion) return res.status(401).json({ error: 'sesion_invalida' });
-        req.accessToken = token;
-        req.user = { id: token, activo: true };
-        return next();
-      },
-    },
-  };
-});
+jest.mock('../src/lib/supabaseSesion', () => ({
+  crearClienteAutenticado: jest.fn(),
+  usuarioDeToken: jest.fn(async token => ({ data: { user: sesiones[token] ? { id: token } : null } })),
+}));
 
 const sesiones = {
   'sesion-dueno-7': { cafeteria: 7, rol: 'dueno', usuarioId: 1 },
@@ -593,12 +580,13 @@ describe('administración de campañas sobre public.campanas', () => {
     expect(respuesta.body).not.toHaveProperty('id');
   });
 
-  test('los dos gateways exponen /api/afiliados hacia ms-afiliados', () => {
-    const compose = fs.readFileSync(path.resolve(__dirname, '../../gateway/nginx.conf'), 'utf8');
-    const k8s = fs.readFileSync(path.resolve(__dirname, '../../../k8s-next/gateway/nginx.conf'), 'utf8');
-    for (const configuracion of [compose, k8s]) {
-      expect(configuracion).toMatch(/location\s+\/api\/afiliados\s*\{/);
-      expect(configuracion).toMatch(/location\s+\/api\/afiliados\s*\{[^}]*ms-afiliados[^;]*:3006/);
+  test('Compose y Kubernetes llevan afiliados a backend-node', () => {
+    const compose = fs.readFileSync(path.resolve(__dirname, '../../Microservices/gateway/nginx.conf'), 'utf8');
+    const k8s = fs.readFileSync(path.resolve(__dirname, '../../k8s-next/gateway/nginx.conf'), 'utf8');
+    const configMap = fs.readFileSync(path.resolve(__dirname, '../../k8s-next/gateway/configmap.yaml'), 'utf8');
+    expect(compose).toMatch(/location\s+\/api\/afiliados\s*\{[^}]*backend-node:3000/);
+    for (const configuracion of [k8s, configMap]) {
+      expect(configuracion).toMatch(/location\s+\/api\/afiliados\s*\{[^}]*backend-node\.student-cdarwitg\.svc\.cluster\.local:3000/);
     }
   });
 });

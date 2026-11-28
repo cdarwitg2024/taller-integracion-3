@@ -9,8 +9,9 @@
  */
 
 const router = require('express').Router();
-const { auth, HttpError } = require('@coffeefaster/shared');
-const crearClienteAutenticado = require('@coffeefaster/shared/src/cliente-autenticado');
+const { HttpError } = require('../../utils/httpError');
+const { crearClienteAutenticado } = require('../../lib/supabaseSesion');
+const { exigirSesion } = require('./sesion.middleware');
 
 const CAMPOS_PORCENTAJE = ['descuento_normal_pct', 'descuento_oferta_pct', 'comision_pct'];
 const CAMPOS_FECHA = ['inicio', 'fin'];
@@ -209,7 +210,7 @@ function administrar(alta) {
   };
 }
 
-router.get('/cafeterias/:cafeteriaId/campanas/administracion', auth.exigirAuth, async (req, res, next) => {
+router.get('/cafeterias/:cafeteriaId/campanas/administracion', exigirSesion, async (req, res, next) => {
   try {
     const cafeteriaId = validarId(req.params.cafeteriaId);
     const { data, error } = await clienteAutenticado(req).rpc('listar_campanas_afiliados', {
@@ -232,7 +233,7 @@ router.get('/cafeterias/:cafeteriaId/campanas/administracion', auth.exigirAuth, 
 });
 
 // La RPC oficial (BD 0023 + 0024) resuelve identidad, rol y vigencia.
-router.get('/cafeterias/:cafeteriaId/campanas', auth.exigirAuth, async (req, res, next) => {
+router.get('/cafeterias/:cafeteriaId/campanas', exigirSesion, async (req, res, next) => {
   try {
     const cafeteriaId = validarId(req.params.cafeteriaId);
     if (Object.keys(req.query).length) {
@@ -258,10 +259,10 @@ router.get('/cafeterias/:cafeteriaId/campanas', auth.exigirAuth, async (req, res
   }
 });
 
-router.post('/cafeterias/:cafeteriaId/campanas', auth.exigirAuth, administrar(true));
-router.patch('/cafeterias/:cafeteriaId/campanas/:campanaId', auth.exigirAuth, administrar(false));
+router.post('/cafeterias/:cafeteriaId/campanas', exigirSesion, administrar(true));
+router.patch('/cafeterias/:cafeteriaId/campanas/:campanaId', exigirSesion, administrar(false));
 
-router.get('/saldo', auth.exigirAuth, async (req, res, next) => {
+router.get('/saldo', exigirSesion, async (req, res, next) => {
   try {
     res.set('Cache-Control', 'no-store');
     if (Object.keys(req.query).length) {
@@ -289,7 +290,7 @@ router.get('/saldo', auth.exigirAuth, async (req, res, next) => {
   }
 });
 
-router.post('/retiros', auth.exigirAuth, async (req, res, next) => {
+router.post('/retiros', exigirSesion, async (req, res, next) => {
   try {
     res.set('Cache-Control', 'no-store');
     if (Object.keys(req.query).length || !esObjeto(req.body) ||
@@ -338,5 +339,8 @@ router.post('/retiros', auth.exigirAuth, async (req, res, next) => {
 
 router.use(require('./solicitudes.routes')({ validarId, esObjeto }));
 router.use(require('./cotizaciones.routes'));
+router.use((error, _req, _res, next) => {
+  next(error instanceof HttpError ? error : new HttpError(503, 'Servicio no disponible'));
+});
 
 module.exports = router;

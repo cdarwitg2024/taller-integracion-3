@@ -130,8 +130,7 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
-      - run: npm ci --prefix Microservices/ms-afiliados
-      - run: ln -s ../ms-afiliados/node_modules Microservices/shared/node_modules
+      - run: npm ci --prefix backend-node
       - name: C03 through gateway, real Auth JWTs, PostgREST, RPC and RLS
         env:
           TEST_AUTH_IMAGE: supabase/gotrue:v2.197.0
@@ -172,7 +171,7 @@ jobs:
           exit 1
       - run: npm ci --prefix Microservices/ms-pedidos
       - run: npm ci --prefix Microservices/ms-cafeterias
-      - run: npm ci --prefix Microservices/ms-afiliados
+      - run: npm ci --prefix backend-node
       - run: ln -s ../ms-pedidos/node_modules Microservices/shared/node_modules
       - run: npm ci --prefix app-mobile
       - name: A05, A06, A10, A12, A13, A15, C05 and C15 through gateway, real Auth JWTs, PostgreSQL and RLS

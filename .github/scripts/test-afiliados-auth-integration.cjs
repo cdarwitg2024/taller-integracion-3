@@ -1,4 +1,5 @@
-// C03: gateway nginx -> Express real -> Auth/GoTrue y PostgREST reales -> RLS/RPC.
+// C03/C05/C15: gateway nginx -> backend-node (rutas de afiliados migradas)
+// -> Auth/GoTrue y PostgREST reales -> RLS/RPC.
 // Todos los recursos y cuentas se crean en contenedores desechables. Sin .env ni Cloud.
 'use strict';
 const fs = require('node:fs');
@@ -205,8 +206,12 @@ async function main() {
     server = { proxy: supabaseProxy };
     process.env.SUPABASE_URL = `http://127.0.0.1:${supabaseProxy.address().port}`;
     process.env.SUPABASE_PUBLISHABLE_KEY = anon;
-    delete process.env.SUPABASE_SERVICE_KEY; delete process.env.SUPABASE_KEY; delete process.env.SUPABASE_ANON_KEY;
-    const afiliadosApp = require(path.join(root, 'Microservices/ms-afiliados/src/app'));
+    // Vaciar en lugar de borrar: backend-node carga .env con dotenv y no debe
+    // reemplazar estas claves por las de un entorno real durante la prueba.
+    process.env.SUPABASE_SERVICE_KEY = '';
+    process.env.SUPABASE_KEY = '';
+    process.env.SUPABASE_ANON_KEY = '';
+    const afiliadosApp = require(path.join(root, 'backend-node/src/app'));
     if (probarC13) process.env.SUPABASE_SERVICE_KEY = claveApi('service_role');
     const pedidosApp = probarA06 || probarC13 ? require(path.join(root, 'Microservices/ms-pedidos/src/app')) : null;
     const cafeteriasApp = probarA06 ? require(path.join(root, 'Microservices/ms-cafeterias/src/app')) : null;
@@ -218,7 +223,8 @@ async function main() {
     server.app = await new Promise(resolve => { const listener = app.listen(0, '0.0.0.0', () => resolve(listener)); });
     // Usa las reglas reales del gateway; solo sustituye los destinos para aislar la prueba.
     let nginx = fs.readFileSync(path.join(root, 'Microservices/gateway/nginx.conf'), 'utf8')
-      .replace(/http:\/\/ms-(afiliados|pedidos|menus|cafeterias):\d+/g, `http://host.docker.internal:${server.app.address().port}`);
+      .replace(/http:\/\/(?:backend-node|ms-(?:pedidos|menus|cafeterias)):\d+/g,
+        `http://host.docker.internal:${server.app.address().port}`);
     nginx = nginx.replace('  location / {', `  location /auth/v1/ { proxy_pass http://${names.auth}:9999/; }
       location /rest/v1/ { proxy_pass http://${names.rest}:3000/; }
       location / {`);
@@ -228,7 +234,7 @@ async function main() {
       process.env.TEST_GATEWAY_IMAGE || 'nginx:1.27-alpine']);
     const base = `http://127.0.0.1:${portOf(names.gateway, 80)}`;
     await waitFor('Gateway', async () => (await fetch(`${base}/gateway/health`, { signal: AbortSignal.timeout(2000) })).ok);
-    console.log('PREPARADO: gateway nginx y ms-afiliados reales');
+    console.log('PREPARADO: gateway nginx y backend-node reales');
 
     async function call(url, token, method = 'GET', body) {
       const response = await fetch(base + url, { method, headers: {

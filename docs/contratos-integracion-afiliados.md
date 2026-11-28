@@ -80,6 +80,8 @@ cuando se integre la operación de retiro. [Registro A11](mobile/validacion/A11-
 
 ### Saldo y retiro por el gateway (C15)
 
+Los gateways de Compose y Kubernetes dirigen `/api/afiliados` a `backend-node`. El backend valida el JWT de Supabase y ejecuta las RPC con la sesión del usuario.
+
 | Solicitud del estudiante | Respuesta |
 |---|---|
 | `GET /api/afiliados/saldo` | `200` con `pendiente_clp`, `disponible_clp` y `retirado_clp` de V12. |

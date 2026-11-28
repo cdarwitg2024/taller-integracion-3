@@ -102,7 +102,7 @@ Las guías de operación, investigaciones y evidencias de validación se agrupan
 
 ### Guías
 
-- [Backend legacy de CoffeeFast](backend-node/guias/README.md)
+- [Backend de CoffeeFast y retiro de ms-afiliados](backend-node/guias/README.md)
 
 ### Investigación
 

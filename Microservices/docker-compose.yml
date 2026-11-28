@@ -28,7 +28,7 @@ services:
         condition: service_healthy
       ms-pedidos:
         condition: service_healthy
-      ms-afiliados:
+      backend-node:
         condition: service_healthy
     networks:
       - cf-ms
@@ -111,29 +111,36 @@ services:
     networks:
       - cf-ms
 
-  # ------------------------------------------------------------- ms-afiliados
-  ms-afiliados:
+  # ------------------------------------------------------------ backend-node
+  # Destino actual de /api/afiliados. Reutiliza las RPC y RLS de Supabase con
+  # el JWT de cada usuario; no usa service_role en esas rutas.
+  backend-node:
     build:
-      context: .
-      dockerfile: ms-afiliados/Dockerfile
-    image: coffeefaster/ms-afiliados:local
+      context: ../backend-node
+      dockerfile: Dockerfile
+    image: coffeefaster/backend-node:local
+    container_name: cf-backend-node
     restart: unless-stopped
+    env_file:
+      - .env
     environment:
-      PORT: 3006
+      PORT: 3000
       SUPABASE_URL: ${SUPABASE_URL}
       SUPABASE_PUBLISHABLE_KEY: ${SUPABASE_PUBLISHABLE_KEY}
+      SUPABASE_SERVICE_KEY: ${SUPABASE_SERVICE_KEY}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:
-      - "127.0.0.1:${MS_AFILIADOS_PORT:-3006}:3006"
+      - "127.0.0.1:${BACKEND_NODE_PORT:-3000}:3000"
     healthcheck:
-      test: ["CMD", "node", "-e", "require('http').get('http://127.0.0.1:3006/health',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"]
+      test: ["CMD", "node", "-e", "require('http').get('http://127.0.0.1:3000/health',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"]
       interval: 10s
       timeout: 3s
       retries: 5
       start_period: 5s
     networks:
       - cf-ms
+
 
 networks:
   cf-ms:

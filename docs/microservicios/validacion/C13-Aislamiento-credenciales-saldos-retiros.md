@@ -4,7 +4,7 @@
 
 ## Reproducción
 
-1. Usar Node.js 22, Docker Desktop y las dependencias instaladas de `ms-afiliados`
+1. Usar Node.js 22, Docker Desktop y las dependencias instaladas de `backend-node`
    y `ms-pedidos`. El runner usa las migraciones del checkout vecino de
    `db_CoffeeFaster` o el directorio indicado en `COFFEEFAST_DB_MIGRATIONS`.
 2. Ejecutar desde la raíz. El escenario crea dos estudiantes ficticios, uno en
