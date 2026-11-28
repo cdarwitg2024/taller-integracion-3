@@ -157,6 +157,14 @@ el rechazo SQL de atribuciones nuevas; no ejecuta un checkout con código desact
 
 ## 3. Cotización y compra
 
+El dueño puede configurar `tope_comision_clp` por afiliado y campaña (`null`
+permite comisión sin tope) y `usos_maximos_por_comprador` (entero positivo,
+por defecto `1`). La [migración de límites](../database/fixes/limites_campanas_afiliados.sql)
+se aplica después de C03 y de la regla de beneficio por comprador y código.
+La cotización y el pago rechazan `codigo_propio`, conservan la cafetería
+de origen y cuentan solo pedidos atribuidos vigentes. El pago bloquea la
+afiliación antes de cotizar para conciliar el tope incluso con compras simultáneas.
+
 Ana envía su sesión desde móvil. La cotización calcula el precio vigente sin cobrar ni consumir el beneficio.
 
 ```http

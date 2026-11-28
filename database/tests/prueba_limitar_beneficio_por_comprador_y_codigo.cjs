@@ -270,6 +270,41 @@ temporal('v07', async ({ sql, sqlAsync }) => {
     'APROBADO: compra previa sin código, dos códigos por comprador, ' +
     'concurrencia con un solo débito y recompra tras reembolso total.'
   );
+
+  sql(fs.readFileSync(path.join(__dirname, '../fixes/administrar_campanas_afiliados.sql'), 'utf8'));
+  sql(fs.readFileSync(path.join(__dirname, '../fixes/limites_campanas_afiliados.sql'), 'utf8'));
+  const configurar = (usuario, cambios) => JSON.parse(sql(sesion(usuario) +
+    `SELECT public.administrar_campana_afiliados(1, 1, '${JSON.stringify(cambios)}'::jsonb);`));
+  const deComprador = (usuario, codigo = "'CAFE-11'") => JSON.parse(sql(sesion(usuario) + cotizar(codigo)));
+  const totalComision = () => Number(sql(`SELECT sum(monto_clp) FROM movimientos_comision
+    WHERE afiliacion_id=104 AND tipo='comision' AND estado<>'revertida'`));
+
+  assert.equal(deComprador(10).motivo, 'beneficio_usado');
+  assert.equal(deComprador(11).motivo, 'codigo_propio');
+  const propia = compra(11, 'limite-codigo-propio', "'CAFE-11'", 1000);
+  assert.equal(propia.motivo, 'codigo_propio');
+  assert.equal(propia.cobrado, false);
+  const tope = totalComision() + 30;
+  assert.throws(() => configurar(10, { tope_comision_clp: tope }), /sin_acceso_cafeteria/);
+  const configurada = configurar(1, { tope_comision_clp: tope, usos_maximos_por_comprador: 2 });
+  assert.equal(configurada.tope_comision_clp, tope);
+  assert.equal(configurada.usos_maximos_por_comprador, 2);
+  assert.equal(deComprador(10).comision, 30);
+  sql("INSERT INTO public.productos(id, cafeteria_id, nombre, precio, stock) VALUES(402, 1, 'Otro producto de prueba', 1000, 100);");
+  const dosCompras = await Promise.all([10, 13].map(async usuario =>
+    JSON.parse(await sqlAsync(sesion(usuario) + pagar(`limite-concurrente-${usuario}`, 850, "'CAFE-11'",
+      usuario === 10 ? items : '[{"producto_id":402,"cantidad":1}]')))));
+  assert.ok(dosCompras.every(resultado => resultado.ok && resultado.total_pagado === 850));
+  assert.deepEqual(dosCompras.map(resultado => resultado.comision).sort((a, b) => a - b), [0, 30]);
+  assert.equal(totalComision(), tope);
+  assert.equal(deComprador(10).motivo, 'beneficio_usado');
+  const reembolso = JSON.parse(sql(sesion(10) + `SELECT public.cancelar_pedido(${dosCompras[0].pedido_id});`));
+  assert.equal(reembolso.ok, true);
+  assert.equal(deComprador(10).motivo, null);
+  const ultimo = compra(10, 'limite-tras-reembolso', "'CAFE-11'");
+  assert.equal(ultimo.total_pagado, 850);
+  assert.equal(totalComision(), tope);
+  console.log('APROBADO: tope concurrente por afiliado, dos usos por comprador, reembolso y rechazo del código propio.');
 }).catch((error) => {
   console.error(error);
   process.exitCode = 1;

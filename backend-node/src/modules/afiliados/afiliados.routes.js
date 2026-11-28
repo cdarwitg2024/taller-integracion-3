@@ -15,7 +15,7 @@ const { exigirSesion } = require('./sesion.middleware');
 
 const CAMPOS_PORCENTAJE = ['descuento_normal_pct', 'descuento_oferta_pct', 'comision_pct'];
 const CAMPOS_FECHA = ['inicio', 'fin'];
-const CAMPOS_EDITABLES = ['nombre', 'descripcion', ...CAMPOS_PORCENTAJE, ...CAMPOS_FECHA];
+const CAMPOS_EDITABLES = ['nombre', 'descripcion', ...CAMPOS_PORCENTAJE, ...CAMPOS_FECHA, 'tope_comision_clp', 'usos_maximos_por_comprador'];
 const CAMPOS_OBLIGATORIOS_ALTA = ['nombre', ...CAMPOS_PORCENTAJE, ...CAMPOS_FECHA];
 const PATRON_FECHA = /^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$/;
 
@@ -101,6 +101,14 @@ function validarCuerpo(body, alta) {
 
   for (const campo of CAMPOS_FECHA) {
     if (Object.hasOwn(body, campo)) validarFecha(body[campo]);
+  }
+  if (Object.hasOwn(body, 'tope_comision_clp') && body.tope_comision_clp !== null &&
+      (!Number.isSafeInteger(body.tope_comision_clp) || body.tope_comision_clp < 0)) {
+    throw new HttpError(422, 'campana_invalida');
+  }
+  if (Object.hasOwn(body, 'usos_maximos_por_comprador') && (!Number.isSafeInteger(body.usos_maximos_por_comprador) ||
+      body.usos_maximos_por_comprador < 1 || body.usos_maximos_por_comprador > 2147483647)) {
+    throw new HttpError(422, 'campana_invalida');
   }
 
   if (Object.hasOwn(body, 'descuento_normal_pct') &&

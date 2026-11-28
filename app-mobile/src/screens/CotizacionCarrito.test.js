@@ -113,6 +113,7 @@ test.each([
   [422, 'codigo_desactivado', 'El código está inactivo o su campaña no está disponible.'],
   [422, 'campana_pausada', 'El código está inactivo o su campaña no está disponible.'],
   [422, 'beneficio_usado', 'Este descuento de afiliado ya no está disponible para tu cuenta.'],
+  [422, 'codigo_propio', 'No puedes aplicar tu propio código de afiliado.'],
   [422, 'motivo_nuevo', 'Este código no se puede aplicar a tu carrito.'],
   [503, 'cotizacion_afiliada_no_disponible', 'No se pudo obtener la cotización.'],
 ])('HTTP %s con %s muestra su mensaje y permite seguir sin código', async (status, motivo, mensaje) => {

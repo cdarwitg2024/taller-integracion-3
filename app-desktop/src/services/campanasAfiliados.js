@@ -57,6 +57,15 @@ export function validarFormularioCampana(form = {}, esAlta = false) {
   const descuentoNormal = porcentaje(form.descuento_normal_pct, 'El descuento a precio normal', 'descuento_normal_pct');
   const descuentoOferta = porcentaje(form.descuento_oferta_pct, 'El descuento en oferta', 'descuento_oferta_pct');
   porcentaje(form.comision_pct, 'La comisión', 'comision_pct', 'obligatoria');
+  if (form.tope_comision_clp != null && form.tope_comision_clp !== '' &&
+      (!/^\d+$/.test(String(form.tope_comision_clp)) || !Number.isSafeInteger(Number(form.tope_comision_clp)))) {
+    errores.tope_comision_clp = 'Ingresa un monto entero en pesos chilenos.';
+  }
+  if (form.usos_maximos_por_comprador !== undefined &&
+      (!/^\d+$/.test(String(form.usos_maximos_por_comprador)) || Number(form.usos_maximos_por_comprador) < 1 ||
+        Number(form.usos_maximos_por_comprador) > 2147483647)) {
+    errores.usos_maximos_por_comprador = 'Ingresa una cantidad entera mayor que cero.';
+  }
   if (Number.isFinite(descuentoNormal) && Number.isFinite(descuentoOferta) && descuentoOferta > descuentoNormal) {
     errores.descuento_oferta_pct = 'El descuento en oferta no puede superar el descuento a precio normal.';
   }
@@ -92,6 +101,9 @@ export function prepararCampana(form, esAlta = false) {
   };
   if (inicio) cuerpo.inicio = inicio.toISOString();
   if (fin) cuerpo.fin = fin.toISOString();
+  if (form.tope_comision_clp !== undefined) cuerpo.tope_comision_clp = form.tope_comision_clp === '' || form.tope_comision_clp === null
+    ? null : Number(form.tope_comision_clp);
+  if (form.usos_maximos_por_comprador !== undefined) cuerpo.usos_maximos_por_comprador = Number(form.usos_maximos_por_comprador);
   return cuerpo;
 }
 
