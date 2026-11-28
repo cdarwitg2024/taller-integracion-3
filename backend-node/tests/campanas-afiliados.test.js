@@ -16,6 +16,7 @@ const request = require('supertest');
 const app = require('../src/app');
 const { crearClienteAutenticado: crearCliente } = require('../src/lib/supabaseSesion');
 
+jest.mock('../src/config/supabase');
 jest.mock('../src/lib/supabaseSesion', () => ({
   crearClienteAutenticado: jest.fn(),
   usuarioDeToken: jest.fn(async token => ({ data: { user: sesiones[token] ? { id: token } : null } })),

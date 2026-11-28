@@ -9,6 +9,7 @@
  * La persistencia real se cubre en la integración con PostgreSQL desechable.
  */
 
+jest.mock('../src/config/supabase');
 jest.mock('../src/lib/supabaseSesion', () => ({
   crearClienteAutenticado: jest.fn(),
   crearClientePublico: jest.fn(),
