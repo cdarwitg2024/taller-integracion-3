@@ -38,11 +38,22 @@ El dueño define los tres porcentajes. Si cambia alguno antes del inicio, se avi
 | Diego, móvil | `POST /api/afiliados/cafeterias/7/campanas/31/solicitudes` con `{"plan_promocion":"Compartiré un video en la comunidad universitaria.","enlace_publico":"https://example.com/diego"}` | `201 {"id":82,"estado":"pendiente"}` | `422 {"error":"plan_promocion_requerido"}` |
 | Dueño, escritorio | `GET /api/afiliados/cafeterias/7/campanas/31/solicitudes` | `200 {"solicitudes":[{"id":82,"solicitante":"Diego","estado":"pendiente","plan_promocion":"Compartiré un video en la comunidad universitaria.","enlace_publico":"https://example.com/diego"}]}` | `403 {"error":"sin_acceso_cafeteria"}` |
 | Dueño, escritorio | `PATCH /api/afiliados/cafeterias/7/campanas/31/solicitudes/82` con `{"decision":"aprobar","codigo":"DIEGO-PROMO1"}` o `{"decision":"rechazar"}` | `200 {"id":82,"estado":"aprobada","codigo":"DIEGO-PROMO1"}` o `200 {"id":82,"estado":"rechazada"}` | `409 {"error":"codigo_en_uso"}`. La solicitud sigue pendiente. |
-| Diego, móvil | `GET /api/afiliados/mi-perfil` | `200 {"solicitudes":[{"id":82,"cafeteria_id":7,"campana_id":31,"estado":"aprobada","codigo":"DIEGO-PROMO1"}]}` | `401 {"error":"sesion_invalida"}` |
+| Diego, móvil | `GET /api/afiliados/mi-perfil` | `200 {"solicitudes":[{"id":82,"cafeteria_id":7,"campana_id":31,"estado":"aprobada","codigo":"DIEGO-PROMO1","creado_en":"2026-11-20T14:30:00+00:00"}]}` | `401 {"error":"sesion_invalida"}` |
 | Dueño, escritorio | `PATCH /api/afiliados/cafeterias/7/campanas/31/solicitudes/82` con `{"decision":"desactivar"}` | `200 {"id":82,"estado":"aprobada","codigo":"DIEGO-PROMO1","codigo_activo":false}` | `409 {"error":"resolucion_en_conflicto"}` si la solicitud no está aprobada |
 | Dueño, escritorio | `POST /api/afiliados/cafeterias/7/campanas/31/solicitudes/82/reenviar-aviso` | `202 {"estado":"aviso_pendiente"}` | `409 {"error":"solicitud_no_aprobada"}` |
 
 C05 devuelve `201` en la primera solicitud y `200` con el mismo ID y el estado persistido al repetirla. La aprobación admite una propuesta opcional de `codigo`. Si se omite, SQL lo genera. Las respuestas aprobadas incluyen `codigo_activo`. Al desactivar, el código queda reservado y un reintento de aprobación conserva la desactivación. El correo y el reenvío corresponden a una tarea posterior. [Validación de C05](microservicios/validacion/C05-solicitudes-afiliacion.md).
+
+Los gateways de Compose y Kubernetes dirigen `/api/afiliados` a `backend-node`.
+El backend valida el JWT de Supabase y ejecuta las RPC con la sesión del usuario.
+
+`mi-perfil` incluye `creado_en`, la fecha persistida de la solicitud, para que la
+app ordene por fecha sin consultar filas ajenas. La función mantiene el alcance
+del estudiante autenticado y se actualiza con
+[el SQL de fecha](../database/fixes/exponer_fecha_solicitudes_afiliacion.sql)
+después de C05. Si la app recibe una fecha inválida rechaza la respuesta; si el
+servidor aún no la expone, conserva el orden por ID como respaldo durante el
+despliegue gradual.
 
 Los dos listados devuelven hasta 100 solicitudes por página, en orden descendente de ID. Si hay más filas, la respuesta incluye `siguiente_antes_de`. Para continuar, repite el mismo GET con la misma sesión y añade `?antes_de=<siguiente_antes_de>`. Cuando el campo está ausente, llegaste al final. Una página puede traer menos de 100 filas por el límite de PostgREST. La autorización se verifica en cada página.
 

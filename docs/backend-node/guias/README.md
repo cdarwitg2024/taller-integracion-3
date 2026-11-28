@@ -20,7 +20,10 @@ el JWT de la sesión y conservan el alcance definido por RLS.
 | POST | `/api/afiliados/retiros` | `backend-node` |
 | POST | `/api/afiliados/cotizaciones` | `backend-node` (requiere `HABILITAR_CONFIRMACION_AFILIADA=true`) |
 
-El retiro simulado conserva la sesión del estudiante y la clave de idempotencia de V14.
+`POST /retiros` conserva el retiro simulado y agrega el traspaso a Wallet con
+`destino: "wallet"`. Ambos usan el JWT del estudiante, la misma clave de
+idempotencia y las RPC de Supabase. Un reintento devuelve el comprobante
+original y no genera un segundo abono.
 
 ## Middleware y variables
 
@@ -31,7 +34,11 @@ El retiro simulado conserva la sesión del estudiante y la clave de idempotencia
   usuario o cafetería.
 - Variables necesarias: `SUPABASE_URL` y `SUPABASE_PUBLISHABLE_KEY` (o
   `SUPABASE_ANON_KEY`). El puerto HTTP es `PORT` (3000 en Compose).
-- El retiro simulado requiere V12, V13 y V14.
+- El flujo de Wallet requiere las migraciones V12, V13 y V14, más
+  [traspasar_comisiones_a_wallet.sql](../../../database/fixes/traspasar_comisiones_a_wallet.sql).
+  [exponer_fecha_solicitudes_afiliacion.sql](../../../database/fixes/exponer_fecha_solicitudes_afiliacion.sql)
+  agrega `creado_en` para el orden por fecha; sin ella el perfil responde igual
+  y la app usa el orden por ID.
 
 ## Pruebas
 
@@ -40,7 +47,10 @@ npm test --prefix backend-node -- --ci --runInBand
 node .github/scripts/test-afiliados-auth-integration.cjs --a06
 ```
 
-La prueba de integración usa PostgreSQL, Auth, PostgREST y Nginx desechables.
+La segunda prueba levanta PostgreSQL, Supabase Auth, PostgREST y el gateway en
+contenedores desechables. Comprueba saldo, retiro simulado, `mi-perfil` con
+`creado_en`, traspaso a Wallet, idempotencia, un solo abono y el aviso móvil de
+confirmación. No aplica SQL en Cloud ni publica imágenes.
 
 ## Despliegue y recuperación
 
@@ -60,7 +70,9 @@ sigue en `ms-pedidos`, que ejecuta la RPC de pago en Supabase.
 | Comprobación | Resultado observado |
 |---|---|
 | Compose y gateway local en Windows | `backend-node` quedó saludable. Se recreó el gateway y se retiró el contenedor anterior, que tenía cero volúmenes. Las rutas de perfil, saldo y retiro devolvieron HTTP 401 al llamarlas sin sesión. |
+| Suite de `backend-node` con Node.js 22.23.5 | 107 pruebas aprobadas en 6 suites. |
 | Escenario C07 con Docker desechable | El gateway cotizó y confirmó compras. Reintentar recuperó los mismos pedidos y los rechazos conservaron el saldo. |
+| Integración `--a06` con PostgreSQL, Auth y PostgREST desechables | Pasaron los escenarios de solicitudes y perfil, saldo y retiro, y la prueba de abono único a Wallet con reintento. |
 | Kubernetes, comprobación local | YAML válido, contenido del ConfigMap igual al archivo Nginx y `nginx -t` aprobado en un contenedor sin red. |
 
 Para reproducir las comprobaciones de Compose desde la raíz:

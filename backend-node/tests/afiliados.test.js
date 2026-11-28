@@ -34,7 +34,7 @@ function pagina(data, count = data.length) {
 const auth = solicitud => solicitud.set('Authorization', `Bearer ${TOKEN}`);
 const solicitudPerfil = {
   id: 82, cafeteria_id: 7, campana_id: 31, estado: 'aprobada',
-  codigo: 'CF-ESTUDIANTE', codigo_activo: true,
+  codigo: 'CF-ESTUDIANTE', codigo_activo: true, creado_en: '2026-11-20T14:30:00.123456+00:00',
 };
 const retiroSimulado = {
   ok: true, estado: 'confirmado', monto_clp: 500, referencia: 'ref-retiro',
@@ -56,7 +56,7 @@ test.each(['/api/afiliados/saldo', '/api/afiliados/mi-perfil'])(
     expect(rpc).not.toHaveBeenCalled();
   });
 
-test('mi-perfil conserva el cursor', async () => {
+test('mi-perfil devuelve la fecha persistida y conserva el cursor', async () => {
   const consulta = pagina([solicitudPerfil], 2);
   rpc.mockReturnValue(consulta);
 
@@ -67,6 +67,16 @@ test('mi-perfil conserva el cursor', async () => {
   expect(consulta.order).toHaveBeenCalledWith('id', { ascending: false });
   expect(consulta.limit).toHaveBeenCalledWith(100);
   expect(crearClienteAutenticado).toHaveBeenCalledWith(TOKEN);
+});
+
+test('mi-perfil omite la fecha en una RPC anterior y rechaza una fecha inválida', async () => {
+  rpc.mockReturnValue(pagina([{ ...solicitudPerfil, creado_en: undefined }]));
+  const sinFecha = await auth(request(app).get('/api/afiliados/mi-perfil')).expect(200);
+  expect(sinFecha.body.solicitudes[0]).not.toHaveProperty('creado_en');
+
+  rpc.mockReturnValue(pagina([{ ...solicitudPerfil, creado_en: 'ayer' }]));
+  await auth(request(app).get('/api/afiliados/mi-perfil')).expect(503);
+  await auth(request(app).get('/api/afiliados/mi-perfil?estudiante_id=6')).expect(400);
 });
 
 test('saldo responde el resumen de V12 con el JWT y sin caché', async () => {
