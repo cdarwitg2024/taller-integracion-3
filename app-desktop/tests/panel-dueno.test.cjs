@@ -107,11 +107,25 @@ function transporte(filas) {
 function prepararReposicion() {
   const solicitud = { id: 7, cafeteria_id: 2, producto_id: 5, cantidad_solicitada: 5, estado: 'pendiente' };
   const producto = { id: 5, cafeteria_id: 2, stock: 10 };
-  const inventario = productos([producto]);
+  let fallo = null;
   const servicio = cargar('solicitudes_stock.js', 'solicitudesStock', {
-    supabase: transporte([solicitud]), productos: inventario.servicio,
+    supabase: {
+      rpc(nombre, params) {
+        assert.equal(nombre, 'resolver_reposicion_stock');
+        assert.deepEqual(Object.keys(params).sort(), ['p_cafeteria_id', 'p_estado', 'p_solicitud_id']);
+        return { maybeSingle: async () => {
+          if (params.p_solicitud_id !== solicitud.id || params.p_cafeteria_id !== solicitud.cafeteria_id ||
+              solicitud.estado !== 'pendiente') return { data: null };
+          if (fallo) return { error: fallo };
+          if (params.p_estado === 'aprobado') producto.stock += solicitud.cantidad_solicitada;
+          solicitud.estado = params.p_estado;
+          solicitud.usuario_responde_id = 9;
+          return { data: { ...solicitud } };
+        } };
+      },
+    },
   });
-  return { solicitud, producto, inventario, servicio,
+  return { solicitud, producto, servicio, simularFallo(error) { fallo = error; },
     params: { id: 7, cafeteriaId: 2, usuarioId: 9, estado: 'aprobado' } };
 }
 
@@ -135,17 +149,17 @@ test('se rechaza el acceso a otra cafetería y rechazar conserva el stock', asyn
   assert.equal(producto.stock, 10);
 });
 
-test('un cambio concurrente de stock conserva el valor nuevo e informa aprobación parcial', async () => {
-  const { solicitud, producto, inventario, servicio, params } = prepararReposicion();
-  const actualizar = inventario.servicio.updateStock.bind(inventario.servicio);
-  inventario.servicio.updateStock = (...args) => {
-    producto.stock = 9;
-    return actualizar(...args);
-  };
-  await assert.rejects(() => servicio.resolverSolicitud(params), /quedó aprobada/);
-  assert.equal(solicitud.estado, 'aprobado');
-  await assert.rejects(() => servicio.resolverSolicitud(params), /ya fue resuelta/);
+test('si falla el incremento, la solicitud sigue pendiente y se puede reintentar', async () => {
+  const { solicitud, producto, servicio, params, simularFallo } = prepararReposicion();
+  producto.stock = 9;
+  simularFallo(new Error('No se pudo incrementar el stock'));
+  await assert.rejects(() => servicio.resolverSolicitud(params), /No se pudo incrementar/);
+  assert.equal(solicitud.estado, 'pendiente');
   assert.equal(producto.stock, 9);
+  simularFallo(null);
+  await servicio.resolverSolicitud(params);
+  assert.equal(solicitud.estado, 'aprobado');
+  assert.equal(producto.stock, 14);
 });
 function productos(filas, cafeteriaId = 2) {
   const supabase = transporte(filas);
