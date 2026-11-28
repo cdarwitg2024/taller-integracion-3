@@ -1,7 +1,7 @@
 name: CI Functional
 on:
   push:
-    branches: [develop]
+    branches: [develop, main, 'S3-*']
   pull_request:
     branches: [develop, main]
   workflow_call:
