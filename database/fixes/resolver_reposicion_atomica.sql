@@ -21,6 +21,7 @@ BEGIN
     FROM public.usuarios u
     JOIN public.roles r ON r.id = u.rol_id
     WHERE u.auth_user_id = auth.uid()
+      AND u.activo IS TRUE AND r.activo IS TRUE
       AND r.nombre IN ('dueño', 'dueno')
       AND EXISTS (
           SELECT 1 FROM public.cafeteria_usuarios cu

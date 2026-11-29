@@ -305,6 +305,8 @@ temporal('v07', async ({ sql, sqlAsync }) => {
   const ultimo = compra(10, 'limite-tras-reembolso', "'CAFE-11'");
   assert.equal(ultimo.total_pagado, 850);
   assert.equal(totalComision(), tope);
+  sql(fs.readFileSync(path.join(__dirname, '../fixes/limites_campanas_afiliados.sql'), 'utf8'));
+  assert.equal(sql('SELECT usos_maximos_por_comprador FROM campanas WHERE id=1'), '2');
   console.log('APROBADO: tope concurrente por afiliado, dos usos por comprador, reembolso y rechazo del código propio.');
 
   sql('ALTER TABLE public.cafeterias ADD COLUMN IF NOT EXISTS hora_apertura time, ADD COLUMN IF NOT EXISTS hora_cierre time');
@@ -316,6 +318,38 @@ temporal('v07', async ({ sql, sqlAsync }) => {
   assert.equal(sql('SELECT saldo_actual FROM wallets WHERE usuario_id=10'), saldoAntes);
   assert.equal(sql('SELECT stock FROM productos WHERE id=401'), stockAntes);
   assert.equal(compra(10, 'limite-tras-reembolso', "'CAFE-11'").pedido_id, ultimo.pedido_id);
+  assert.throws(() => sql(`BEGIN;
+    UPDATE pedidos SET pago_estado='pendiente' WHERE id=${ultimo.pedido_id};
+    UPDATE pedidos SET pago_estado='pagado' WHERE id=${ultimo.pedido_id};
+    COMMIT;`), /franja_retiro_no_disponible/);
+
+  // El cliente anterior redondea al cuarto de hora actual, aunque la apertura
+  // de la cafetería no esté alineada con ese cuarto de hora.
+  const cuartoActual = "date_trunc('hour', clock_timestamp() AT TIME ZONE 'America/Santiago') + floor(extract(minute FROM clock_timestamp() AT TIME ZONE 'America/Santiago') / 15) * interval '15 minutes'";
+  const franjaLegacy = sql(`WITH horario AS (SELECT ${cuartoActual} AS inicio),
+    cambio AS (UPDATE cafeterias SET hora_apertura=(inicio - interval '6 minutes')::time,
+      hora_cierre=(inicio + interval '30 minutes')::time FROM horario WHERE id=1)
+    SELECT to_char(inicio, 'HH24:MI') || '-' || to_char(inicio + interval '15 minutes', 'HH24:MI') FROM horario;`);
+  const legacy = JSON.parse(sql(sesion(10) +
+    `SELECT public.procesar_pago(1,'${items}'::jsonb,'${franjaLegacy}');`));
+  assert.ok(legacy.pedido_id || legacy.id);
+
+  sql('ALTER TABLE roles ADD COLUMN IF NOT EXISTS activo boolean NOT NULL DEFAULT true');
+  for (const archivo of ['crear_solicitudes_stock.sql', 'resolver_reposicion_atomica.sql']) {
+    sql(fs.readFileSync(path.join(__dirname, '../fixes', archivo), 'utf8'));
+  }
+  sql('INSERT INTO solicitudes_stock(producto_id,cafeteria_id,cantidad_solicitada) VALUES(401,1,3)');
+  const stockReposicion = sql('SELECT stock FROM productos WHERE id=401');
+  const aprobar = () => sql(sesion(1) + "SELECT estado FROM public.resolver_reposicion_stock(1,1,'aprobado')");
+  for (const tabla of ['usuarios', 'roles']) {
+    const id = tabla === 'usuarios' ? 1 : 3;
+    sql(`UPDATE ${tabla} SET activo=false WHERE id=${id}`);
+    assert.throws(aprobar, /no tienes permiso/);
+    assert.equal(sql('SELECT estado FROM solicitudes_stock WHERE id=1'), 'pendiente');
+    assert.equal(sql('SELECT stock FROM productos WHERE id=401'), stockReposicion);
+    sql(`UPDATE ${tabla} SET activo=true WHERE id=${id}`);
+  }
+  assert.equal(aprobar(), 'aprobado');
   console.log('APROBADO: franja inválida revierte el cobro y un reintento conserva el comprobante existente.');
 }).catch((error) => {
   console.error(error);

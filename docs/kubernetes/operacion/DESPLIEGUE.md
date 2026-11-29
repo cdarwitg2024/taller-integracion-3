@@ -30,6 +30,7 @@ kubectl apply -f k8s-next/ms-cafeterias/deployment.yaml
 kubectl -n student-cdarwitg rollout status deployment/ms-cafeterias
 kubectl apply -f k8s-next/ms-menus/deployment.yaml
 kubectl -n student-cdarwitg rollout status deployment/ms-menus
+kubectl apply -f k8s-next/backend-node/afiliaciones-configmap.yaml
 kubectl apply -f k8s-next/ms-pedidos/deployment.yaml
 kubectl -n student-cdarwitg rollout status deployment/ms-pedidos
 ~~~
@@ -47,6 +48,7 @@ Este corte requiere autorización. Usa el digest `images["backend-node"]` del
 requiere el Deployment listo y el gateway ya actualizado.
 
 ~~~powershell
+kubectl apply -f k8s-next/backend-node/afiliaciones-configmap.yaml
 kubectl apply -f k8s-next/backend-node/service.yaml
 kubectl set image --local -f k8s-next/backend-node/deployment.yaml "backend-node=$imagenAfiliados" -o yaml | kubectl apply -f -
 kubectl -n student-cdarwitg rollout status deployment/backend-node

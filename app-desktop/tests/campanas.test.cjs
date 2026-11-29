@@ -1102,10 +1102,10 @@ test('Ver condiciones abre el detalle de solo lectura y muestra el estado de ace
   await act(async () => h.tree.root.findAllByType('Button').find(boton => boton.children.includes('Ver condiciones')).props.onClick());
   const leerTexto = nodo => typeof nodo === 'string' ? nodo : nodo.children.map(leerTexto).join('');
   const detalle = () => leerTexto(h.tree.root.findByType('Dialog').findByType('DialogContent'));
-  for (const esperado of [/Versión 1\.0/, /10,25/, /4,50%/, /2,75/, /Vigencia/, /Límites vigentes/, /\$50\.000/, /cafetería que creó/, /Pendiente de aceptación/]) {
+  for (const esperado of [/Versión 1\.0/, /10,25/, /4,50%/, /2,75/, /Vigencia/, /cafetería que creó/, /Pendiente de aceptación/]) {
     assert.match(detalle(), esperado);
   }
-  assert.match(detalle(), /Usos máximos por comprador y código: 2/);
+  assert.doesNotMatch(detalle(), /Usos máximos por comprador|\$50\.000/);
   assert.equal(h.checkbox().props.checked, false);
   assert.equal(confirmaciones, 0);
 

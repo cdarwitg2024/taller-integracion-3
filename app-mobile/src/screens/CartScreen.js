@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -53,10 +53,6 @@ const CartScreen = ({
   const [revisionHorario, setRevisionHorario] = useState(0);
   const [verificandoHorario, setVerificandoHorario] = useState(false);
   const verificacion = useRef(null);
-  useEffect(() => {
-    setVerificandoHorario(false);
-    return () => { verificacion.current = null; };
-  }, [cafeteriaId, seleccion, cart, codigo, cotizacion, bloqueaPago, paying]);
   const horarioActual = consultaHorario?.cafeteriaId === cafeteriaId ? consultaHorario : null;
   const horario = horarioActual?.horario;
   const { totalProducts, subtotal, total } = useCartTotals(cart);
@@ -64,6 +60,13 @@ const CartScreen = ({
   const requiereCotizacion = requiereRecotizar || Boolean(usuarioId && codigo);
   const faltaCotizacion = requiereCotizacion && !cotizacion;
   const bloqueaPago = estado === 'cargando' || faltaCotizacion;
+  useLayoutEffect(() => () => { verificacion.current = null; }, []);
+  useLayoutEffect(() => {
+    if (!verificacion.current) return;
+    verificacion.current = null;
+    setVerificandoHorario(false);
+    alert('El pedido cambió mientras verificábamos el horario. Revisa el carrito y confirma de nuevo.');
+  }, [cafeteriaId, seleccion, cart, codigo, cotizacion?.total, bloqueaPago, paying, usuarioId]);
 
   // Actualizar referencia horaria mientras la pantalla esté visible
   useEffect(() => {

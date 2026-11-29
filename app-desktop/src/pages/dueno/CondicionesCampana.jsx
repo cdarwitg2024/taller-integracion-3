@@ -432,18 +432,6 @@ function CondicionesDeCafeteria({ cafeteriaId, onConfirmada }) {
                 </Typography>
               </Paper>
 
-              <Paper elevation={0} sx={{ p: 2, borderRadius: 3, bgcolor: '#FFF8F0', border: '1px solid #FCE8D3' }}>
-                <Typography variant="body2" color="text.secondary" fontWeight={600} sx={{ mb: 1 }}>
-                  Límites de campaña
-                </Typography>
-                <Typography variant="body2" color="#2C1810">
-                  Usos por comprador: <strong>{usosPorComprador}</strong>
-                </Typography>
-                <Typography variant="body2" color="#2C1810">
-                  Tope por afiliado: <strong>{topePorAfiliado}</strong>
-                </Typography>
-              </Paper>
-
               {/* Vigencia */}
               <Paper
                 elevation={0}
@@ -470,6 +458,18 @@ function CondicionesDeCafeteria({ cafeteriaId, onConfirmada }) {
             </Box>
           </Paper>
 
+          <Paper elevation={0} sx={{ p: 2, borderRadius: 3, bgcolor: '#FFF8F0', border: '1px solid #FCE8D3' }}>
+            <Typography variant="body2" color="text.secondary" fontWeight={600} sx={{ mb: 1 }}>
+              Límites operativos de la campaña
+            </Typography>
+            <Typography variant="body2" color="#2C1810">
+              Usos por comprador: <strong>{usosPorComprador}</strong>
+            </Typography>
+            <Typography variant="body2" color="#2C1810">
+              Tope por afiliado: <strong>{topePorAfiliado}</strong>
+            </Typography>
+          </Paper>
+
           {detalleCampanaId === campana.id && (
             <Dialog open onClose={() => setDetalleCampanaId(null)} aria-labelledby="titulo-condiciones-campana" fullWidth maxWidth="sm">
               <DialogTitle id="titulo-condiciones-campana">Condiciones de {campana.nombre}</DialogTitle>
@@ -484,9 +484,6 @@ function CondicionesDeCafeteria({ cafeteriaId, onConfirmada }) {
                     <Typography>Vigencia: del {formatearFecha(campana.vigencia_desde)} al {formatearFecha(campana.vigencia_hasta)}.</Typography>
                   </Stack>
                   <Stack spacing={0.5}>
-                    <Typography component="h3" variant="subtitle1" fontWeight={700}>Límites vigentes</Typography>
-                    <Typography>Usos máximos por comprador y código: {usosPorComprador}</Typography>
-                    <Typography>Tope de comisión por afiliado: {topePorAfiliado}</Typography>
                     <Typography>El código se puede usar únicamente en la cafetería que creó esta campaña.</Typography>
                   </Stack>
                   <Stack spacing={0.5}>

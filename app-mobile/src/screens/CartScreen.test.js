@@ -8,6 +8,7 @@ import Input from '../components/Input';
 import { crearPedidoDesdeCarrito } from '../services/crearPedidoDesdeCarrito';
 import { apiPost } from '../services/backendClient';
 import { consultarHorarioRetiro } from '../services/horarioRetiro';
+import * as cotizaciones from '../hooks/useCotizacionCarrito';
 
 jest.mock('../services/horarioRetiro', () => ({ consultarHorarioRetiro: jest.fn() }));
 jest.mock('../services/backendClient', () => ({ apiPost: jest.fn() }));
@@ -217,6 +218,45 @@ describe('CartScreen - selector de horarios de retiro', () => {
     expect(consultarHorarioRetiro).toHaveBeenCalledTimes(2);
     expect(onCheckout).not.toHaveBeenCalled();
     expect(botonPagar(tree).props.disabled).toBe(true);
+    act(() => tree.unmount());
+  });
+
+  test('cancela la verificación si cambia el total cotizado y exige confirmar otra vez', async () => {
+    const onCheckout = jest.fn();
+    let total = 8500;
+    const hook = jest.spyOn(cotizaciones, 'useCotizacionCarrito')
+      .mockImplementation(() => ({ estado: 'lista', cotizacion: { total, descuento_afiliado: 0 } }));
+    let tree;
+    try {
+      tree = await montar({ onCheckout });
+      act(() => chip(tree, '12:00 - 12:15').props.onPress());
+      let resolverHorario;
+      consultarHorarioRetiro.mockImplementationOnce(() => new Promise(resolve => { resolverHorario = resolve; }));
+      act(() => { void botonPagar(tree).props.onPress(); });
+      total = 11000;
+      const props = tree.root.findByType(CarritoConCodigo).props;
+      act(() => tree.update(<CarritoConCodigo {...props} cafeteriaName="Cafetería actualizada" />));
+      await act(async () => resolverHorario({ desde: 480, hasta: 1020 }));
+      expect(onCheckout).not.toHaveBeenCalled();
+      expect(global.alert).toHaveBeenCalledWith(expect.stringContaining('El pedido cambió'));
+      await act(async () => botonPagar(tree).props.onPress());
+      expect(onCheckout).toHaveBeenCalledWith({ franja: '12:00-12:15', totalAceptado: 11000 });
+    } finally {
+      if (tree) act(() => tree.unmount());
+      hook.mockRestore();
+    }
+  });
+
+  test('un fallo de red al reconsultar impide el pago y permite volver a verificar', async () => {
+    const onCheckout = jest.fn();
+    const tree = await montar({ onCheckout });
+    act(() => chip(tree, '12:00 - 12:15').props.onPress());
+    consultarHorarioRetiro.mockRejectedValueOnce(new Error('sin conexión'));
+    await act(async () => botonPagar(tree).props.onPress());
+    expect(global.alert).toHaveBeenCalledWith(expect.stringContaining('No pudimos verificar'));
+    expect(onCheckout).not.toHaveBeenCalled();
+    await act(async () => botonPagar(tree).props.onPress());
+    expect(onCheckout).toHaveBeenCalledTimes(1);
     act(() => tree.unmount());
   });
 

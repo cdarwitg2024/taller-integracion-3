@@ -4,12 +4,16 @@
 
 El esquema base y las migraciones V05–V12 provienen de [db_CoffeeFaster](https://github.com/Diego24Vas/db_CoffeeFaster). Confirmar con el responsable de ese repositorio qué contratos están instalados en el entorno de destino.
 
+Las migraciones base externas se administran en ese repositorio. La migración de límites instala definiciones completas de cotización y pago derivadas de la revisión fijada en CI. Si detecta una variante distinta, detiene la transacción para que se pueda revisar antes del despliegue.
+
 - [Fecha de solicitudes](../database/fixes/exponer_fecha_solicitudes_afiliacion.sql) agrega `creado_en` a `consultar_mis_solicitudes_afiliacion()`.
 - [Wallet](../database/fixes/traspasar_comisiones_a_wallet.sql) requiere `estudiante_afiliacion_id()`, el retiro de V12, `retiros_afiliado.referencia`, `wallets` y `movimientos_wallet`. Expone `traspasar_comisiones_a_wallet(numeric,text)` y vincula los abonos nuevos con su movimiento.
 - [Límites](../database/fixes/limites_campanas_afiliados.sql) requiere C03 y las funciones privadas de cotización y pago de V06–V09. Agrega `campanas.tope_comision_clp` y `campanas.usos_maximos_por_comprador`. Las campañas con límite nulo conservan el comportamiento de V09. Las nuevas reciben un uso por defecto. Los límites se administran como ajustes operativos independientes de la aceptación versionada del convenio.
 - [Horario de retiro](../database/fixes/validar_franja_retiro_en_pago.sql) requiere `cafeterias.hora_apertura` y `cafeterias.hora_cierre`. Valida las franjas de los pedidos nuevos pagados con Wallet dentro de la transacción, en `America/Santiago`.
 
-En Compose, establecer `HABILITAR_CONFIRMACION_AFILIADA=true` en `Microservices/.env` y recrear `backend-node` y `ms-pedidos`. En Kubernetes, establecer la misma clave en el ConfigMap `coffeefaster-afiliaciones` del namespace del stack, aplicar los manifiestos y reiniciar ambos Deployments. Activar los dos servicios después de verificar las migraciones. Las rutas de afiliación usan el JWT del usuario. La clave de servicio opcional de `backend-node` corresponde a sus rutas legacy.
+Antes de aplicar la validación de franjas, corregir los horarios nulos, iguales o con segundos distintos de cero en las cafeterías que aceptan pedidos. La app anterior sigue pudiendo comprar con «Retirar lo antes posible» durante el cuarto de hora en curso, siempre que la cafetería esté abierta. Las compras ya pagadas conservan su comprobante.
+
+En Compose, establecer `HABILITAR_CONFIRMACION_AFILIADA=true` en `Microservices/.env` y recrear `backend-node` y `ms-pedidos`. En Kubernetes, aplicar primero el [ConfigMap versionado](../k8s-next/backend-node/afiliaciones-configmap.yaml) con el valor del entorno, luego los manifiestos de ambos Deployments. Activar los dos servicios juntos después de verificar las migraciones. Las rutas de afiliación usan el JWT del usuario. La clave de servicio opcional de `backend-node` corresponde a sus rutas legacy.
 
 Contrato propuesto para implementar las [reglas de C01](reglas-piloto-afiliados.md). Las rutas de afiliados y los campos nuevos son parte del diseño del piloto. Los identificadores, fechas y sesiones de los ejemplos son ficticios. Los montos son enteros en CLP y las fechas usan ISO 8601 con zona horaria.
 
