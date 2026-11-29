@@ -62,7 +62,7 @@ kubectl -n student-cdarwitg exec deployment/gateway -- nginx -T
 Verifica que la configuración cargada apunte a
 `backend-node.student-cdarwitg.svc.cluster.local:3000` y comprueba el perfil,
 el saldo y el traspaso autenticados antes de retirar el Deployment, Service y
-HPA de `ms-afiliados` que todavía existan en el clúster. Si la cuota impide
+HPA del servicio anterior de afiliaciones si aún existen en el clúster. Si la cuota impide
 tener ambos durante el corte, coordina una ventana de cambio. Conserva el
 ConfigMap anterior y su digest para restaurar el tráfico durante esa ventana.
 

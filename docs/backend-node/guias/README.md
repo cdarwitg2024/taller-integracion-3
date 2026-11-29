@@ -58,7 +58,7 @@ confirmación. No aplica SQL en Cloud ni publica imágenes.
 versión, recupera el digest estable de `backend-node` y verifica las rutas
 públicas en el gateway. Consulta el [procedimiento de Kubernetes](../../kubernetes/operacion/DESPLIEGUE.md).
 
-## Registro de validación del retiro de ms-afiliados
+## Registro de validación de la migración de afiliaciones
 
 **28 de noviembre de 2026.** Se retiraron del repositorio el servicio, el
 Dockerfile y los manifiestos anteriores. Las pruebas de campañas y cotización

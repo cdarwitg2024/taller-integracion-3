@@ -55,7 +55,7 @@ node .github/scripts/test-afiliados-auth-integration.cjs --c10
 Los identificadores de sesión de PostgreSQL y el comprobante corresponden a la
 corrida con Node.js 22.23.5. Una corrida previa con Node.js 24.13.0 produjo los
 mismos importes y estados HTTP. Con Node.js 22.23.5 también pasaron las 66
-pruebas de `ms-afiliados` mediante `npm test --prefix Microservices/ms-afiliados -- --ci --silent`.
+pruebas del servicio de afiliaciones anterior a la migración a `backend-node`.
 
 ## Revalidación del 27 de noviembre de 2026
 
@@ -65,4 +65,4 @@ En Windows con Node.js 22.23.5, Docker Desktop y el checkout de migraciones
 `6fc22599-2198-48d1-b91e-e2471b107ba0`. `c10-b` recibió HTTP 422
 `saldo_insuficiente`. V12 devolvió $300 CLP disponibles y $700 CLP retirados.
 Se comprobó una sola fila con esa referencia, ese monto y ese saldo posterior.
-También pasaron las 66 pruebas de `ms-afiliados` con Node.js 22.23.5.
+También pasaron las 66 pruebas del servicio de afiliaciones de esa versión con Node.js 22.23.5.
