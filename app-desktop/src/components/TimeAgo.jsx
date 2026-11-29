@@ -1,3 +1,5 @@
+// TimeAgo toma el instante inicial con parseInicio y muestra el tiempo transcurrido calculado por
+// formatTimeAgo.
 import { useEffect, useState } from 'react';
 import { Typography } from '@mui/material';
 import { parsearFecha } from '../utils/dateUtils';

@@ -1,3 +1,5 @@
+/* cargar obtiene las condiciones de la cafetería seleccionada. handleConfirmar pasa la campaña y
+ * su versión a ../../services/campanasService.js (confirmarCondiciones). */
 /**
  * @file CondicionesCampana.jsx
  * @description Módulo de visualización y confirmación de condiciones de campañas (S3-T4 / V03).

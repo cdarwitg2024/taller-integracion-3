@@ -1,3 +1,7 @@
+// validarNombre, validarApellido y validarTelefono comprueban cada campo antes de guardar. cargarWallet
+// y cargarActividad reúnen saldo, movimientos y pedidos para el perfil.
+/* cargarPerfil reúne los datos del usuario. guardarEdicion valida los campos editables, comprueba
+ * la persistencia en usuarios y comunica en la pantalla si el guardado fue parcial. */
 import React, { useEffect, useState, useCallback } from 'react';
 import {
   View,

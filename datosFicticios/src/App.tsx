@@ -1,3 +1,8 @@
+/* handleToggleSimulacion inicia o detiene la generación. Al detenerla, muestra un aviso si no
+ * hubo pedidos. Si hubo pedidos, App pasa el resumen de construirResumenSesion
+ * (./utils/documentGenerator.ts) a ModalDescargaDocumento (./components/ModalDescargaDocumento.tsx).
+ * handleAvanzarPaso envía POST /api/pedidos/:id/avanzar-proceso a ../server/api.ts
+ * y actualiza la vista al recibir una respuesta exitosa. */
 import { useState, useEffect, useRef, useCallback } from 'react';
 import './App.css';
 import type {

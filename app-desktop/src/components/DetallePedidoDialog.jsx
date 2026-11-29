@@ -1,3 +1,6 @@
+// handleImprimirComanda y handleImprimirBoleta envían el pedido a ../services/impresionService.js
+// (imprimirComanda e imprimirBoleta). handleDescargarBoleta solicita el PDF a
+// ../services/boletaPdfService.jsx (generarBoletaBlob) y lo entrega a guardarArchivoConUbicacion.
 import { useState, useEffect, useRef } from 'react';
 import {
   Alert,

@@ -1,3 +1,5 @@
+// loginDueno y loginEmpleado autentican el acceso por rol. getPerfilSesion recupera el perfil que usa
+// ../app.jsx (AuthenticatedLayout) para restablecer la navegación.
 import { supabase, isSupabaseConfigured } from './supabase';
 
 const TABLE = 'usuarios';

@@ -1,3 +1,5 @@
+// Dashboard conecta la cafetería activa con ../../services/cargadorDashboard.js
+// (crearCargadorDashboard). VistaDashboard presenta los indicadores, la carga y el reintento.
 import { useState, useEffect, useRef } from 'react';
 import { Box, Grid, Alert, Button, LinearProgress, Typography } from '@mui/material';
 

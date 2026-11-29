@@ -1,3 +1,5 @@
+/* obtenerCampanaVigente consulta obtener_campana_vigente. confirmarCondiciones comprueba el acceso
+ * y envía la versión a confirmar_condiciones_campana para registrar la aceptación. */
 import { supabase } from './supabase';
 import { usuarios } from './usuarios';
 import { campanaAceptada } from '../utils/condicionesCampana';

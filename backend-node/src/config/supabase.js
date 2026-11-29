@@ -1,3 +1,5 @@
+// createClient inicializa la conexión que importan ../modules/auth/usuarios.service.js y
+// ../modules/pedidos/pedidos.service.js para sus consultas del servidor legacy.
 const path = require('path');
 const { createClient } = require('@supabase/supabase-js');
 require('dotenv').config({ path: path.resolve(__dirname, '../../../.env') });

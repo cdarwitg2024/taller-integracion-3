@@ -1,3 +1,5 @@
+// construirComanda consulta los detalles del pedido entrante y reintenta si todavía no están
+// disponibles. Devuelve el resultado de ./pedidosService.js (normalizarPedido) al tablero.
 import { supabase, isSupabaseConfigured } from './supabaseClient.js';
 import { normalizarPedido } from './pedidosService';
 

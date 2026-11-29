@@ -1,3 +1,5 @@
+// main usa post para verificar el estado HTTP y el cuerpo de la confirmación ante saldo, stock o precio
+// insuficiente. ./supabase.cjs simula las respuestas de procesar_pago.
 'use strict';
 
 const assert = require('node:assert/strict');

@@ -1,3 +1,5 @@
+// guardar envía los datos editados a ../../services/administracionCafeteria.js
+// (promocionesCafeteria.guardar). estado calcula la etiqueta de vigencia que muestra la vista.
 /**
  * @file Promociones.jsx
  * @description Vista del panel de dueño para la gestión integral de descuentos y convenios comerciales.

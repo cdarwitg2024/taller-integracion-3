@@ -1,3 +1,5 @@
+// cargarApp prepara la navegación del dueño. Ubicacion permite comprobar la ruta que abre el acceso
+// Afiliados en ../src/app.jsx.
 // Prueba el acceso, el contexto y la gestión de solicitudes de afiliados (V01 / CAM-223, E10 / CAM-232).
 const test = require('node:test');
 const assert = require('node:assert/strict');

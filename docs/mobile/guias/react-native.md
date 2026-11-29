@@ -39,3 +39,17 @@ npm test -- --ci --runInBand
 ```
 
 Consulta los resultados y el alcance de la prueba manual en Android en el [registro de validación](../../calidad/validacion/revision-pruebas.md).
+
+## Cancelación desde Pedidos
+
+En [PedidosScreen](../../../app-mobile/src/screens/PedidosScreen.js), solicitarCancelacion pide confirmar un pedido pendiente. [backendClient](../../../app-mobile/src/services/backendClient.ts) envía PATCH /api/pedidos/:id/estado. Si corresponde usar el respaldo, la pantalla invoca cancelar_pedido con la sesión del comprador. La respuesta indica si se canceló y reembolsó.
+
+Aportes de Diego Vásquez San Martín · 74403c5.
+
+En el detalle, `mapPedido` usa los precios y subtotales históricos. `abrirPedido` selecciona la fila ya leída con la sesión del titular. La pantalla dibuja el QR a partir de su token persistido y muestra el comprobante del pedido retirado.
+
+## Cuenta, perfil y billetera
+
+- **Confirmar el correo.** [RegisterScreen](../../../app-mobile/src/screens/RegisterScreen.tsx) registra la cuenta y permite reenviar el correo. Al abrir el enlace, [App.handleDeepLink](../../../app-mobile/App.tsx) canjea el código PKCE o recupera la sesión de los tokens del enlace. La app actualiza su sesión al recibir la confirmación.
+- **Editar el perfil.** En [PerfilScreen](../../../app-mobile/src/screens/PerfilScreen.js), `guardarEdicion` valida los campos editables, persiste los cambios y comprueba el resultado. La pantalla informa si solo se guardó una parte. Desde el mismo perfil se abre [Políticas y ayuda](../../../app-mobile/src/screens/PoliticasAyudaScreen.tsx) para consultar las reglas de retiro y reembolso.
+- **Revisar o recargar saldo.** En [WalletScreen](../../../app-mobile/src/screens/WalletScreen.tsx), `cargarSaldo` resuelve la wallet del usuario y lee sus movimientos. `handleRecarga` invoca `recargar_saldo` y actualiza la vista.

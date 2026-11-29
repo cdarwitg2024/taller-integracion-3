@@ -1,3 +1,4 @@
+# lifespan registra /stock e /inventario con cmd_stock_general de app/bot/handlers.py.
 import logging
 from contextlib import asynccontextmanager
 from fastapi import FastAPI

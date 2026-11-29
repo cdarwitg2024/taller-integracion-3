@@ -1,3 +1,4 @@
+// DashboardHeader muestra el control de actualización y llama a onRefresh para volver a cargar el panel.
 import { Box, Typography, Button } from '@mui/material';
 import RefreshIcon from '@mui/icons-material/Refresh';
 

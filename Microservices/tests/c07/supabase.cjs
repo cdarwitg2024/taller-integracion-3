@@ -1,3 +1,5 @@
+// El doble HTTP de procesar_pago reproduce rechazos de negocio y conflictos de reintento para
+// ./gateway.cjs (main). Los importes se calculan con cotizar.
 'use strict';
 
 const { createServer } = require('node:http');

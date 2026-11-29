@@ -1,3 +1,7 @@
+// apiGet realiza la lectura HTTP y devuelve los datos al llamador. tokenActual obtiene la credencial de
+// sesión para las rutas autenticadas.
+/* apiPatch envía el cambio de estado con la sesión del comprador y devuelve la respuesta del
+ * gateway a la pantalla que inició la operación. */
 import { supabase } from '../lib/supabase';
 
 /**

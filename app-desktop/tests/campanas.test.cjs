@@ -1,3 +1,5 @@
+// Los casos de condiciones ejercitan ../src/services/campanasService.js (confirmarCondiciones). V02
+// simula el acceso a una cafetería ajena y comprueba el rechazo.
 // Prueba la vista principal de campañas del dueño y su contexto de cafetería autorizada (E03 / CAM-290, E04 / CAM-225).
 const test = require('node:test');
 const assert = require('node:assert/strict');

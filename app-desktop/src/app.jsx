@@ -1,3 +1,5 @@
+// AuthenticatedLayout sincroniza el perfil y ProtectedRoute controla el acceso a la vista solicitada. La
+// ruta de afiliados abre ./pages/dueno/Afiliados.jsx (Afiliados).
 import { useState, useMemo, useEffect } from 'react';
 import { Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom';
 import { Box, CssBaseline } from '@mui/material';

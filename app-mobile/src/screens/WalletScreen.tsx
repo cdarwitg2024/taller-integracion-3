@@ -1,3 +1,5 @@
+/* obtenerUsuarioId resuelve el usuario interno. cargarSaldo lee su wallet y sus movimientos.
+ * handleRecarga llama a recargar_saldo y actualiza la pantalla. */
 import React, { useEffect, useState, useCallback, useRef } from 'react';
 import {
   View,

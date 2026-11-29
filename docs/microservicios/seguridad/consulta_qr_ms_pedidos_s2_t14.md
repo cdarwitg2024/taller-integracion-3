@@ -1,5 +1,7 @@
 # Alineación de Consulta QR Mobile con ms-pedidos (S2-T14)
 
+> **Alcance histórico.** Este informe describe la integración de octubre. En la versión actual, Mis Pedidos dibuja el QR con el token persistido de la fila del titular. Véase la [guía móvil](../../mobile/guias/react-native.md#cancelación-desde-pedidos).
+
 > **Tarea:** S2-T14 — Diego Vásquez — Alinear consulta QR Mobile con ms-pedidos  
 > **Fecha:** 2026-10-30  
 > **Rama de trabajo:** `S2-T14-Diego-Vásquez-Alinear-consulta-QR-Mobile-con-ms-pedidos`  

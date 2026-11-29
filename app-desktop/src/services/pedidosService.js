@@ -1,3 +1,5 @@
+// getById recupera el detalle del pedido que solicita ../components/DetallePedidoDialog.jsx para mostrar
+// e imprimir la comanda.
 import { supabase, isSupabaseConfigured } from './supabaseClient';
 import { backendApi } from './backendApi';
 import { parsearFecha, formatearHora, formatearHoraBucket } from '../utils/dateUtils';
