@@ -133,8 +133,10 @@ aporte inicial de la distinción `esNuevo`; no se atribuye toda la lógica de Wa
    hasta el disponible confirmado. Revisar no escribe ni descuenta dinero.
 3. `enviar` solicita ahora el destino Wallet (tercer argumento `true`, añadido en #129)
    → [confirmarRetiroSimulado.ts](../../../app-mobile/src/services/confirmarRetiroSimulado.ts)::`confirmarRetiroSimulado`.
-   `enOrden` serializa por cuenta; `leer`, `guardar` y `esComprobante` conservan
-   monto/clave/resultado en AsyncStorage **antes** del POST.
+   `enOrden` serializa por cuenta y `leer` recupera el intento existente.
+   Si es nuevo, `guardar` persiste en AsyncStorage el monto, la clave de
+   idempotencia y el destino del intento **antes** del POST; todavía no hay
+   comprobante. Si falla esa persistencia, no se envía la solicitud.
 4. `apiPost` → `POST /api/afiliados/retiros` (C15), con `destino: 'wallet'`.
    El gateway continúa en
    [afiliados.routes.js](../../../backend-node/src/modules/afiliados/afiliados.routes.js)
@@ -143,8 +145,13 @@ aporte inicial de la distinción `esNuevo`; no se atribuye toda la lógica de Wa
    La transacción registra el retiro y el abono a Wallet; su implementación pertenece
    a otro integrante. El intento persistido incluye el destino; solicitudes antiguas
    sin `aWallet` conservan `registrar_retiro_simulado` (V14) para recuperar el resultado original.
-   Respuesta perdida: `consultarIntentoRetiro` recupera la misma solicitud y se
-   reenvían monto/clave originales. La garantía de un solo débito es del servidor.
+   Si se pierde la respuesta, `consultarIntentoRetiro` recupera el intento pendiente,
+   sin comprobante, y se reenvían su monto, clave y destino originales para obtener
+   el resultado del servidor. Tras recibir la respuesta, `esComprobante` valida
+   sus datos y se comprueba el destino Wallet cuando corresponde; solo entonces
+   `guardar` persiste el comprobante junto al intento. Si ya está guardado,
+   `confirmarRetiroSimulado` lo devuelve sin otro POST. La garantía de un solo
+   débito es del servidor.
 5. `onConfirmado` vuelve a `SaldoAfiliado`: descarta el saldo anterior, consulta V12
    y avanza la revisión de movimientos en `MisAfiliacionesScreen`.
    `onVerHistorial` abre el historial y fija la referencia.
