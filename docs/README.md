@@ -144,6 +144,7 @@ Las guías de operación, investigaciones y evidencias de validación se agrupan
 
 ### Validación
 
+- [D16 · Aportes y recorridos de Diego Córdova](calidad/D16-aportes-diego-cordova.md)
 - [Revisión de pruebas para CI/CD](calidad/validacion/revision-pruebas.md)
 
 ## Afiliados

@@ -1,4 +1,9 @@
 import React, { useEffect, useState, useCallback, useRef } from 'react';
+// D16 · Recorrido vigente
+// cargarSaldo consulta saldo y movimientos en Supabase y reemplaza el saldo confirmado de App.tsx cuando obtiene uno vigente.
+// handleRecarga invoca recargar_saldo. src/utils/walletReconciliation.ts concilia la entrada temporal con el movimiento confirmado.
+// WalletScreen muestra el saldo ya confirmado y conserva las acciones durante la lectura de movimientos.
+
 import {
   View,
   Text,

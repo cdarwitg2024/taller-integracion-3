@@ -1,4 +1,8 @@
 import React, { useEffect, useLayoutEffect, useState, useCallback, useRef } from 'react';
+// D16 · Recorrido vigente
+// descuentoHistorico compara el detalle persistido con el total cobrado. abrirPedido muestra el comprobante o las credenciales persistidas en el detalle de esta pantalla.
+// solicitarCancelacion llama a PATCH /api/pedidos/:id/estado o a cancelar_pedido. Refleja la cancelación confirmada y comunica saldo_nuevo a App.tsx cuando existe.
+
 import {
   View,
   Text,

@@ -1,3 +1,6 @@
+// D16 · Recorrido vigente
+// ConfiguracionCafeteria presenta la configuración en el panel del dueño. cargar recupera los datos y guardar confirma los cambios en Supabase; la vista muestra el resultado.
+
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, Box, Button, Chip, Divider, Paper, Skeleton, Stack, Switch, TextField, Typography, FormControlLabel } from '@mui/material';
 import StorefrontOutlinedIcon from '@mui/icons-material/StorefrontOutlined';

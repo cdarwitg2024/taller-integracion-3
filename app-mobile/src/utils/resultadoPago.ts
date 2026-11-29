@@ -1,3 +1,7 @@
+// D16 · Recorrido vigente
+// clasificarResultadoPago y clasificarPagoCotizado comprueban si hay un pedido confirmado y conservan sus importes. clasificarRechazoPagoCotizado distingue los rechazos definitivos.
+// App.tsx usa la clasificación para limpiar el carrito, mostrar el comprobante o pedir otro paso al comprador.
+
 import type { ApiError } from '../services/backendClient';
 
 /**

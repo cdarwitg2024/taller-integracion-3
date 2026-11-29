@@ -1,5 +1,8 @@
 'use strict';
 
+// D16 · Recorrido vigente
+// Los escenarios D13 confirman por el gateway una compra sin código y otra tras retirarlo. main coteja total, descuento y comisiones con el fixture de ./supabase.cjs.
+
 const assert = require('node:assert/strict');
 const { setTimeout: delay } = require('node:timers/promises');
 

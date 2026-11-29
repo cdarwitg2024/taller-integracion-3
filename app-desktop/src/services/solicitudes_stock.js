@@ -1,3 +1,6 @@
+// D16 · Recorrido vigente
+// listarPorCafeteria consulta solicitudes_stock para la vista pages/dueno/SolicitudesReposicion.jsx. Devuelve los registros que presenta el panel del dueño.
+
 import { supabase } from './supabase';
 
 /**

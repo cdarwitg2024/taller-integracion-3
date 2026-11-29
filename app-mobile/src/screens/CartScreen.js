@@ -1,3 +1,7 @@
+// D16 · Recorrido vigente
+// CartScreen integra CodigoAfiliadoCarrito y useCotizacionCarrito. Muestra los importes vigentes y bloquea el pago si la cotización quedó desactualizada.
+// handleCheckout transfiere la franja, el código y el total aceptado a App.tsx (handleCheckout).
+
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   View,

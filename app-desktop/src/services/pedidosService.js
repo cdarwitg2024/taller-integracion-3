@@ -1,4 +1,8 @@
 import { supabase, isSupabaseConfigured } from './supabaseClient';
+// D16 · Recorrido vigente
+// esPedidoDeVentas excluye cancelaciones del cálculo. getEstadisticas, getVentasPorHora y getTopProductos pueden usar el mismo conjunto de pedidos.
+// services/cargadorDashboard.js reúne los resultados y pages/dueno/Dashboard.jsx los muestra.
+
 import { backendApi } from './backendApi';
 import { parsearFecha, formatearHora, formatearHoraBucket } from '../utils/dateUtils';
 

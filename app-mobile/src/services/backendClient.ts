@@ -1,5 +1,9 @@
 import { supabase } from '../lib/supabase';
 
+// D16 · Recorrido vigente
+// tokenActual valida la cuenta esperada. apiPost prepara la sesión antes del callback previo al envío y traduce los rechazos y resultados inciertos a ApiError.
+// crearPedidoDesdeCarrito.ts y recuperarCompraCotizada.ts consumen el resultado del POST a /api/pedidos.
+
 /**
  * Cliente HTTP del backend de CoffeeFast.
  *

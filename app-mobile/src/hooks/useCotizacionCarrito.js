@@ -1,3 +1,7 @@
+// D16 · Recorrido vigente
+// useCotizacionCarrito llama a src/services/cotizarCarritoAfiliado.ts, descarta respuestas obsoletas y registra la cotización con su revisión en src/context/CartContext.js.
+// Devuelve el estado, importe o motivo de rechazo a src/screens/CartScreen.js.
+
 import { useEffect, useMemo, useState } from 'react';
 import { useCart } from '../context/CartContext';
 import { cotizarCarritoAfiliado } from '../services/cotizarCarritoAfiliado';

@@ -1,3 +1,6 @@
+// D16 · Recorrido vigente
+// movimientoDeRecargaPendiente prepara la fila temporal. emparejarRecargasConfirmadas, reconciliarMovimientos y depurarRecargasPendientes evitan mostrar dos filas para la misma recarga en src/screens/WalletScreen.tsx.
+
 /**
  * S2-T16: reconciliación entre los movimientos confirmados por la base y las
  * recargas "optimistas" (temporales) que la pantalla muestra mientras la RPC

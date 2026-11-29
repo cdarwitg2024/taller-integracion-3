@@ -1,4 +1,7 @@
 import { useState, useMemo, useEffect } from 'react';
+// D16 · Recorrido vigente
+// El enrutado del dueño conecta el menú con Dashboard, Productos, ConfiguracionCafeteria, Promociones y SolicitudesReposicion bajo pages/dueno/. AppLayout.jsx presenta la vista seleccionada.
+
 import { Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom';
 import { Box, CssBaseline } from '@mui/material';
 
