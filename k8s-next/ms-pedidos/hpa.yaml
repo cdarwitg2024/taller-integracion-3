@@ -26,17 +26,13 @@ spec:
           type: Utilization
           averageUtilization: 70
   behavior:
-    # Max elige la política más permisiva: +100% o +3 Pods por 15 s,
-    # siempre limitado por maxReplicas. Sin ventana adicional al subir.
+    # Agrega como máximo un Pod por cada ventana móvil de 30 s.
     scaleUp:
       selectPolicy: Max
       policies:
-        - type: Percent
-          value: 100
-          periodSeconds: 15
         - type: Pods
-          value: 3
-          periodSeconds: 15
+          value: 1
+          periodSeconds: 30
       stabilizationWindowSeconds: 0
     # Ventana de recomendaciones de 300 s para amortiguar bajadas.
     # No es un temporizador exacto ni permite bajar de minReplicas.

@@ -17,7 +17,7 @@ Los cuatro Pods de aplicación estaban Running/Ready. También se observó el Po
 
 Los tres HPA observados: CPU 2 % / objetivo 70 %, mínimo 1, máximo 3, una réplica. Los manifiestos definen requests de 50m CPU/64Mi y límites de 150m/128Mi por contenedor de aplicación. Cuatro réplicas base requieren 200m CPU; Fortio agrega 25m. No usar 250m como total garantizado: contar las réplicas y recursos reales del namespace antes de escalar.
 
-Los HPA tienen scaleUp sin estabilización y ventanas de políticas de 15 s; scaleDown estabiliza 300 s. La sincronización del controlador y disponibilidad de métricas también influyen. Estos valores no prometen un tiempo fijo de escalado.
+En la observación del 1 de noviembre, los HPA tenían ventanas de aumento de 15 s. Los manifiestos actuales de `ms-cafeterias`, `ms-menus` y `ms-pedidos` limitan el aumento a un Pod por ventana móvil de 30 s y conservan una ventana de estabilización de 300 s para la bajada. La sincronización del controlador y la disponibilidad de métricas influyen en el momento de cada cambio de réplicas.
 
 ms-inventario no está en los manifiestos actuales ni en los recursos consultados de este namespace. Un contenedor Docker local antiguo con ese nombre no demuestra un Deployment Kubernetes vigente. backend-node todavía conserva su cliente HTTP legacy: no se retiró funcionalmente.
 
