@@ -1,5 +1,5 @@
 /**
- * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
  * Pruebas con respuestas controladas; no acreditan un APK, una operación Cloud ni la implementación del servidor.
  * texto: recoge el texto visible.
  * boton: localiza el control a probar.
@@ -11,7 +11,7 @@
  */
 import React from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Text, TextInput, TouchableOpacity } from 'react-native';
+import { Alert, Text, TextInput, TouchableOpacity } from 'react-native';
 import { act, create } from 'react-test-renderer';
 import { supabase } from '../../lib/supabase';
 import SaldoAfiliado from './SaldoAfiliado';
@@ -41,7 +41,7 @@ beforeEach(async () => {
     if (!retiros.has(clave)) {
       saldo -= cuerpo.monto_clp;
       retiros.set(clave, { monto_clp: cuerpo.monto_clp, estado: 'confirmado', referencia,
-        destino: 'Cuenta de prueba CoffeeFast (destino ficticio)', disponible_clp: saldo });
+        destino: 'Wallet de compras', disponible_clp: saldo });
     }
     if (perder) { perder = false; throw new Error('Respuesta perdida después del retiro'); }
     const resultado = { ok: true, status: 200, text: async () => JSON.stringify(retiros.get(clave)) };
@@ -49,12 +49,41 @@ beforeEach(async () => {
   });
 });
 afterEach(() => {
+  jest.restoreAllMocks();
   if (tree) act(() => tree.unmount()); tree = null; global.fetch = fetchAnterior;
   if (urlAnterior === undefined) delete process.env.EXPO_PUBLIC_API_URL; else process.env.EXPO_PUBLIC_API_URL = urlAnterior;
 });
+test('un 422 definitivo obliga a revisar el monto antes de confirmar otra vez', async () => {
+  global.fetch.mockResolvedValueOnce({
+    ok: false, status: 422, text: async () => JSON.stringify({ error: 'saldo_insuficiente' }),
+  });
+  await montar(); await preparar(); await pulsar('Confirmar retiro simulado');
+  expect(texto()).toContain('El servidor rechazó el monto');
+  expect(texto()).not.toContain('Monto válido para revisar');
+  expect(boton('Confirmar retiro simulado').props.disabled).toBe(true);
+  expect(boton('Recuperar retiro simulado')).toBeUndefined();
+  await pulsar('Revisar solicitud de retiro simulado');
+  expect(boton('Confirmar retiro simulado').props.disabled).toBe(false);
+});
+test('un conflicto 409 requiere confirmación para descartar la clave', async () => {
+  const alerta = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+  global.fetch.mockResolvedValueOnce({
+    ok: false, status: 409, text: async () => JSON.stringify({ error: 'conflicto_idempotencia' }),
+  });
+  await montar(); await preparar(); await pulsar('Confirmar retiro simulado');
+  expect(boton('Recuperar retiro simulado')).toBeUndefined();
+  const descartar = tree.root.findAllByType(TouchableOpacity).find(n => n.props.accessibilityRole === 'button' &&
+    n.findAllByType(Text).some(t => t.props.children === 'Descartar solicitud en conflicto'));
+  act(() => descartar.props.onPress());
+  expect(campo().props.editable).toBe(false);
+  await act(async () => { await alerta.mock.calls[0][2][1].onPress(); });
+  expect(campo().props.editable).toBe(true);
+});
 test('respuesta perdida: mismo cuerpo y comprobante, con un solo descuento', async () => {
+  const alerta = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
   await montar(); await preparar(); perder = true;
   await pulsar('Confirmar retiro simulado');
+  expect(alerta).not.toHaveBeenCalled();
   expect(texto()).toContain('Recupera la misma solicitud'); expect(saldo).toBe(200);
   expect(campo().props.editable).toBe(false);
   expect(boton('Revisar solicitud de retiro simulado')).toBeUndefined();
@@ -62,9 +91,11 @@ test('respuesta perdida: mismo cuerpo y comprobante, con un solo descuento', asy
   expect(peticiones).toHaveLength(2); expect(peticiones[1]).toEqual(peticiones[0]);
   expect(retiros.size).toBe(1); expect(saldo).toBe(200);
   expect(texto()).toContain(`Referencia del comprobante: ${referencia}`);
-  expect(texto()).toContain('Retiro simulado confirmado');
+  expect(texto()).toContain('Traspaso a Wallet confirmado');
   expect(texto()).toContain('Saldo disponible para retirar: $200');
   expect(texto()).toContain('Comisiones retiradas: $500');
+  expect(alerta).toHaveBeenCalledTimes(1);
+  expect(alerta).toHaveBeenCalledWith('Saldo ingresado a la Wallet', 'Se abonaron $500 a tu Wallet de compras.');
 });
 test('doble toque bloquea otro POST y la edición durante procesamiento', async () => {
   await montar(); await preparar(); retener = {};
@@ -84,14 +115,14 @@ test('salir y volver recupera el intento incluso con el saldo ya agotado', async
   expect(texto()).toContain('Saldo disponible para retirar: $0'); expect(texto()).toContain('Retiro por recuperar: $700');
   await pulsar('Recuperar retiro simulado');
   expect(peticiones[1]).toEqual(peticiones[0]); expect(retiros.size).toBe(1);
-  expect(texto()).toContain('Retiro simulado confirmado');
+  expect(texto()).toContain('Traspaso a Wallet confirmado');
 });
 test('otra cuenta no muestra una respuesta tardía ni el comprobante anterior', async () => {
   await montar(); await preparar(); retener = {};
   let pendiente; await act(async () => { pendiente = boton('Confirmar retiro simulado').props.onPress(); });
   await act(async () => tree.update(<SaldoAfiliado key="estudiante-b" usuarioId="estudiante-b" />));
   await act(async () => { retener.resolver(); await pendiente; });
-  expect(texto()).not.toContain(referencia); expect(texto()).not.toContain('Retiro simulado confirmado');
+  expect(texto()).not.toContain(referencia); expect(texto()).not.toContain('Traspaso a Wallet confirmado');
   expect(campo().props.value).toBe('');
 });
 test.each([401, 403])('HTTP %s retira el saldo y no ofrece reintento', async status => {

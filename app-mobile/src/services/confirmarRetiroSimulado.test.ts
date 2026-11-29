@@ -1,5 +1,5 @@
 /**
- * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
  * Pruebas con respuestas controladas; no acreditan un APK, una operación Cloud ni la implementación del servidor.
  * respuesta: crea una respuesta HTTP controlada.
  * confirmar: recorre la confirmación del retiro.

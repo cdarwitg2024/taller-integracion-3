@@ -1,5 +1,5 @@
 /**
- * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
  * Implementación y ajustes conservados; el archivo puede tener aportes posteriores de otros integrantes.
  * idValido/porcentaje/campanaValida: validan identificadores, tasas y pertenencia de la respuesta.
  * filtrarCampanasActivas: aplica estado, inicio inclusivo y fin exclusivo.

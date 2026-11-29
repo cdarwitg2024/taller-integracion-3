@@ -1,5 +1,5 @@
 /**
- * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
  * Solo la estructura inicial S1 sigue atribuida por blame; no atribuye las funciones actuales de cotización o código.
  * CartProvider: estructura inicial del proveedor y entrega de children; su estado actual conserva el contrato useCart.
  * Continúa: App.tsx::App usa CartProvider; las operaciones y persistencia actuales del carrito fueron ampliadas por otros autores.

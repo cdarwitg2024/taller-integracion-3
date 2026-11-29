@@ -1,5 +1,5 @@
 /**
- * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
  * Listado y recuperación de S1; el transporte actual por gateway sustituyó la consulta anterior a Supabase.
  * fetchCafeterias: carga o refresca el catálogo real; mensajeDeError traduce fallos de conexión y permisos.
  * renderCafeteriaCard/recortarHora: muestran cafetería, imagen y horario; CafeteriaListScreen entrega la selección al callback.

@@ -2,6 +2,13 @@
 
 Revisada el 11 de noviembre de 2026. CoffeeFast usa Expo 52 y React Native 0.76.9. CI ejecuta Node.js 22 y usa el CLI de Expo instalado en el proyecto.
 
+El carrito consulta la apertura y el cierre de la cafetería del pedido por el
+gateway. Ofrece franjas de hasta 15 minutos dentro de ese horario, en la hora
+de Santiago. Mientras haya disponibilidad, muestra deshabilitadas las franjas
+que ya comenzaron. Cuando se agotan las franjas, oculta el selector. Envía el horario
+elegido al confirmar el pedido. Si la cafetería no tiene un horario válido, el dueño
+puede configurarlo en la app de escritorio.
+
 ## Configurar el entorno
 
 Desde la raíz del repositorio, ejecuta estos comandos en PowerShell. Si ya tienes `app-mobile/.env`, conserva el archivo y revisa sus valores.
@@ -36,8 +43,8 @@ La app crea pedidos por el gateway y lee los pedidos del usuario en Supabase. La
 
 La [guía de funciones y flujos de Ariel](funciones-flujos-ariel.md) identifica los
 puntos de entrada actuales de cuenta, catálogo, perfil y afiliaciones, y sigue
-el retiro simulado desde el formulario hasta el comprobante. Se contrastó con
-`develop` `b738c1a` el 29 de noviembre de 2026. Distingue los aportes de los tres
+el retiro original y su evolución al traspaso a Wallet hasta el comprobante. Se contrastó con
+`develop` `aae7605` el 29 de noviembre de 2026. Distingue los aportes de los tres
 sprints, las funciones compartidas y los destinos servidor de otros integrantes.
 El [inventario A16](../../calidad/validacion/A16-Aportes-Ariel-Diaz.md) enlaza cada
 archivo con sus commits y registra las comprobaciones; no sustituye la evidencia

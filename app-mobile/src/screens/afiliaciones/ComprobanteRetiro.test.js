@@ -1,5 +1,5 @@
 /**
- * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
  * Pruebas con respuestas controladas; no acreditan un APK, una operación Cloud ni la implementación del servidor.
  * texto: recoge el texto visible.
  * boton: localiza el control a probar.
@@ -50,7 +50,7 @@ beforeEach(async () => {
     saldo -= monto_clp;
     filas.push({ id: 1, monto_clp, referencia, creado_en: '2026-11-24T12:00:00Z' });
     return { ok: true, status: 200, text: async () => JSON.stringify({ monto_clp, referencia, estado: 'confirmado',
-      destino: 'Cuenta de prueba CoffeeFast (destino ficticio)', disponible_clp: saldo }) };
+      destino: 'Wallet de compras', disponible_clp: saldo }) };
   });
 });
 afterEach(() => { if (tree) act(() => tree.unmount()); tree = null; global.fetch = fetchAnterior;
@@ -87,7 +87,7 @@ test('si falla actualizar el saldo, conserva comprobante y no presenta el saldo 
   await montar(); await pulsar('Ganancias');
   consultarSaldoAfiliado.mockRejectedValueOnce(new Error('Sin red al consultar saldo'));
   await confirmar();
-  expect(texto()).toContain('Retiro simulado confirmado'); expect(texto()).toContain(referencia);
+  expect(texto()).toContain('Traspaso a Wallet confirmado'); expect(texto()).toContain(referencia);
   expect(texto()).toContain('Saldo disponible al confirmar: $200');
   expect(texto()).not.toContain('Saldo disponible para retirar: $700');
   expect(texto()).not.toContain('Saldo disponible para retirar: $200');
@@ -108,7 +108,7 @@ test('fallar el refresco del historial permite reintentar la lectura sin repetir
   await montar(); await pulsar('Historial');
   consultarRetirosAfiliado.mockRejectedValueOnce(new Error('Sin red al consultar historial'));
   await confirmar();
-  expect(texto()).toContain('Sin red al consultar historial'); expect(texto()).toContain('Retiro simulado confirmado');
+  expect(texto()).toContain('Sin red al consultar historial'); expect(texto()).toContain('Traspaso a Wallet confirmado');
   await pulsar('Actualizar historial de retiros');
   expect(texto()).toContain(`Comprobante: ${referencia}`); expect(global.fetch).toHaveBeenCalledTimes(1);
 });
@@ -122,7 +122,7 @@ test('reabrir Ganancias con saldo en 503 recupera el comprobante guardado sin ot
   consultarSaldoAfiliado.mockRejectedValueOnce(Object.assign(new Error('Saldo temporalmente no disponible'), { status: 503 }));
   await montar(); await pulsar('Ganancias');
   expect(texto()).toContain('Saldo temporalmente no disponible');
-  expect(texto()).toContain('Retiro simulado confirmado');
+  expect(texto()).toContain('Traspaso a Wallet confirmado');
   expect(texto()).toContain(`Referencia del comprobante: ${referencia}`);
   expect(texto()).toContain('Monto: $500'); expect(texto()).toContain('Estado: confirmado');
   expect(texto()).toContain('Saldo disponible al confirmar: $200');
@@ -146,7 +146,7 @@ test.each([401, 403])('reabrir con saldo rechazado por HTTP %s no recupera el co
   await montar(); await pulsar('Ganancias');
   expect(texto()).toContain('Acceso rechazado');
   expect(texto()).not.toContain(referencia);
-  expect(texto()).not.toContain('Retiro simulado confirmado');
+  expect(texto()).not.toContain('Traspaso a Wallet confirmado');
   expect(texto()).not.toContain('Saldo disponible para retirar:');
   expect(boton('Recuperar retiro simulado')).toBeUndefined();
   expect(global.fetch).toHaveBeenCalledTimes(1);
@@ -159,7 +159,7 @@ test('otra cuenta con error temporal de saldo no lee el comprobante de la cuenta
   await montar('estudiante-b'); await pulsar('Ganancias');
   expect(texto()).toContain('Saldo temporalmente no disponible');
   expect(texto()).not.toContain(referencia);
-  expect(texto()).not.toContain('Retiro simulado confirmado');
+  expect(texto()).not.toContain('Traspaso a Wallet confirmado');
   expect(texto()).not.toContain('Saldo disponible para retirar:');
   expect(campoMonto()).toBeUndefined();
   expect(global.fetch).toHaveBeenCalledTimes(1);

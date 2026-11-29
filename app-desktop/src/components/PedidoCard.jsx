@@ -1,5 +1,5 @@
 /**
- * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
  * Tarjeta y ajustes S2; detalle, información adicional y otras correcciones son compartidos.
  * px: expresa tamaños en píxeles para MUI; PedidoCard presenta la comanda con productos y franja de retiro.
  * PedidoCard: indicador de retiro próximo actualizado por efecto y bloqueo individual del botón mediante procesando; no cambia el pedido directamente.

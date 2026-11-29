@@ -1,5 +1,5 @@
 /**
- * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
  * Pruebas con respuestas controladas; no acreditan un APK, una operación Cloud ni la implementación del servidor.
  * texto: recoge el texto visible.
  * boton: localiza el control a probar.
@@ -107,7 +107,7 @@ test('A10 reúne comisiones, reversión y un solo historial de retiros de la cue
   expect(texto()).toContain('$850 · revertida');
   expect(texto()).toContain('Reversión · Pedido #501');
   expect(texto()).toContain('-$850 · revertida');
-  expect(tree.root.findAllByType(Text).filter(n => n.props.children === 'Retiro simulado')).toHaveLength(1);
+  expect(tree.root.findAllByType(Text).filter(n => n.props.children === 'Retiro de comisiones')).toHaveLength(1);
   expect(texto()).toContain('-$300 · confirmado');
   expect(texto()).toContain(new Date('2026-11-23T12:00:00Z').toLocaleString('es-CL'));
   const buscador = tree.root.findAllByType(TextInput).find(n => n.props.accessibilityLabel === 'Buscar retiro por referencia de comprobante');

@@ -1,5 +1,5 @@
 /**
- * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
  * Implementación y ajustes conservados; el archivo puede tener aportes posteriores de otros integrantes.
  * SaldoAfiliado: muestra V12 separado de Wallet; conserva lectura autorizada en fallos transitorios y retira datos ante 401/403.
  * SaldoAfiliado: después de confirmar invalida el saldo previo y refresca movimientos; al reabrir con fallo temporal permite recuperar solo el comprobante.

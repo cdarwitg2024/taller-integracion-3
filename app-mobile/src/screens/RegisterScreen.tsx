@@ -1,5 +1,5 @@
 /**
- * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
  * Base S1; no atribuye a Ariel los cambios posteriores de confirmación de correo o los triggers de identidad.
  * RegisterScreen/validateInputs: valida datos, correo institucional, contraseña y confirmación.
  * handleRegister: solicita el alta con los metadatos del estudiante; la vista informa el resultado y permite volver a LoginScreen.

@@ -1,5 +1,5 @@
 /**
- * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
  * Implementación y ajustes conservados; el archivo puede tener aportes posteriores de otros integrantes.
  * KdsTopBar: cabecera inicial y buscador local por código/ID; comunica cambios de búsqueda sin escribir pedidos.
  * BotonVoz: aportes visuales en el control ya integrado; no implementa el servicio de voz.

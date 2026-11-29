@@ -1,5 +1,5 @@
 /**
- * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
  * Implementación y ajustes conservados; el archivo puede tener aportes posteriores de otros integrantes.
  * ejemploCampanaCarrito: construye un ejemplo con las tasas recibidas, redondea importes y separa descuento del comprador de comisión.
  * Continúa: screens/afiliaciones/CondicionesCampana.js::CondicionesCampana muestra el resultado; es ilustrativo, no confirma un pago ni sustituye la cotización del servidor.

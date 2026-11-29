@@ -1,5 +1,5 @@
 /**
- * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
  * Configuración cliente inicial S1; exporta datos y una instancia, no una RPC ni una función de negocio propia.
  * supabase: instancia creada con createClient y AsyncStorage para persistir la sesión; isSupabaseConfigured informa si existe configuración.
  * Continúa: LoginScreen::handleLogin y las pantallas/servicios consumidores llaman auth, from o channel sobre esta instancia.

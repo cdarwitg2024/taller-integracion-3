@@ -1,5 +1,5 @@
 /**
- * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
  * Implementación y ajustes conservados; el archivo puede tener aportes posteriores de otros integrantes.
  * ComisionesAfiliado: consulta y presenta movimientos por afiliación; responde a revision/revisionMovimientos y retira datos ante 401/403.
  * pesos: formatea montos para las tarjetas; un fallo transitorio conserva la última consulta con aviso.

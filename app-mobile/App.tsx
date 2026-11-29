@@ -1,5 +1,5 @@
 /**
- * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
  * Aportes parciales de S1 y A14; no atribuye el pago, la idempotencia de compra ni los deep links añadidos por otros autores.
  * AppContent: integración inicial de sesión y navegación; mantiene PerfilScreen con key=user.id para aislar cuentas (A14).
  * handleLogout: confirma el cierre y llama a supabase.auth.signOut; handleSelectCafeteria/handleTabPress cambian la vista del catálogo.
@@ -66,6 +66,8 @@ const avisosRechazoPago = {
     'No se realizó el cobro. Revisa la disponibilidad y ajusta las cantidades del carrito.'],
   sin_wallet: ['Wallet no disponible',
     'No se realizó el cobro. Necesitas una Wallet activa para confirmar el pedido.'],
+  franja_retiro_no_disponible: ['Horario de retiro no disponible',
+    'Selecciona otra franja. No se realizó el cobro.'],
 } satisfies Record<Exclude<RechazoPagoCotizado, 'recotizar'>, [string, string]>;
 
 type Product = {
@@ -742,7 +744,8 @@ function AppContent() {
       );
     } catch (e) {
       if (avisarErrorIntentoCompra(e, reiniciar, () => handleTabPress('pedidos'))) return;
-      const rechazo = franjaRetiro?.totalAceptado !== undefined && e instanceof ApiError
+      const rechazo = e instanceof ApiError &&
+        (franjaRetiro?.totalAceptado !== undefined || e.message === 'franja_retiro_no_disponible')
         ? clasificarRechazoPagoCotizado(e) : null;
       if (rechazo === 'recotizar') {
         try {

@@ -1,5 +1,5 @@
 /**
- * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
  * Implementación y ajustes conservados; el archivo puede tener aportes posteriores de otros integrantes.
  * module.exports (función async): prepara cuentas y campañas desechables y ejecuta las integraciones A06, A12/A13/A05 y A15 con recursos recibidos del runner.
  * Continúa: app-mobile/src/screens/afiliaciones/AfiliacionIntegracion.test.js, ConfirmarRetiroIntegracion.test.js y PilotoAfiliadoIntegracion.test.js; termina al completar las aserciones y devolver control al runner.
@@ -118,6 +118,20 @@ module.exports = async ({ call, sql, tokens, base, anon, supabaseUrl, dbContaine
     child.on('error', reject);
     child.on('exit', code => code === 0 ? resolve() : reject(new Error(`Integración A12: salida ${code}`)));
   });
+
+  const saldoAntesDelLimite = await call(saldo, token);
+  sql('UPDATE public.wallets SET saldo_actual = 2147483647 WHERE usuario_id = 901;');
+  const excedido = await call(retiros, token, 'POST', {
+    monto_clp: 50, clave_idempotencia: 'wallet-limite-prueba', destino: 'wallet',
+  });
+  assert.equal(excedido.status, 422);
+  assert.equal(excedido.body.error, 'limite_wallet');
+  assert.deepEqual(await call(saldo, token), saldoAntesDelLimite);
+  assert.equal(sql("SELECT count(*) FROM public.retiros_afiliado WHERE clave_idempotencia = 'wallet-limite-prueba'"), '0');
+  assert.equal(sql("SELECT count(*) FROM public.movimientos_wallet m JOIN public.wallets w ON w.id=m.wallet_id WHERE w.usuario_id=901 AND m.tipo='comision_afiliado'"), '2');
+  const historico = await call(retiros, token, 'POST', { ...solicitud, destino: 'wallet' });
+  assert.equal(historico.status, 409);
+  console.log('PASS Wallet: un abono por confirmación, reversión por límite y protección de retiros simulados históricos');
 
   // A15 comienza con otro estudiante, sin solicitudes ni saldo heredados.
   const credencialesA15 = { email: `a15-${crypto.randomUUID()}@example.test`, password: crypto.randomBytes(24).toString('hex') };

@@ -1,5 +1,5 @@
 /**
- * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
  * Escenario opt-in S3 ejecutado por el runner desechable; no usa Cloud y sin sus variables se omite.
  * texto: recoge el texto visible.
  * boton: localiza el control a probar.
@@ -156,13 +156,13 @@ integracion('A06: solicitud y aprobación reales; desactivar conserva código re
     montoRetiro('500');
     await pulsar('Revisar solicitud de retiro simulado');
     expect(texto()).toContain('Monto válido para revisar: $500');
-    expect(texto()).toContain('Cuenta de prueba CoffeeFast (destino ficticio)');
-    expect(texto()).toContain('todavía no se ha enviado');
+    expect(texto()).toContain('Wallet de compras');
+    expect(texto()).toContain('Tu saldo se moverá al confirmar');
     expect(texto()).toContain('Saldo disponible para retirar: $700');
     const retiros = execFileSync('docker', ['exec', db, 'psql', '-U', 'postgres', '-At', '-c',
       'SELECT count(*), sum(monto_clp) FROM public.retiros_afiliado WHERE estudiante_id=901'], { encoding: 'utf8' });
     expect(retiros.trim()).toBe('1|300');
-    console.log('PASS A11: cero y superior rechazados, $500 válido con destino ficticio; saldo $700 y retiro histórico $300 sin cambios');
+    console.log('PASS A11: cero y superior rechazados, $500 válido con destino Wallet; saldo $700 y retiro histórico $300 sin cambios');
     const saldoPropio = await api('/rest/v1/rpc/consultar_saldo_afiliado', process.env.A06_STUDENT_TOKEN, 'POST', {});
     expect(saldoPropio).toEqual([{ pendiente_clp: 500, disponible_clp: 700, retirado_clp: 300 }]);
     const saldoAjeno = await api('/rest/v1/rpc/consultar_saldo_afiliado', process.env.A09_OTHER_STUDENT_TOKEN, 'POST', {});

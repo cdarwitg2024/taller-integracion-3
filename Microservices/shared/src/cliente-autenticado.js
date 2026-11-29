@@ -5,7 +5,7 @@
  *
  * Crea un cliente con el JWT del usuario para que las RPC y las políticas RLS
  * resuelvan `auth.uid()`. No usa `service_role`, porque esa clave perdería la
- * identidad del usuario. Lo comparten ms-pedidos y ms-afiliados.
+ * identidad del usuario al invocar las RPC.
  */
 
 const { HttpError } = require('./auth');

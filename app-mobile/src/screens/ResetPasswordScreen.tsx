@@ -1,5 +1,5 @@
 /**
- * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
  * Implementación y ajustes conservados; el archivo puede tener aportes posteriores de otros integrantes.
  * ResetPasswordScreen/handleSave: comprueba contraseña y confirmación, llama updateUser y presenta éxito o sesión de recuperación vencida.
  * Continúa: app-mobile/src/lib/supabase.ts::supabase.auth.updateUser; onDone devuelve el control a App.tsx::AppContent y LoginScreen.

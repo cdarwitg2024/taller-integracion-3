@@ -1,5 +1,5 @@
 /**
- * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
  * Cambios parciales S2 de alcance; la gestión posterior de eventos y canales es compartida.
  * kdsRealtime.suscribir: aporte al filtrado por cafeteria_id y a la comprobación de alcance antes de publicar una comanda.
  * kdsRealtime.cerrar: participa en el cierre del canal cuando cambia el contexto o sale la pantalla.

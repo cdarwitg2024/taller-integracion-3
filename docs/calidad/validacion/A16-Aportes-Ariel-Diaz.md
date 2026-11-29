@@ -1,6 +1,6 @@
 # A16 Aportes de Ariel Díaz y contraste con el código actual
 
-Revisión del 29 de noviembre de 2026. Base integrada: `develop` `b738c1a`.
+Revisión del 29 de noviembre de 2026. Base integrada: `develop` `aae7605`.
 Rama: `S3-T16-Ariel-Diaz-Documentar-funciones-y-flujos-implementados`.
 Alcance solicitado: todos los sprints. Este PR añade comentarios y documentación;
 no cambia instrucciones ejecutables, contratos ni datos.
@@ -26,8 +26,8 @@ Comandos de referencia (desde la raíz; no alteran el historial):
 ```powershell
 git log origin/develop --no-merges --author='Ariel\|adiaz2024\|ariel.diaz' --oneline
 git show <sha> -- <ruta>
-git blame b738c1a -- <ruta>
-git diff b738c1a -- <ruta>
+git blame aae7605 -- <ruta>
+git diff aae7605 -- <ruta>
 ```
 
 ## Resumen de aportes por sprint
@@ -190,13 +190,17 @@ Las cabeceras quedan al inicio, antes de imports o directivas, sin mover las ins
 
 ## Coordinación con cambios de otros integrantes
 
-La base es la rama integrada; no se incorporan PR abiertos solo para documentar.
-El [PR #129](https://github.com/cdarwitg2024/taller-integracion-3/pull/129) cambia
-rutas de afiliaciones a backend-node, destino Wallet y reglas de códigos/reposición.
-Al preparar A16 seguía separado de develop. La revisión de A16 debe coordinar
-estos archivos compartidos; si #129 se integra antes, actualizar la base, comprobar
-el destino de servicios y conservar la delimitación de autoría. No sobrescribir
-cabeceras o guías de otras tareas de documentación sin revisar su contenido.
+El [PR #129](https://github.com/cdarwitg2024/taller-integracion-3/pull/129) se
+fusionó durante A16. Se integró `develop` `aae7605` y se volvieron a contrastar
+las cabeceras con el código resultante. Se conservaron los cambios de imports,
+formato de tiempo, destino Wallet y del runner; no se añadieron instrucciones
+ejecutables propias de A16 al resolver los conflictos.
+
+La autoría inicial se investigó sobre `b738c1a`; la revisión actual usa `aae7605`.
+La migración a backend-node, el traspaso a Wallet, los límites de campaña y las
+mejoras recientes del KDS son de otro integrante. Las guías siguen esos destinos
+actuales sin atribuirlos al autor del flujo móvil original. No se copió SQL externo
+ni se ejecutó una migración. Los cambios compartidos quedan revisables en el PR.
 
 ## Validación automatizada y límites
 
@@ -234,4 +238,18 @@ reales: los cambios son comentarios y guías. Las pruebas se registran tras ejec
 
 ### Resultado de A16
 
-Pendiente de completar las comprobaciones locales y consultar CI del commit publicado.
+Comprobaciones locales del 29 de noviembre de 2026, Windows, Node.js 22.19.0,
+con `develop` `aae7605` integrado:
+
+- Móvil: **441 pruebas aprobadas en 43 suites**, 4 integraciones opt-in omitidas.
+- Escritorio: **171 pruebas aprobadas**; compilación de producción aprobada.
+- TypeScript móvil: `tsc --noEmit` aprobado.
+- Sintaxis de los tres runners CJS anotados: aprobada con `node --check`.
+- Comparación de los 87 archivos de lógica/procesos/pruebas/SQL contra `aae7605`:
+  el contenido original se conserva; solo se antepone su bloque de comentarios.
+- 249 enlaces relativos de los seis documentos comprobados y 61 referencias de
+  commits existentes. `git diff --check` aprobado.
+
+Estas comprobaciones no incluyen APK/emulador, Docker local ni operaciones Cloud.
+La ejecución de CI del nuevo SHA se consulta después de publicar el PR; las
+validaciones históricas de otras tareas no se presentan como nuevas corridas A16.

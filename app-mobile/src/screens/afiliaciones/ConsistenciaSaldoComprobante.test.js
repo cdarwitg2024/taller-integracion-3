@@ -1,5 +1,5 @@
 /**
- * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
  * Pruebas con respuestas controladas; no acreditan un APK, una operación Cloud ni la implementación del servidor.
  * texto: recoge el texto visible.
  * boton: localiza el control a probar.
@@ -53,7 +53,7 @@ beforeEach(async () => {
     }
     if (perdidas) { perdidas = false; throw new Error('Respuesta perdida tras confirmar'); }
     return { ok: true, status: 200, text: async () => JSON.stringify({ referencia, monto_clp: 500,
-      estado: 'confirmado', destino: 'Cuenta de prueba CoffeeFast (destino ficticio)', disponible_clp: disponible }) };
+      estado: 'confirmado', destino: 'Wallet de compras', disponible_clp: disponible }) };
   });
 });
 afterEach(() => { if (tree) act(() => tree.unmount()); tree = null; global.fetch = fetchAnterior;

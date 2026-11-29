@@ -1,5 +1,5 @@
 /**
- * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
  * Implementación y ajustes conservados; el archivo puede tener aportes posteriores de otros integrantes.
  * franjaRetiroPedido: recupera el texto persistido de la franja; origenRetiroPedido prioriza franja, hora real y estimación explícita de +15 minutos.
  * minutosHastaRetiro: calcula el indicador visual de proximidad sin decidir estados de negocio.
@@ -54,6 +54,15 @@ export function parsearFecha(valor) {
     return Number.isNaN(d.getTime()) ? null : d;
   }
   return null;
+}
+
+const calendarioSantiago = new Intl.DateTimeFormat('sv-SE', {
+  timeZone: 'America/Santiago', year: 'numeric', month: '2-digit', day: '2-digit',
+});
+
+export function diaEnSantiago(valor) {
+  const fecha = parsearFecha(valor);
+  return fecha ? calendarioSantiago.format(fecha) : null;
 }
 
 /**

@@ -1,5 +1,5 @@
 /**
- * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
  * Aporte parcial T14; cancelación, reembolsos, sincronización y detalle QR posteriores son compartidos.
  * normalizarEstado/esActivo: clasifican pedidos activos frente a entregados/cancelados; mapPedido conserva la adaptación de registros.
  * PedidosScreen: separación S1 de activos/inactivos y boleta sin credenciales utilizables para estados terminales.

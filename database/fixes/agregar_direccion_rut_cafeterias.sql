@@ -1,4 +1,4 @@
--- A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+-- A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
 -- Archivo histórico S1 con datos ficticios. No ejecutarlo sobre datos existentes ni presentar sus direcciones/RUT como datos del entorno actual.
 -- Proceso SQL sin función: añade columnas y carga datos demostrativos para la boleta histórica T14; no es una fuente de datos comerciales reales.
 -- Continúa: app-mobile/src/screens/PedidosScreen.js::PedidosScreen presenta la boleta; este seed termina en sus ALTER/UPDATE y no es requisito del flujo vigente.

@@ -1,5 +1,5 @@
 /**
- * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
  * Cambios parciales de layout S2; los destinos y permisos actuales tienen otros autores.
  * Sidebar: adaptación de espaciado y composición del menú lateral del KDS/panel.
  * Continúa: layouts/AppLayout.jsx::AppLayout lo monta; los enlaces continúan en las rutas de app.jsx.

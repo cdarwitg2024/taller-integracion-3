@@ -1,5 +1,5 @@
 /**
- * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
  * Cambio parcial A01 de accesibilidad; la cabecera base y otros controles son compartidos.
  * Header: el control de regreso expone accessibilityRole=button y backAccessibilityLabel para identificar su destino al lector de pantalla.
  * Continúa: screens/MisAfiliacionesScreen.js::volver resuelve el regreso a la sección inicial o al perfil.

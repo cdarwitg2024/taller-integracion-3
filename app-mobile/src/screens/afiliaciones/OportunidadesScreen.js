@@ -1,5 +1,5 @@
 /**
- * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
  * Implementación y ajustes conservados; el archivo puede tener aportes posteriores de otros integrantes.
  * mensajeError: distingue autenticación, permisos y disponibilidad; Accion/Cargando presentan controles y carga.
  * OportunidadesScreen/seleccionar: carga cafeterías y campañas por alcance; los efectos renuevan al volver y retiran campañas vencidas.

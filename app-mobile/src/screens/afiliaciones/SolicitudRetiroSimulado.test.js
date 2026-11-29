@@ -1,5 +1,5 @@
 /**
- * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
  * Pruebas con respuestas controladas; no acreditan un APK, una operación Cloud ni la implementación del servidor.
  * texto: recoge el texto visible.
  * boton: localiza el control a probar.
@@ -32,14 +32,14 @@ afterEach(() => {
   tree = null; global.fetch = fetchAnterior;
 });
 
-test('monto válido muestra destino ficticio y revisión simulada sin envío ni débito', async () => {
+test('monto válido muestra destino Wallet y revisión sin envío ni débito', async () => {
   await montar();
-  expect(texto()).toContain('Esta operación es simulada');
-  expect(texto()).toContain('Cuenta de prueba CoffeeFast (destino ficticio)');
+  expect(texto()).toContain('se abona a tu Wallet');
+  expect(texto()).toContain('Wallet de compras');
   monto('500');
   await pulsar('Revisar solicitud de retiro simulado');
   expect(texto()).toContain('Monto válido para revisar: $500');
-  expect(texto()).toContain('todavía no se ha enviado');
+  expect(texto()).toContain('Tu saldo se moverá al confirmar');
   expect(texto()).toContain('Saldo disponible para retirar: $700');
   expect(texto()).toContain('Comisiones retiradas: $300');
   expect(global.fetch).not.toHaveBeenCalled();

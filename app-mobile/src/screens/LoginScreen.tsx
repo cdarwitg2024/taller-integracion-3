@@ -1,5 +1,5 @@
 /**
- * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
  * Base S1; el reenvío de confirmación y ajustes posteriores de identidad son compartidos.
  * LoginScreen/handleLogin: formulario de acceso, validación de campos y solicitud de sesión a Supabase Auth.
  * Continúa: app-mobile/src/lib/supabase.ts::supabase.auth.signInWithPassword; App.tsx::AppContent observa la sesión y abre el catálogo.

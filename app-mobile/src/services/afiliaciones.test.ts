@@ -1,5 +1,5 @@
 /**
- * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
  * Pruebas con respuestas controladas; no acreditan un APK, una operación Cloud ni la implementación del servidor.
  * responder: prepara una respuesta controlada.
  * Continúa: app-mobile/src/services/afiliaciones.ts; el recorrido termina en las aserciones test/test.each del mismo archivo.
@@ -37,6 +37,15 @@ test('consulta el estado real con el JWT y conserva codigo_activo=false', async 
   expect(await consultarAfiliaciones()).toEqual([{ ...aprobada, codigo_activo: false }]);
   expect(transporte.mock.calls[0][0]).toBe('http://gateway-a06.test/api/afiliados/mi-perfil');
   expect(transporte.mock.calls[0][1].headers.Authorization).toBe('Bearer jwt-estudiante-a06');
+});
+test('conserva la fecha de creación persistida que expone mi-perfil', async () => {
+  const conFecha = { ...aprobada, creado_en: '2026-06-20T10:00:00Z' };
+  transporte.mockResolvedValue(responder({ solicitudes: [conFecha] }));
+  expect(await consultarAfiliaciones()).toEqual([conFecha]);
+});
+test.each([null, 123, 'ayer'])('rechaza una fecha de creación inválida: %j', async creado_en => {
+  transporte.mockResolvedValue(responder({ solicitudes: [{ ...aprobada, creado_en }] }));
+  await expect(consultarAfiliaciones()).rejects.toThrow('afiliación');
 });
 test.each(['pendiente', 'rechazada'])('estado %s no expone códigos aunque los incluya una respuesta incorrecta', async estado => {
   transporte.mockResolvedValue(responder({ solicitudes: [{ ...aprobada, estado }] }));

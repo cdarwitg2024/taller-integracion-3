@@ -1,5 +1,5 @@
 /**
- * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
  * Implementación y ajustes conservados; el archivo puede tener aportes posteriores de otros integrantes.
  * AccesoNoAutorizado: informa por qué una ruta está restringida y ofrece los controles de retorno/cierre entregados por el enrutador.
  * Continúa: app.jsx::ProtectedRoute presenta este resultado; los callbacks vuelven a la navegación autorizada y ahí termina este componente.

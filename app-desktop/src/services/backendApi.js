@@ -1,5 +1,5 @@
 /**
- * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
  * Aporte S2-T9 al transporte autenticado; la operación servidor y cambios posteriores no son autoría completa de Ariel.
  * getAccessToken: recupera el JWT de la sesión; request lo incorpora a las solicitudes y distingue falta de autorización.
  * validarQr: envía la credencial con Authorization y devuelve la validación o su rechazo sin inventar una entrega local.

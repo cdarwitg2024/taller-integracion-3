@@ -1,5 +1,5 @@
 /**
- * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
  * Implementación y ajustes conservados; el archivo puede tener aportes posteriores de otros integrantes.
  * formatAuthError: traduce fallos de acceso; Login/handleSubmit autentican y entregan el perfil al callback onLogin.
  * Continúa: services/usuarios.js::login -> Supabase Auth; app.jsx::handleLogin/destinoPorRol abren el panel del rol autorizado.

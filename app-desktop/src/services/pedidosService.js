@@ -1,5 +1,5 @@
 /**
- * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
  * Aportes parciales S2; normalización restante, validación QR y modificaciones actuales de otros autores se conservan.
  * normalizarPedido: conserva franja/hora de retiro para presentación; aInstanteRetiro/comparadorPrioridad ordenan por franja, hora o estimado.
  * pedidosService.getAll: aporte al filtro estricto por cafetería; updateEstado respeta el rechazo del backend sin UPDATE alternativo en Supabase.
@@ -293,7 +293,7 @@ export function esTransicionValida(estadoActual, estadoNuevo) {
 }
 
 export const pedidosService = {
-  async getAll({ cafeteriaId } = {}) {
+  async getAll({ cafeteriaId, soloOperativos = false } = {}) {
     if (!isSupabaseConfigured) {
       throw new Error('Supabase no está configurado en el cliente');
     }
@@ -309,12 +309,26 @@ export const pedidosService = {
     if (!Number.isSafeInteger(cid) || cid <= 0) {
       throw new Error('No se pudo determinar la cafetería autorizada del empleado. Sin asociación válida.');
     }
-    let query = supabase
+    const consultar = () => supabase
       .from('pedidos')
       .select('*, usuarios(nombre, apellido), cafeterias(*), detalles_pedido(*, productos(*))')
       .eq('cafeteria_id', cid);
 
-    const { data, error } = await query.order('creado_en', { ascending: false });
+    if (soloOperativos) {
+      const filas = [];
+      let cursor;
+      while (true) {
+        let pagina = consultar().in('estado', ['pendiente', 'preparando', 'en_preparacion', 'listo']);
+        if (cursor !== undefined) pagina = pagina.lt('id', cursor);
+        const { data, error } = await pagina.order('id', { ascending: false }).limit(200);
+        if (error) throw error;
+        if (!data?.length) return filas.map(normalizarPedido);
+        filas.push(...data);
+        cursor = data.at(-1).id;
+      }
+    }
+
+    const { data, error } = await consultar().order('creado_en', { ascending: false });
 
     if (error) {
       console.error('Error al obtener pedidos desde Supabase:', error);

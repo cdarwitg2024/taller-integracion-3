@@ -1,5 +1,5 @@
 /**
- * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
  * Implementación y ajustes conservados; el archivo puede tener aportes posteriores de otros integrantes.
  * AccionesCodigoAfiliado/ejecutar: bloquea acciones simultáneas, copia o comparte el código mostrado y descarta resultados tardíos al cambiar el alcance.
  * Continúa: expo-clipboard::setStringAsync y react-native::Share.share; el mensaje de copia/compartir termina en el estado local del componente.

@@ -1,5 +1,5 @@
 /**
- * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
  * Autenticación/enrutamiento S2 y modificaciones conservadas; las rutas de campañas y el resto de módulos son compartidos.
  * rolNormalizado/destinoPorRol: normalizan el rol y resuelven el panel de destino; ProtectedRoute impide abrir un panel de otro rol.
  * App/syncSession: integración de sesión Supabase y perfil; handleLogin recibe el usuario autenticado sin selector manual de rol.

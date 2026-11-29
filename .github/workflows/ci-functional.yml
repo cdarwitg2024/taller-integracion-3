@@ -1,4 +1,4 @@
-# A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+# A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
 # Cambios parciales de integración A06/A09/A10/A14/A15; los demás jobs del workflow son compartidos.
 # jobs mobile-afiliaciones/afiliados-auth: aportes a instalación de dependencias, espera de PostgreSQL y ejecución de escenarios móviles S3. No define una función JavaScript.
 # Continúa: .github/scripts/test-afiliados-auth-integration.cjs::main --a06 -> test-mobile-afiliacion-a06.cjs::module.exports; CI comprueba el resultado por código de salida.
@@ -7,7 +7,7 @@
 name: CI Functional
 on:
   push:
-    branches: [develop]
+    branches: [develop, main, 'S3-*']
   pull_request:
     branches: [develop, main]
   workflow_call:
@@ -103,11 +103,14 @@ jobs:
         run: |
           docker run -d --name cf-afiliados-pg -e POSTGRES_PASSWORD=test -v "$PWD:/repo" postgres:15
           for attempt in $(seq 1 30); do
-            if docker exec cf-afiliados-pg pg_isready -U postgres; then break; fi
+            # The init server only listens on a Unix socket and shuts down before PostgreSQL starts.
+            if docker exec cf-afiliados-pg pg_isready -h 127.0.0.1 -U postgres; then exit 0; fi
             sleep 1
           done
+          docker logs cf-afiliados-pg
+          exit 1
       - name: Campaign administration SQL, V05 trigger, versioning and acceptance
-        run: docker exec -w /repo cf-afiliados-pg psql -U postgres -v ON_ERROR_STOP=1 -f database/fixes/prueba_administrar_campanas_afiliados.sql
+        run: docker exec -e PGPASSWORD=test -w /repo cf-afiliados-pg psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -f database/fixes/prueba_administrar_campanas_afiliados.sql
       - name: Remove disposable PostgreSQL
         if: always()
         run: docker rm -f cf-afiliados-pg
@@ -136,8 +139,7 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
-      - run: npm ci --prefix Microservices/ms-afiliados
-      - run: ln -s ../ms-afiliados/node_modules Microservices/shared/node_modules
+      - run: npm ci --prefix backend-node
       - name: C03 through gateway, real Auth JWTs, PostgREST, RPC and RLS
         env:
           TEST_AUTH_IMAGE: supabase/gotrue:v2.197.0
@@ -178,7 +180,7 @@ jobs:
           exit 1
       - run: npm ci --prefix Microservices/ms-pedidos
       - run: npm ci --prefix Microservices/ms-cafeterias
-      - run: npm ci --prefix Microservices/ms-afiliados
+      - run: npm ci --prefix backend-node
       - run: ln -s ../ms-pedidos/node_modules Microservices/shared/node_modules
       - run: npm ci --prefix app-mobile
       - name: A05, A06, A10, A12, A13, A15, C05 and C15 through gateway, real Auth JWTs, PostgreSQL and RLS
@@ -187,3 +189,15 @@ jobs:
           TEST_AUTH_IMAGE: supabase/gotrue:v2.197.0
           TEST_REST_IMAGE: postgrest/postgrest:v16.3
         run: node .github/scripts/test-afiliados-auth-integration.cjs --a06
+      - name: C10 concurrent withdrawals through the gateway
+        env:
+          COFFEEFAST_DB_MIGRATIONS: ${{ github.workspace }}/.test-bd/supabase/migrations
+          TEST_AUTH_IMAGE: supabase/gotrue:v2.197.0
+          TEST_REST_IMAGE: postgrest/postgrest:v16.3
+        run: node .github/scripts/test-afiliados-auth-integration.cjs --c10
+      - name: C13 pickup credentials and affiliate balance isolation
+        env:
+          COFFEEFAST_DB_MIGRATIONS: ${{ github.workspace }}/.test-bd/supabase/migrations
+          TEST_AUTH_IMAGE: supabase/gotrue:v2.197.0
+          TEST_REST_IMAGE: postgrest/postgrest:v16.3
+        run: node .github/scripts/test-afiliados-auth-integration.cjs --c13

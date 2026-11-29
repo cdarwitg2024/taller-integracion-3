@@ -1,5 +1,5 @@
 /**
- * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
  * Implementación y ajustes conservados; el archivo puede tener aportes posteriores de otros integrantes.
  * getRedirectBase: resuelve el retorno de recuperación; handleSend solicita el correo mediante resetPasswordForEmail.
  * limpiarCodigo/handleVerifyCode: normaliza el código e invoca verifyOtp; handleReenviar repite la solicitud y handleUsarOtroCorreo reinicia el formulario.

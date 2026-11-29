@@ -1,5 +1,5 @@
 /**
- * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
  * Pruebas con respuestas controladas; no acreditan un APK, una operación Cloud ni la implementación del servidor.
  * test/test.each: escenarios y aserciones de este archivo; no implementan funciones de producción.
  * Continúa: app-mobile/src/utils/ejemploCampanaCarrito.ts; el recorrido termina en las aserciones test/test.each del mismo archivo.

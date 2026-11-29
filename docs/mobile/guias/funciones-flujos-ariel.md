@@ -2,18 +2,18 @@
 
 ## Alcance y base
 
-A16, revisión del 29 de noviembre de 2026 sobre `develop` `b738c1a`.
+A16, revisión del 29 de noviembre de 2026 sobre `develop` `aae7605`.
 El [inventario de autoría](../../calidad/validacion/A16-Aportes-Ariel-Diaz.md)
 relaciona commits de los tres sprints con funciones que siguen presentes.
 Las cabeceras A16 describen aportes concretos; no convierten un archivo compartido
 en una implementación exclusiva del autor.
 
-La base integrada aún utiliza el gateway con `ms-afiliados`, retiros simulados y
-la RPC `registrar_retiro_simulado`. El PR #129 propone mover afiliaciones a
-`backend-node`, traspasar a Wallet y cambiar reglas de códigos/reposición.
-Esos cambios no se incluyen ni se atribuyen a Ariel en A16. Al integrarlos se deben
-actualizar los destinos y las condiciones de esta guía, conservando la procedencia
-de A01–A15. Para ejecutar la aplicación, usar la [guía móvil](react-native.md).
+La base incluye el PR #129: el gateway enruta afiliaciones a `backend-node` y
+el formulario permite traspasar comisiones a Wallet. La migración del servidor,
+el destino Wallet y los límites nuevos de campaña son aportes de otro integrante;
+Ariel implementó el acceso y los flujos móviles originales A01–A15. Esta guía sigue
+las llamadas actuales conservando esa delimitación. Para ejecutar la aplicación,
+usar la [guía móvil](react-native.md).
 
 ## Acceso y recuperación de cuenta
 
@@ -121,7 +121,7 @@ aporte inicial de la distinción `esNuevo`; no se atribuye toda la lógica de Wa
    `Clipboard.setStringAsync` o `Share.share`. El resultado termina en el aviso
    local; una acción tardía de otro alcance se descarta.
 
-## Saldo retiro simulado y comprobante
+## Saldo, traspaso a Wallet y comprobante
 
 1. **Ganancias** o **Historial** monta `SaldoAfiliado`.
    [saldoAfiliado.ts](../../../app-mobile/src/services/saldoAfiliado.ts)::`consultarSaldoAfiliado`
@@ -131,11 +131,18 @@ aporte inicial de la distinción `esNuevo`; no se atribuye toda la lógica de Wa
    `resumirComisiones` no sustituye al saldo neto V12.
 2. `SolicitudRetiroSimulado::revisar` → `validarMontoRetiroSimulado`: entero positivo
    hasta el disponible confirmado. Revisar no escribe ni descuenta dinero.
-3. `enviar` → [confirmarRetiroSimulado.ts](../../../app-mobile/src/services/confirmarRetiroSimulado.ts)::`confirmarRetiroSimulado`.
+3. `enviar` solicita ahora el destino Wallet (tercer argumento `true`, añadido en #129)
+   → [confirmarRetiroSimulado.ts](../../../app-mobile/src/services/confirmarRetiroSimulado.ts)::`confirmarRetiroSimulado`.
    `enOrden` serializa por cuenta; `leer`, `guardar` y `esComprobante` conservan
    monto/clave/resultado en AsyncStorage **antes** del POST.
-4. `apiPost` → `POST /api/afiliados/retiros` (C15) → RPC
-   `registrar_retiro_simulado` (V14, SQL del repositorio complementario).
+4. `apiPost` → `POST /api/afiliados/retiros` (C15), con `destino: 'wallet'`.
+   El gateway continúa en
+   [afiliados.routes.js](../../../backend-node/src/modules/afiliados/afiliados.routes.js)
+   → RPC `traspasar_comisiones_a_wallet`, definida en
+   [traspasar_comisiones_a_wallet.sql](../../../database/fixes/traspasar_comisiones_a_wallet.sql).
+   La transacción registra el retiro y el abono a Wallet; su implementación pertenece
+   a otro integrante. El intento persistido incluye el destino; solicitudes antiguas
+   sin `aWallet` conservan `registrar_retiro_simulado` (V14) para recuperar el resultado original.
    Respuesta perdida: `consultarIntentoRetiro` recupera la misma solicitud y se
    reenvían monto/clave originales. La garantía de un solo débito es del servidor.
 5. `onConfirmado` vuelve a `SaldoAfiliado`: descarta el saldo anterior, consulta V12
@@ -143,7 +150,8 @@ aporte inicial de la distinción `esNuevo`; no se atribuye toda la lógica de Wa
    `onVerHistorial` abre el historial y fija la referencia.
 6. `RetirosAfiliado` → `consultarRetirosAfiliado` → tabla `retiros_afiliado`, con
    RLS y paginación exacta. Muestra importe/fecha/estado y permite buscar referencia.
-   `prepararOtroRetiro` no permite sustituir una solicitud pendiente.
+   `prepararOtroRetiro` no permite sustituir una solicitud pendiente, salvo el
+   descarte explícito de un conflicto confirmado incorporado en #129.
 7. Resultado: el comprobante y el historial conservan referencia/importe sin otro
    POST al reabrir. El saldo del comprobante es la instantánea **al confirmar**;
    el saldo actual solo proviene de V12. Ante fallo temporal al reabrir, el modo

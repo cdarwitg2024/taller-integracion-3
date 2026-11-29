@@ -1,5 +1,5 @@
 /**
- * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
  * Ajustes parciales de layout S2; no atribuye las funcionalidades de cada página hija.
  * AppLayout: estructura inicial del KDS y panel con cabecera, menú y contenido sin duplicar la navegación.
  * Continúa: components/sidebar.jsx::Sidebar y children provenientes de app.jsx::AuthenticatedLayout; termina en la composición visual.

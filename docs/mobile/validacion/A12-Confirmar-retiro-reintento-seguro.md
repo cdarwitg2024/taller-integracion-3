@@ -79,7 +79,7 @@ El runner de C15 `--a06` crea, después de sus comprobaciones, otra campaña
 y una afiliación aprobada con código activo para el estudiante del fixture.
 Añade una comisión **desechable** disponible de $600 sin reactivar el código
 que A06 había desactivado. Monta la pantalla real
-con una sesión emitida por Auth y llama a Nginx → ms-afiliados → PostgREST → V14.
+con una sesión emitida por Auth y llama a Nginx → servicio de afiliaciones de esa versión → PostgREST → V14.
 El transporte HTTP descarta la primera respuesta de retiro solo después de recibir
 HTTP 200, de modo que el retiro ya está confirmado en PostgreSQL.
 

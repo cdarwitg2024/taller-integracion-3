@@ -1,5 +1,5 @@
 /**
- * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
  * Implementación y ajustes conservados; el archivo puede tener aportes posteriores de otros integrantes.
  * useDisponibilidadProductos: suscribe cambios de productos filtrados por cafetería, expone cambios/connected y libera el canal al salir o cambiar de alcance.
  * Continúa: lib/supabase.ts::supabase.channel; screens/MenuScreen.js::MenuScreen consume cambios para actualizar su catálogo.

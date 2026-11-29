@@ -1,5 +1,5 @@
 /**
- * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
  * Implementación y ajustes conservados; el archivo puede tener aportes posteriores de otros integrantes.
  * CategoryFilter: muestra categorías y comunica la selección; no consulta ni modifica productos.
  * Continúa: screens/MenuScreen.js::MenuScreen recibe onSelect mediante setCategoriaActiva y deriva productosFiltrados en el mismo componente.

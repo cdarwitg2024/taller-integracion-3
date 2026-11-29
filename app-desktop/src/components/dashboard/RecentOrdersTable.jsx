@@ -1,5 +1,5 @@
 /**
- * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
  * Cambio parcial S2 de márgenes/rellenos; no atribuye cálculos de KPI, consultas ni ventas a Ariel.
  * px: convierte valores de SPACING a píxeles explícitos; RecentOrdersTable conserva esos ajustes de espaciado en MUI.
  * Continúa: El render termina en components/dashboard/RecentOrdersTable.jsx dentro del panel que lo invoca.

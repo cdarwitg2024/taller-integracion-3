@@ -1,5 +1,5 @@
 /**
- * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
  * Implementación y ajustes conservados; el archivo puede tener aportes posteriores de otros integrantes.
  * ProductCard: presenta datos y disponibilidad; handleAdd solicita añadir un producto permitido sin escribir stock.
  * Continúa: screens/MenuScreen.js::handleAdd -> App.tsx::addToCart; ProductDetail.js::ProductDetail se abre mediante el callback de detalle.

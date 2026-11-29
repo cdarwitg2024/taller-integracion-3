@@ -1,5 +1,5 @@
 /**
- * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
  * Perfil/actividad S1 y acceso S3; Wallet, políticas de edición y conciliación posteriores son compartidas.
  * formatearRol/formatFecha/getIconoActividad: presentan rol, fechas e iconos del historial.
  * PerfilScreen/cargarPerfil: estructura del perfil y lectura de actividad; onRefresh renueva la vista.
@@ -216,10 +216,10 @@ const PerfilScreen = ({ session, isGuest, onLogout, onNavigateTab }) => {
             items.push({
               id: `wallet-${m.id}`,
               tipo: m.tipo || 'movimiento',
-              titulo: m.tipo === 'recarga' ? 'Recarga de Saldo' : m.tipo === 'reembolso' ? 'Reembolso a Wallet' : 'Pago de Pedido',
+              titulo: m.tipo === 'comision_afiliado' ? 'Comisión de afiliado' : m.tipo === 'recarga' ? 'Recarga de Saldo' : m.tipo === 'reembolso' ? 'Reembolso a Wallet' : 'Pago de Pedido',
               descripcion: m.descripcion || (m.tipo === 'recarga' ? 'Abono en cuenta' : 'Consumo en cafetería'),
               monto: m.monto,
-              esIngreso: m.tipo === 'recarga' || m.tipo === 'reembolso',
+              esIngreso: ['recarga', 'reembolso', 'comision_afiliado'].includes(m.tipo),
               fecha: m.creado_en,
               pedido_id: m.pedido_id || null,
             });

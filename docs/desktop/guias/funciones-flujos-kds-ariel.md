@@ -2,7 +2,7 @@
 
 ## Base y atribución
 
-A16, 29 de noviembre de 2026, `develop` `b738c1a`. Esta guía contrasta los aportes
+A16, 29 de noviembre de 2026, `develop` `aae7605`. Esta guía contrasta los aportes
 del Sprint 2 con su implementación actual. El [inventario A16](../../calidad/validacion/A16-Aportes-Ariel-Diaz.md)
 identifica commits y alcance por archivo. Otros integrantes ampliaron autenticación,
 generaciones por cafetería, snapshots, validación QR, impresión, campañas y voz.
@@ -79,9 +79,10 @@ helper `px` y su aplicación a márgenes/rellenos MUI, no los cálculos de indic
 `BaseBadge`, `AppLayout`, `KanbanColumn`, `Sidebar` y los tokens de `theme.js`
 conservan cambios parciales del diseño inicial.
 
-El PR #129 añade períodos Hoy/Comandas pasadas y cambia el formato del tiempo.
-No están en la base `b738c1a`; no se describen como una contribución propia o ya
-integrada de A16. Si se fusiona antes de esta documentación, contrastar estas líneas.
+El PR #129 ya está integrado: añade períodos Hoy/Comandas pasadas y cambia el
+formato del tiempo a unidades explícitas. Son ampliaciones de otro integrante.
+Las cabeceras de A16 acotan los aportes iniciales de Ariel al formato/presentación
+y los recorridos de comanda señalados; no atribuyen esas ampliaciones recientes.
 
 ## Verificación reproducible
 

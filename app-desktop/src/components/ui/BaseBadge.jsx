@@ -1,5 +1,5 @@
 /**
- * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
  * Cambios parciales de presentación S2; no define la máquina de estados del servidor.
  * getEstadoConfig/BaseBadge: ajustes de colores, iconografía y rótulos de estado para las tarjetas; shouldForwardProp evita propagar props de estilo.
  * Continúa: components/PedidoCard.jsx::PedidoCard lo utiliza; el flujo termina en la presentación del badge.

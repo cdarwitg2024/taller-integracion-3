@@ -17,7 +17,7 @@ contiene únicamente los siete archivos propios de A15.
 Se añade una prueba reproducible, no una implementación paralela del flujo.
 No se modificó código de aplicación. La pantalla React Native real se monta
 con una cuenta ficticia nueva y consulta los servicios de un entorno desechable:
-Nginx, ms-afiliados, Supabase Auth, PostgREST, RPC y políticas RLS.
+Nginx, el servicio de afiliaciones de esa versión, Supabase Auth, PostgREST, RPC y políticas RLS.
 
 El estudiante **902** comienza sin solicitudes, códigos, comisiones ni retiros.
 Su correo `a15-<UUID>@example.test`, contraseña y JWT se generan para la ejecución

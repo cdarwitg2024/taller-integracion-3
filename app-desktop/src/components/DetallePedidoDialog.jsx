@@ -1,5 +1,5 @@
 /**
- * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
  * Cambio parcial S2-T6; impresión, descarga, seguridad y demás lógica del diálogo pertenecen a otros aportes.
  * DetallePedidoDialog: aporte al bloque de franja/hora/estimado de retiro y al icono de tiempo.
  * Continúa: utils/dateUtils.js::origenRetiroPedido resuelve el rótulo; la presentación termina en el diálogo.
@@ -28,6 +28,7 @@ import {
 } from '@mui/material';
 
 import CloseIcon from '@mui/icons-material/Close';
+import TimeAgo from './TimeAgo';
 import PrintIcon from '@mui/icons-material/Print';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import CheckIcon from '@mui/icons-material/Check';
@@ -274,17 +275,20 @@ function DetallePedidoDialog({ pedido, onClose, onChangeEstado }) {
                     />
                   )}
                 </Stack>
-                <Stack direction="row" spacing={0.75} alignItems="center">
-                  <AccessTimeIcon sx={{ fontSize: 18, color: '#4A3B32' }} />
-                  <Typography fontWeight={800} sx={{ color: '#4A3B32' }}>
-                    {(() => {
-                      const retiro = origenRetiroPedido(pedidoActual);
-                      if (retiro.tipo === 'franja') return `Franja: ${retiro.valor}`;
-                      if (retiro.tipo === 'hora') return `Retiro: ${retiro.valor}`;
-                      if (retiro.tipo === 'estimado') return `Estimado: ${retiro.valor}`;
-                      return 'Sin franja de retiro';
-                    })()}
-                  </Typography>
+                <Stack spacing={0.5} alignItems="flex-end">
+                  <TimeAgo pedido={pedidoActual} />
+                  <Stack direction="row" spacing={0.75} alignItems="center">
+                    <AccessTimeIcon sx={{ fontSize: 18, color: '#4A3B32' }} />
+                    <Typography fontWeight={800} sx={{ color: '#4A3B32' }}>
+                      {(() => {
+                        const retiro = origenRetiroPedido(pedidoActual);
+                        if (retiro.tipo === 'franja') return `Franja: ${retiro.valor}`;
+                        if (retiro.tipo === 'hora') return `Retiro: ${retiro.valor}`;
+                        if (retiro.tipo === 'estimado') return `Estimado: ${retiro.valor}`;
+                        return 'Sin franja de retiro';
+                      })()}
+                    </Typography>
+                  </Stack>
                 </Stack>
               </Stack>
 

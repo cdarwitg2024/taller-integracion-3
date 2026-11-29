@@ -2,15 +2,11 @@
 
 // HTTP real de Express/Supertest; Auth y RPC de Supabase están simulados.
 jest.mock('@supabase/supabase-js', () => ({ createClient: jest.fn() }));
-jest.mock('@coffeefaster/shared/src/supabase', () => ({
-  obtenerCliente: () => ({ auth: { getUser: mockGetUser } }),
-}));
 const { createClient } = require('@supabase/supabase-js');
 const request = require('supertest');
 const app = require('../src/app');
 const rpc = jest.fn();
-const mockGetUser = jest.fn();
-const getUser = mockGetUser;
+const getUser = jest.fn();
 const ruta = '/api/afiliados/cafeterias/7/campanas';
 const campana = {
   id: 31, nombre: 'Semana del café', cafeteria_id: 7,

@@ -1,5 +1,5 @@
 /**
- * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
  * Escenario opt-in S3 ejecutado por el runner desechable; no usa Cloud y sin sus variables se omite.
  * texto: recoge el texto visible.
  * esperar: espera una condición de la integración.

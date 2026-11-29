@@ -1,5 +1,5 @@
 /**
- * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
  * Implementación y ajustes conservados; el archivo puede tener aportes posteriores de otros integrantes.
  * MisAfiliacionesScreen: entrada única a oportunidades, códigos, ganancias e historial según afiliaciones aprobadas.
  * recargar: consulta el perfil y avanza la revisión financiera al iniciar el refresco; alSolicitar integra la solicitud confirmada.
@@ -29,11 +29,34 @@ const secciones = [
   { id: 'historial', titulo: 'Historial', icono: 'receipt', descripcion: 'Consulta comisiones, reversiones y retiros por comprobante.' },
 ];
 
+const ordenesAfiliacion = [
+  { id: 'recientes', titulo: 'Más recientes primero' },
+  { id: 'antiguas', titulo: 'Más antiguas primero' },
+];
+
+const fechaSolicitud = solicitud => {
+  const fecha = Date.parse(solicitud.creado_en);
+  return Number.isFinite(fecha) ? fecha : null;
+};
+
+// Si el servidor aún no expone la fecha, el id conserva el orden de creación.
+const ordenarSolicitudes = (solicitudes, orden) => {
+  const direccion = orden === 'antiguas' ? 1 : -1;
+  return [...solicitudes].sort((a, b) => {
+    const fechaA = fechaSolicitud(a);
+    const fechaB = fechaSolicitud(b);
+    if (fechaA !== null && fechaB !== null && fechaA !== fechaB) return (fechaA - fechaB) * direccion;
+    return (a.id - b.id) * direccion;
+  });
+};
+
 export default function MisAfiliacionesScreen({ onBack, nombreUsuario, usuarioId }) {
   const [seccion, setSeccion] = useState('inicio');
   const [revisionMovimientos, setRevisionMovimientos] = useState(0);
   const [revisionConsultas, setRevisionConsultas] = useState(0);
   const [retiroSeleccionado, setRetiroSeleccionado] = useState(null);
+  const [afiliacionesDesplegadas, setAfiliacionesDesplegadas] = useState(true);
+  const [ordenAfiliaciones, setOrdenAfiliaciones] = useState('recientes');
   const [perfil, setPerfil] = useState({ estado: 'cargando', solicitudes: [], error: '' });
   const consulta = useRef(0);
   const montado = useRef(true);
@@ -62,6 +85,7 @@ export default function MisAfiliacionesScreen({ onBack, nombreUsuario, usuarioId
     return () => listener.remove();
   }, [recargar]);
   const aprobadas = perfil.solicitudes.filter(s => s.estado === 'aprobada');
+  const solicitudesOrdenadas = ordenarSolicitudes(perfil.solicitudes, ordenAfiliaciones);
   const visibles = secciones.filter(s => s.id === 'oportunidades' || aprobadas.length > 0);
   const actual = visibles.find(item => item.id === seccion);
   useEffect(() => {
@@ -93,7 +117,7 @@ export default function MisAfiliacionesScreen({ onBack, nombreUsuario, usuarioId
         onBack={volver}
         backAccessibilityLabel={actual ? 'Volver a Mis afiliaciones' : 'Volver al perfil'}
       />
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <Text style={styles.cuenta}>{nombreUsuario ? `Cuenta activa: ${nombreUsuario}` : 'Tu cuenta de estudiante'}</Text>
         {perfil.estado === 'cargando' && <View><ActivityIndicator accessibilityLabel="Actualizando solicitudes" />
           <Text style={styles.description}>Actualizando el estado de tus solicitudes…</Text></View>}
@@ -118,7 +142,7 @@ export default function MisAfiliacionesScreen({ onBack, nombreUsuario, usuarioId
             {seccion === 'codigos' && <View style={styles.panel}>
               <Text accessibilityRole="header" style={styles.title}>Tus solicitudes y códigos de afiliado</Text>
               {perfil.estado === 'listo' && perfil.solicitudes.length === 0 && <Text style={styles.description}>Todavía no tienes solicitudes de afiliación.</Text>}
-              {perfil.solicitudes.map(s => <EstadoAfiliacion key={s.id} solicitud={s} confirmado={perfil.estado === 'listo'} />)}
+              {solicitudesOrdenadas.map(s => <EstadoAfiliacion key={s.id} solicitud={s} confirmado={perfil.estado === 'listo'} />)}
             </View>}
             {['ganancias', 'historial'].includes(seccion) && <>
               <SaldoAfiliado usuarioId={usuarioId} revision={revisionConsultas} vista={seccion}
@@ -140,7 +164,33 @@ export default function MisAfiliacionesScreen({ onBack, nombreUsuario, usuarioId
             {perfil.estado === 'listo' && perfil.solicitudes.length === 0 && <Text accessibilityLiveRegion="polite" style={styles.description}>
               Todavía no tienes solicitudes de afiliación. Explora las oportunidades disponibles.
             </Text>}
-            {perfil.solicitudes.map(s => <EstadoAfiliacion key={s.id} solicitud={s} confirmado={perfil.estado === 'listo'} />)}
+            {perfil.solicitudes.length > 0 && <View style={styles.panel}>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Afiliaciones"
+                accessibilityHint="Muestra u oculta tus solicitudes de afiliación"
+                accessibilityState={{ expanded: afiliacionesDesplegadas }}
+                onPress={() => setAfiliacionesDesplegadas(abiertas => !abiertas)}
+                style={styles.seccionCabecera}>
+                <Text style={styles.accesoTitulo}>Afiliaciones</Text>
+                <Text accessible={false} style={styles.chevron}>{afiliacionesDesplegadas ? '⌄' : '›'}</Text>
+              </TouchableOpacity>
+              {afiliacionesDesplegadas && <>
+                <Text accessibilityRole="header" style={styles.ordenTitulo}>Ordenar por fecha</Text>
+                <View accessibilityRole="radiogroup" style={styles.ordenOpciones}>
+                  {ordenesAfiliacion.map(opcion => (
+                    <TouchableOpacity key={opcion.id} accessibilityRole="radio"
+                      accessibilityLabel={opcion.titulo}
+                      accessibilityState={{ checked: ordenAfiliaciones === opcion.id }}
+                      onPress={() => setOrdenAfiliaciones(opcion.id)}
+                      style={[styles.ordenOpcion, ordenAfiliaciones === opcion.id && styles.ordenOpcionActiva]}>
+                      <Text style={[styles.ordenTexto, ordenAfiliaciones === opcion.id && styles.ordenTextoActivo]}>
+                        {opcion.titulo}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+                {solicitudesOrdenadas.map(s => <EstadoAfiliacion key={s.id} solicitud={s} confirmado={perfil.estado === 'listo'} />)}
+              </>}
+            </View>}
             {visibles.map(item => (
               <TouchableOpacity key={item.id} accessibilityRole="button" accessibilityLabel={item.titulo}
                 accessibilityHint={`Abre la vista ${item.titulo}`} onPress={() => setSeccion(item.id)}
@@ -180,6 +230,14 @@ const styles = StyleSheet.create({
   tabTextoActivo: { color: colors.blanco },
   panel: { padding: spacing.lg, gap: spacing.lg, backgroundColor: colors.blanco,
     borderRadius: 16, borderWidth: 1, borderColor: colors.borde },
+  seccionCabecera: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48 },
+  ordenTitulo: { fontSize: typography.cuerpoPequeno, fontWeight: typography.pesoBold, color: colors.cafeMedio },
+  ordenOpciones: { gap: spacing.sm },
+  ordenOpcion: { minHeight: 48, justifyContent: 'center', paddingHorizontal: spacing.md,
+    borderRadius: 12, backgroundColor: colors.blanco, borderWidth: 1, borderColor: colors.bordeOscuro },
+  ordenOpcionActiva: { backgroundColor: colors.cafeOscuro, borderColor: colors.cafeOscuro },
+  ordenTexto: { fontSize: typography.cuerpoPequeno, fontWeight: typography.pesoBold, color: colors.cafeOscuro },
+  ordenTextoActivo: { color: colors.blanco },
   aviso: { backgroundColor: colors.crema, padding: spacing.md, borderRadius: 12 },
   error: { color: colors.rojo, lineHeight: 22 },
 });

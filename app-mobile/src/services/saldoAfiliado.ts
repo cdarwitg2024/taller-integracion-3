@@ -1,5 +1,5 @@
 /**
- * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
  * Implementación y ajustes conservados; el archivo puede tener aportes posteriores de otros integrantes.
  * consultarSaldoAfiliado: consulta V12, valida importes y conserva el estado HTTP de los rechazos para distinguir acceso denegado de fallo transitorio.
  * Continúa: lib/sesion.js::leerConRenovacion -> lib/supabase.ts::supabase.rpc(consultar_saldo_afiliado); SaldoAfiliado muestra pendiente/disponible/retirado.

@@ -1,5 +1,5 @@
 /**
- * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
  * Catálogo S1 y ajustes conservados; promociones, conciliación y otras mejoras posteriores son compartidas.
  * mapProduct/groupByCategory: adaptan registros persistidos y agrupan las categorías del menú.
  * fetchProducts/handleRefresh: cargan productos y promociones; categories/productosFiltrados/productosOrdenados derivan filtros, búsqueda y orden.

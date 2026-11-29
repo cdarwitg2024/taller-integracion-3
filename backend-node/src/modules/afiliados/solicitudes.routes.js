@@ -1,8 +1,9 @@
 'use strict';
 
 const { Router } = require('express');
-const { auth, HttpError } = require('@coffeefaster/shared');
-const crearClienteAutenticado = require('@coffeefaster/shared/src/cliente-autenticado');
+const { HttpError } = require('../../utils/httpError');
+const { crearClienteAutenticado } = require('../../lib/supabaseSesion');
+const { exigirSesion } = require('./sesion.middleware');
 
 const SOLICITUDES = '/cafeterias/:cafeteriaId/campanas/:campanaId/solicitudes';
 const ERRORES_SQL = {
@@ -67,7 +68,7 @@ async function listarPagina(req, rpc, args, transformar) {
 }
 
 function conSesion(manejar, admitePaginacion = false) {
-  return [auth.exigirAuth, async (req, res, next) => {
+  return [exigirSesion, async (req, res, next) => {
     try {
       if (!admitePaginacion && Object.keys(req.query).length) throw new HttpError(400, 'parametros_no_admitidos');
       res.set('Cache-Control', 'no-store');
@@ -127,9 +128,20 @@ module.exports = function solicitudesRoutes({ validarId, esObjeto }) {
   }));
 
   router.get('/mi-perfil', conSesion(async (req, res) => {
-    res.json(await listarPagina(req, 'consultar_mis_solicitudes_afiliacion', {}, fila => ({
-      ...presentar(fila), cafeteria_id: fila.cafeteria_id, campana_id: fila.campana_id,
-    })));
+    res.json(await listarPagina(req, 'consultar_mis_solicitudes_afiliacion', {}, fila => {
+      const respuesta = {
+        ...presentar(fila), cafeteria_id: fila.cafeteria_id, campana_id: fila.campana_id,
+      };
+      // Despliegue gradual: si la RPC anterior aún no expone creado_en, se
+      // omite y la app conserva el orden por ID. Una fecha malformada sí falla.
+      if (fila.creado_en !== undefined && fila.creado_en !== null) {
+        if (typeof fila.creado_en !== 'string' || !Number.isFinite(Date.parse(fila.creado_en))) {
+          throw new HttpError(503, 'Respuesta de afiliación inválida');
+        }
+        respuesta.creado_en = fila.creado_en;
+      }
+      return respuesta;
+    }));
   }, true));
 
   return router;

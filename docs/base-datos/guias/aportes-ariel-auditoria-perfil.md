@@ -2,7 +2,7 @@
 
 ## Alcance de A16
 
-Revisión del 29 de noviembre de 2026 sobre `develop` `b738c1a`.
+Revisión del 29 de noviembre de 2026 sobre `develop` `aae7605`.
 El [inventario A16](../../calidad/validacion/A16-Aportes-Ariel-Diaz.md) relaciona los
 commits T13/T14 con estos archivos conservados. Son SQL históricos, no una secuencia
 de migración nueva ni una autorización para aplicarlos en Cloud. El esquema vigente
