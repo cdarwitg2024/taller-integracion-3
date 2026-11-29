@@ -31,9 +31,9 @@ El 19 de noviembre de 2026 se validó la consulta de saldo con sesiones reales d
 ## Prueba de saldo y retiro del 24 de noviembre de 2026
 
 En Windows con Node.js 22.23.5, el runner creó un entorno desechable con Nginx,
-`ms-afiliados`, Supabase Auth, PostgREST y PostgreSQL. Aplicó V12, V13 y V14
-desde `db_CoffeeFaster` y usó los datos desechables de A06/A10. La suite de
-`ms-afiliados` pasó sus 51 pruebas. No se hicieron operaciones en Cloud.
+el servicio de afiliaciones de esa versión, Supabase Auth, PostgREST y PostgreSQL. Aplicó V12, V13 y V14
+desde `db_CoffeeFaster` y usó los datos desechables de A06/A10. La suite del
+servicio de afiliaciones de esa versión pasó sus 51 pruebas. No se hicieron operaciones en Cloud.
 
 Desde la raíz, con Docker activo, dependencias instaladas y las migraciones
 en `../db_CoffeeFaster/supabase/migrations` (o `COFFEEFAST_DB_MIGRATIONS`):

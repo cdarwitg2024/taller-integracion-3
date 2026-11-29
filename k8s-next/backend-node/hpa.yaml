@@ -1,19 +1,19 @@
-# ms-afiliados: escalado por CPU; requiere Metrics API y CPU requests en los Pods.
+# backend-node: escalado por CPU; requiere Metrics API y CPU requests en los Pods.
 # Objetivo 70% del request de 50m (aprox. 35m por Pod), no del límite de 150m.
 # El cálculo depende de métricas, tolerancias y capacidad/cuota del namespace.
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
-  name: ms-afiliados
+  name: backend-node
   namespace: student-cdarwitg
   labels:
-    app: ms-afiliados
+    app: backend-node
     ms: afiliados
 spec:
   scaleTargetRef:
     apiVersion: apps/v1
     kind: Deployment
-    name: ms-afiliados
+    name: backend-node
   # Mínimo y máximo de réplicas deseadas; no garantizan que todos los Pods
   # puedan programarse ni que una prueba de carga alcance el máximo.
   minReplicas: 1

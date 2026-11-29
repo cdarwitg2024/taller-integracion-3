@@ -42,7 +42,7 @@ beforeEach(async () => {
     }
     if (perdidas) { perdidas = false; throw new Error('Respuesta perdida tras confirmar'); }
     return { ok: true, status: 200, text: async () => JSON.stringify({ referencia, monto_clp: 500,
-      estado: 'confirmado', destino: 'Cuenta de prueba CoffeeFast (destino ficticio)', disponible_clp: disponible }) };
+      estado: 'confirmado', destino: 'Wallet de compras', disponible_clp: disponible }) };
   });
 });
 afterEach(() => { if (tree) act(() => tree.unmount()); tree = null; global.fetch = fetchAnterior;

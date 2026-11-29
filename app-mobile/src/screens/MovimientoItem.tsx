@@ -13,16 +13,10 @@ import Button from '../components/Button';
 import { colors } from '../theme/colors';
 import { spacing } from '../theme/spacing';
 import { typography } from '../theme/typography';
+import type { MovimientoWallet } from '../utils/walletReconciliation';
 
 // ─── Tipos ───────────────────────────────────────────────────────
-export interface Movimiento {
-  id: string;
-  tipo: 'recarga' | 'compra' | 'reembolso';
-  monto: number;
-  descripcion: string;
-  creado_en: string;
-  pedido_id?: number | null;
-}
+export type Movimiento = MovimientoWallet;
 
 interface MovimientoItemProps {
   mov: Movimiento;
@@ -80,6 +74,8 @@ const getTipoLabel = (tipo: string): string => {
       return 'Compra';
     case 'reembolso':
       return 'Reembolso';
+    case 'comision_afiliado':
+      return 'Comisión de afiliado';
     default:
       return tipo;
   }
@@ -91,7 +87,8 @@ const MovimientoItem: React.FC<MovimientoItemProps> = ({ mov, index }) => {
   const esNuevo = String(mov?.id || '').startsWith('temp-');
   const entradaAnim = useRef(new Animated.Value(esNuevo ? 0 : 1)).current;
 
-  const esIngreso = mov.tipo === 'recarga' || mov.tipo === 'reembolso';
+  const esAbono = mov.tipo === 'recarga' || mov.tipo === 'comision_afiliado';
+  const esIngreso = esAbono || mov.tipo === 'reembolso';
   const tienePedido =
     mov.pedido_id !== null &&
     mov.pedido_id !== undefined &&
@@ -158,13 +155,13 @@ const MovimientoItem: React.FC<MovimientoItemProps> = ({ mov, index }) => {
           <View
             style={[
               styles.movimientoIcon,
-              mov.tipo === 'recarga' && styles.movimientoIconIn,
+              esAbono && styles.movimientoIconIn,
               mov.tipo === 'compra' && styles.movimientoIconOut,
               mov.tipo === 'reembolso' && styles.movimientoIconRefund,
             ]}
           >
             <AppIcon
-              name={mov.tipo === 'recarga' ? 'card' : mov.tipo === 'compra' ? 'cart' : 'refund'}
+              name={esAbono ? 'card' : mov.tipo === 'compra' ? 'cart' : 'refund'}
               style={styles.movimientoIconText}
             />
           </View>
@@ -192,7 +189,7 @@ const MovimientoItem: React.FC<MovimientoItemProps> = ({ mov, index }) => {
             <Text
               style={[
                 styles.movimientoAmount,
-                mov.tipo === 'recarga' && styles.movimientoAmountIn,
+                esAbono && styles.movimientoAmountIn,
                 mov.tipo === 'compra' && styles.movimientoAmountOut,
                 mov.tipo === 'reembolso' && styles.movimientoAmountRefund,
               ]}
@@ -241,20 +238,20 @@ const MovimientoItem: React.FC<MovimientoItemProps> = ({ mov, index }) => {
               <View
                 style={[
                   styles.modalHeroIcon,
-                  mov.tipo === 'recarga' && styles.movimientoIconIn,
+                  esAbono && styles.movimientoIconIn,
                   mov.tipo === 'compra' && styles.movimientoIconOut,
                   mov.tipo === 'reembolso' && styles.movimientoIconRefund,
                 ]}
               >
                 <AppIcon
-                  name={mov.tipo === 'recarga' ? 'card' : mov.tipo === 'compra' ? 'cart' : 'refund'}
+                  name={esAbono ? 'card' : mov.tipo === 'compra' ? 'cart' : 'refund'}
                   style={styles.modalHeroIconText}
                 />
               </View>
               <Text
                 style={[
                   styles.modalHeroAmount,
-                  mov.tipo === 'recarga' && styles.movimientoAmountIn,
+                  esAbono && styles.movimientoAmountIn,
                   mov.tipo === 'compra' && styles.movimientoAmountOut,
                   mov.tipo === 'reembolso' && styles.movimientoAmountRefund,
                 ]}

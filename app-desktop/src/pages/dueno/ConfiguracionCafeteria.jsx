@@ -1,5 +1,8 @@
 // D16 · Recorrido vigente
-// ConfiguracionCafeteria presenta la configuración en el panel del dueño. cargar recupera los datos y guardar confirma los cambios en Supabase; la vista muestra el resultado.
+// ConfiguracionCafeteria presenta la configuración de la cafetería activa.
+// cargar llama a services/administracionCafeteria.js (configuracionCafeteria.obtener)
+// y formulario transforma el registro en los campos de la vista.
+// guardar llama a configuracionCafeteria.guardar en ese servicio y muestra el resultado aquí.
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, Box, Button, Chip, Divider, Paper, Skeleton, Stack, Switch, TextField, Typography, FormControlLabel } from '@mui/material';

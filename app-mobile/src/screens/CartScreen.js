@@ -1,12 +1,14 @@
 // D16 · Recorrido vigente
-// CartScreen integra CodigoAfiliadoCarrito y useCotizacionCarrito. Muestra los importes vigentes y bloquea el pago si la cotización quedó desactualizada.
-// handleCheckout transfiere la franja, el código y el total aceptado a App.tsx (handleCheckout).
+// CartScreen integra CodigoAfiliadoCarrito y useCotizacionCarrito para mostrar los importes vigentes.
+// handleCheckout revalida la franja con src/services/horarioRetiro.js (consultarHorarioRetiro).
+// Con la selección vigente, envía franja, código y total aceptado a app-mobile/App.tsx (handleCheckout).
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   View,
   Text,
   FlatList,
+  ScrollView,
   StyleSheet,
   TouchableOpacity,
 } from 'react-native';
@@ -22,7 +24,8 @@ import Header from '../components/Header';
 import { colors } from '../theme/colors';
 import { spacing } from '../theme/spacing';
 import { typography } from '../theme/typography';
-import { franjaRetiroActual } from '../utils/franjas';
+import { franjasDelHorario, franjasRetiroDisponibles } from '../utils/franjas';
+import { consultarHorarioRetiro } from '../services/horarioRetiro';
 
 // Referencia horaria explícita utilizada para validar vencimiento
 const getReferenciaHoraria = () => new Date();
@@ -48,15 +51,27 @@ const CartScreen = ({
   // falso. Ahora el nombre sale de los ítems del carrito y, si no hay, se
   // dice que no se pudo determinar.
   const cafeName = cafeteriaName || 'la cafetería de tu pedido';
-  // Retiro inmediato elegido localmente. No depende de tablas de horarios.
-  // Se conserva franja_retiro como HH:mm-HH:mm para backend y KDS.
-  const [franjaSeleccionada, setFranjaSeleccionada] = useState(false);
+  const [seleccion, setSeleccion] = useState(null);
   const [ahora, setAhora] = useState(() => getReferenciaHoraria());
+  const cafeteriaId = cart[0]?.cafeteriaId;
+  const [consultaHorario, setConsultaHorario] = useState(null);
+  const [revisionHorario, setRevisionHorario] = useState(0);
+  const [verificandoHorario, setVerificandoHorario] = useState(false);
+  const verificacion = useRef(null);
+  const horarioActual = consultaHorario?.cafeteriaId === cafeteriaId ? consultaHorario : null;
+  const horario = horarioActual?.horario;
   const { totalProducts, subtotal, total } = useCartTotals(cart);
   const { estado, cotizacion, mensaje } = useCotizacionCarrito(usuarioId);
   const requiereCotizacion = requiereRecotizar || Boolean(usuarioId && codigo);
   const faltaCotizacion = requiereCotizacion && !cotizacion;
   const bloqueaPago = estado === 'cargando' || faltaCotizacion;
+  useLayoutEffect(() => () => { verificacion.current = null; }, []);
+  useLayoutEffect(() => {
+    if (!verificacion.current) return;
+    verificacion.current = null;
+    setVerificandoHorario(false);
+    alert('El pedido cambió mientras verificábamos el horario. Revisa el carrito y confirma de nuevo.');
+  }, [cafeteriaId, seleccion, cart, codigo, cotizacion?.total, bloqueaPago, paying, usuarioId]);
 
   // Actualizar referencia horaria mientras la pantalla esté visible
   useEffect(() => {
@@ -66,17 +81,57 @@ const CartScreen = ({
     return () => clearInterval(timer);
   }, []);
 
-  const franjaActual = useMemo(() => franjaRetiroActual(ahora), [ahora]);
+  useEffect(() => {
+    if (!cafeteriaId) return;
+    let vigente = true;
+    setConsultaHorario(null);
+    consultarHorarioRetiro(cafeteriaId).then(horario => {
+      if (vigente) setConsultaHorario({ cafeteriaId, horario });
+    }).catch(() => {
+      if (vigente) setConsultaHorario({ cafeteriaId, error: true });
+    });
+    return () => { vigente = false; };
+  }, [cafeteriaId, revisionHorario]);
 
-  const handleCheckout = () => {
-    if (paying || bloqueaPago) return;
-    if (!franjaSeleccionada) {
-      alert('Selecciona retirar lo antes posible para continuar.');
+  const franjas = useMemo(() => franjasDelHorario(ahora, horario), [ahora, horario]);
+  const hayFranjasDisponibles = franjas.some(franja => !franja.vencida);
+  const franjaSeleccionada = seleccion?.cafeteriaId === cafeteriaId
+    ? franjas.find(franja => !franja.vencida && franja.inicio === seleccion.inicio && franja.id === seleccion.id)
+    : null;
+
+  const handleCheckout = async () => {
+    if (paying || bloqueaPago || verificacion.current) return;
+    if (!seleccion || seleccion.cafeteriaId !== cafeteriaId || !horario) {
+      alert('Selecciona un horario de retiro para continuar.');
       return;
     }
-    // Una compra nueva toma la franja actual; el servicio conserva la original al reintentar.
+    const solicitud = {};
+    verificacion.current = solicitud;
+    setVerificandoHorario(true);
+    let horarioVigente;
+    try {
+      horarioVigente = await consultarHorarioRetiro(cafeteriaId);
+    } catch {
+      if (verificacion.current === solicitud) {
+        verificacion.current = null;
+        setVerificandoHorario(false);
+        alert('No pudimos verificar el horario de retiro. Intenta nuevamente.');
+      }
+      return;
+    }
+    if (verificacion.current !== solicitud) return;
+    verificacion.current = null;
+    setVerificandoHorario(false);
+    setConsultaHorario({ cafeteriaId, horario: horarioVigente });
+    const franja = franjasRetiroDisponibles(getReferenciaHoraria(), horarioVigente)
+      .find(item => item.inicio === seleccion.inicio && item.id === seleccion.id);
+    if (!franja) {
+      setSeleccion(null);
+      alert('Ese horario de retiro ya pasó o cambió. Selecciona otro horario.');
+      return;
+    }
     return onCheckout({
-      franja: franjaRetiroActual(getReferenciaHoraria()).id,
+      franja: franja.id,
       ...(codigo ? { codigo } : {}),
       ...(cotizacion ? { totalAceptado: cotizacion.total } : {}),
     });
@@ -140,23 +195,35 @@ const CartScreen = ({
               {/* Sección de Selección de Franja Horaria */}
               <View style={styles.franjaSection}>
                 <Text style={styles.franjaTitle}>
-                  Selecciona el retiro
+                  Selecciona tu horario de retiro
                 </Text>
-                <TouchableOpacity
-                  style={[styles.franjaChip, franjaSeleccionada && styles.franjaChipSelected]}
-                  onPress={() => setFranjaSeleccionada(true)}
-                  disabled={paying}
-                  accessibilityRole="button"
-                  accessibilityLabel="Retirar lo antes posible"
-                  accessibilityState={{ disabled: paying, selected: Boolean(franjaSeleccionada) }}
-                >
-                  <Text style={[styles.franjaText, franjaSeleccionada && styles.franjaTextSelected]}>
-                    Retirar lo antes posible
-                  </Text>
-                </TouchableOpacity>
-                <Text style={styles.franjaEmptyText}>
-                  Franja actual: {franjaActual.label}
-                </Text>
+                {!horario && (horarioActual?.error ? (
+                  <>
+                    <Text style={styles.franjaEmptyText}>No pudimos consultar el horario de la cafetería.</Text>
+                    <Button title="Reintentar horario" onPress={() => setRevisionHorario(valor => valor + 1)} />
+                  </>
+                ) : <Text style={styles.franjaEmptyText}>{horarioActual || !cafeteriaId
+                  ? 'La cafetería no tiene un horario de retiro configurado.'
+                  : 'Consultando el horario de la cafetería…'}</Text>)}
+                {horario && !hayFranjasDisponibles && <Text accessibilityLiveRegion="polite" style={styles.franjaEmptyText}>
+                  No quedan horarios de retiro disponibles para hoy.
+                </Text>}
+                {hayFranjasDisponibles && <ScrollView horizontal keyboardShouldPersistTaps="handled" contentContainerStyle={styles.franjaContainer}>
+                  {franjas.map(franja => {
+                    const seleccionada = franjaSeleccionada?.inicio === franja.inicio;
+                    return (
+                      <TouchableOpacity key={franja.inicio}
+                        style={[styles.franjaChip, seleccionada && styles.franjaChipSelected, franja.vencida && styles.franjaChipVencido]}
+                        onPress={() => setSeleccion({ id: franja.id, inicio: franja.inicio, cafeteriaId })}
+                        disabled={paying || franja.vencida} accessibilityRole="button"
+                        accessibilityLabel={`Retiro ${franja.label}`}
+                        accessibilityState={{ disabled: paying || franja.vencida, selected: seleccionada }}>
+                        <Text style={[styles.franjaText, seleccionada && styles.franjaTextSelected]}>{franja.label}</Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </ScrollView>}
+                {franjaSeleccionada && <Text style={styles.franjaEmptyText}>Horario seleccionado: {franjaSeleccionada.label}</Text>}
               </View>
             </>
           }
@@ -171,20 +238,6 @@ const CartScreen = ({
           )}
           ListFooterComponent={
             <>
-              <Card padding="md" style={styles.readyCard}>
-                <Text style={styles.bolt}>ϟ</Text>
-
-                <View>
-                  <Text style={styles.readyTitle}>
-                    Listo en 6 - 8 minutos
-                  </Text>
-
-                  <Text style={styles.readyDescription}>
-                    Sin espera en caja al retirar
-                  </Text>
-                </View>
-              </Card>
-
               <CodigoAfiliadoCarrito key={idCarrito} codigo={codigo}
                 onChange={onCodigoChange} disabled={paying} />
 
@@ -232,16 +285,16 @@ const CartScreen = ({
               {requiereRecotizar && faltaCotizacion && estado !== 'cargando' && (
                 <Button title="Reintentar cotización" onPress={onRecotizar} disabled={paying} />
               )}
-              {!franjaSeleccionada && !bloqueaPago && (
+              {hayFranjasDisponibles && !franjaSeleccionada && !bloqueaPago && (
                 <Text accessibilityLiveRegion="polite">
-                  Selecciona «Retirar lo antes posible» para habilitar el pago.
+                  Selecciona un horario de retiro para habilitar el pago.
                 </Text>
               )}
 
               <Button
                 title={paying ? 'Procesando pago...' : 'Proceder al Pago'}
                 onPress={handleCheckout}
-                disabled={paying || bloqueaPago || !franjaSeleccionada}
+                disabled={paying || verificandoHorario || bloqueaPago || !franjaSeleccionada}
                 loading={paying}
               />
 
@@ -359,11 +412,8 @@ const styles = StyleSheet.create({
     borderColor: colors.cafeOscuro,
   },
 
-  franjaChipDisabled: {
-    backgroundColor: colors.fondo,
-    borderColor: colors.borde,
-    opacity: 0.5,
-  },
+  franjaChipVencido: { opacity: 0.45 },
+
 
   franjaText: {
     fontSize: 11,
@@ -375,42 +425,11 @@ const styles = StyleSheet.create({
     color: colors.blanco,
   },
 
-  franjaTextDisabled: {
-    color: colors.textoSecundario,
-  },
 
   franjaEmptyText: {
     marginTop: spacing.sm,
     fontSize: 10,
     color: colors.textoSecundario,
-  },
-
-  readyCard: {
-    backgroundColor: colors.rojoBg,
-    borderRadius: 14,
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: spacing.xs,
-    marginBottom: 14,
-  },
-
-  bolt: {
-    fontSize: 23,
-    fontWeight: 'bold',
-    color: colors.cafeMedio,
-    marginRight: 10,
-  },
-
-  readyTitle: {
-    fontSize: typography.cuerpoPequeno,
-    fontWeight: typography.pesoMedio,
-    color: colors.cafeOscuro,
-  },
-
-  readyDescription: {
-    fontSize: 9,
-    color: colors.textoSecundario,
-    marginTop: 2,
   },
 
   summaryCard: {

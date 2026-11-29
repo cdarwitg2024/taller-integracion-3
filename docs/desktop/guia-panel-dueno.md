@@ -24,4 +24,6 @@ Dar de baja conserva la fila en Supabase con su estado inactivo.
 [Solicitudes de reposición](../../app-desktop/src/pages/dueno/SolicitudesReposicion.jsx)
 llama a [listarPorCafeteria](../../app-desktop/src/services/solicitudes_stock.js)
 para mostrar las solicitudes de la cafetería autorizada. La vista actualiza la
-fila después de confirmar su resolución.
+fila después de confirmar su resolución. La aprobación llama a la RPC
+[resolver_reposicion_stock](../../database/fixes/resolver_reposicion_atomica.sql),
+que cambia el estado e incrementa el stock en la misma transacción.

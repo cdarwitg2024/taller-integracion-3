@@ -2,7 +2,10 @@
 
 Revisión de 92 commits propios sin merges, alcanzables desde `develop`
 en `b738c1a`. Se cotejó el historial de Diego777omg y sus otras identidades
-Git con el código de esa revisión. Los hashes son referencias representativas
+Git con el código de esa revisión. Git registra `61b533f` bajo el alias
+`noseprogra`. El commit aporta el punto de entrada inicial en React Native y
+la conexión con `CartScreen`. La persistencia y el checkout vigente se trazan
+por separado a los commits posteriores de la tabla. Los hashes son referencias representativas
 de cada recorrido. Los encabezados describen los puntos de entrada vigentes,
 incluidas las conexiones mantenidas por otros integrantes.
 

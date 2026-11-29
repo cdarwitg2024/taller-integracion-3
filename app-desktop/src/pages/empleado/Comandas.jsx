@@ -15,6 +15,7 @@ import kdsRealtime, {
 import vozKds, { VOZ_APAGADA, VOZ_SILENCIADA } from '../../services/vozKdsService';
 import { kdsColors } from '../../theme/theme';
 import { COLORS } from '../../design/tokens';
+import { diaEnSantiago } from '../../utils/dateUtils';
 
 // Estado aislado de una cafetería: nunca reutiliza pedidos, errores ni selección de la anterior.
 function estadoInicialKds(cafeteriaKey) {
@@ -98,6 +99,13 @@ function Comandas({ currentUser }) {
   const [diagnosticoVoz, setDiagnosticoVoz] = useState(vozKds.obtenerDiagnostico());
   const [avisoVoz, setAvisoVoz] = useState(null);
   const [busqueda, setBusqueda] = useState('');
+  const [periodo, setPeriodo] = useState('hoy');
+  const [hoy, setHoy] = useState(() => diaEnSantiago(new Date()));
+
+  useEffect(() => {
+    const intervalo = setInterval(() => setHoy(diaEnSantiago(new Date())), 1000);
+    return () => clearInterval(intervalo);
+  }, []);
 
   const pedidosRealtime = useRef(new Map());
   const anunciadosRef = useRef(new Set());
@@ -185,8 +193,7 @@ function Comandas({ currentUser }) {
       pedidosRealtime.current.forEach((comanda, id) => {
         if (!idsSnap.has(id) && !prev.pedidos.some(p => String(p.id) === id)) extra.push(comanda);
       });
-      // `getAll` viene ordenado de más nuevo a más viejo: sin volver a
-      // ordenar, el poll de respaldo.botaba el orden por hora en cada pasada.
+      // Mantiene el orden por retiro al combinar la consulta y los eventos Realtime.
       return { pedidos: ordenarPedidos([...extra, ...snapshot]) };
     }, gen);
   }, [actualizar, generacion]);
@@ -203,7 +210,7 @@ function Comandas({ currentUser }) {
     }
     actualizar(prev => ({ loading: true, errorComandas: isRetry ? prev.errorComandas : '' }), gen);
     try {
-      const data = await pedidosService.getAll({ cafeteriaId: cafeteriaIdEmpleado });
+      const data = await pedidosService.getAll({ cafeteriaId: cafeteriaIdEmpleado, soloOperativos: true });
       if (!vigente(gen)) return;
       actualizar({ errorComandas: '', loading: false }, gen);
       mergeConSnapshot(data, gen);
@@ -269,7 +276,7 @@ function Comandas({ currentUser }) {
     if (sinCafeteriaAsociada) return;
     const gen = generacion;
     const poll = setInterval(() => {
-      pedidosService.getAll({ cafeteriaId: cafeteriaIdEmpleado })
+      pedidosService.getAll({ cafeteriaId: cafeteriaIdEmpleado, soloOperativos: true })
         .then((data) => {
           if (!vigente(gen)) return;
           actualizar({ errorComandas: '' }, gen);
@@ -343,13 +350,15 @@ function Comandas({ currentUser }) {
   const pedidosOrdenados = useMemo(() => ordenarPedidos(pedidos), [pedidos]);
   const pedidosFiltrados = useMemo(() => {
     const q = busquedaVisible.trim().toLowerCase();
-    if (!q) return pedidosOrdenados;
     return pedidosOrdenados.filter(p => {
+      const dia = diaEnSantiago(p.creado_en);
+      if (periodo === 'hoy' ? dia !== hoy : dia && dia >= hoy) return false;
+      if (!q) return true;
       const codigo = String(p.codigo_pedido || '').toLowerCase();
       const id = String(p.id || p.rawId || '').toLowerCase();
       return codigo.includes(q) || id.includes(q);
     });
-  }, [pedidosOrdenados, busquedaVisible]);
+  }, [pedidosOrdenados, busquedaVisible, hoy, periodo]);
   const pedidosOperativos = pedidosFiltrados.filter(p =>
     p.estado === 'pendiente' || p.estado === 'preparando' || p.estado === 'en_preparacion' || p.estado === 'listo'
   );
@@ -375,6 +384,14 @@ function Comandas({ currentUser }) {
           busqueda={busquedaVisible}
           onBusquedaChange={setBusqueda}
         />
+        <Box role="group" aria-label="Período de comandas" sx={{ display: 'flex', gap: 1, mt: 1 }}>
+          <Button size="small" variant={periodo === 'hoy' ? 'contained' : 'outlined'} aria-pressed={periodo === 'hoy'} onClick={() => setPeriodo('hoy')}>
+            Hoy
+          </Button>
+          <Button size="small" variant={periodo === 'pasadas' ? 'contained' : 'outlined'} aria-pressed={periodo === 'pasadas'} onClick={() => setPeriodo('pasadas')}>
+            Comandas pasadas
+          </Button>
+        </Box>
       </Box>
 
       {loading ? (
@@ -415,7 +432,8 @@ function Comandas({ currentUser }) {
           }}
         >
           {COLUMNAS.map(col => {
-            const items = pedidosOperativos.filter(p => p.estado === col.estado);
+            const items = pedidosOperativos.filter(p => p.estado === col.estado ||
+              (col.estado === 'en_preparacion' && p.estado === 'preparando'));
 
             return (
               <KanbanColumn

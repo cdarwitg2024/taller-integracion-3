@@ -8,7 +8,7 @@ Aplicación full-stack para pedidos anticipados en cafeterías universitarias. P
 |---|---|
 | App móvil | React Native + Expo |
 | App de escritorio (KDS) | React + Vite + Electron + MUI |
-| Microservicios (backend vigente) | JavaScript CommonJS, Node.js 22 y Express. Gateway Nginx para cafeterías, menús y pedidos |
+| Microservicios (backend) | JavaScript CommonJS, Node.js 22 y Express. Gateway Nginx para cafeterías, menús, pedidos y afiliados |
 | Base de datos | Supabase (PostgreSQL + Auth + Edge Functions) |
 | Infraestructura | Docker Compose (local) / Kubernetes (producción) |
 
@@ -23,14 +23,13 @@ Aplicación full-stack para pedidos anticipados en cafeterías universitarias. P
 │   ├── ms-cafeterias/       # Servicio de cafeterías y catálogo
 │   ├── ms-menus/            # Servicio de menús y productos
 │   ├── ms-pedidos/          # Servicio de pedidos y pagos
-│   ├── ms-afiliados/        # Campañas y solicitudes de afiliación
 │   ├── shared/              # Librería interna compartida
 │   └── docker-compose.yml   # Orquestación local
 ├── k8s-next/                # Manifiestos Kubernetes (producción)
 ├── supabase/                # Edge Functions y configuración de Supabase
 ├── database/                # Migraciones y scripts SQL
 ├── BotTelegramCoffeFaster/  # Bot de alertas de stock (Python + FastAPI)
-├── backend-node/            # Backend legacy (en retiro; ver docs/README.md)
+├── backend-node/            # Afiliaciones y rutas legacy conservadas
 └── docs/                    # Documentación del proyecto
 ```
 
@@ -77,7 +76,7 @@ cd Microservices
 docker compose up --build
 ```
 
-El gateway queda disponible en `http://localhost:8080`. Los microservicios individuales se exponen en los puertos 3002 (ms-cafeterias), 3003 (ms-menus) y 3005 (ms-pedidos) solo para depuración directa.
+El gateway queda disponible en `http://localhost:8080`. Los servicios individuales se exponen en los puertos 3002 (ms-cafeterias), 3003 (ms-menus), 3005 (ms-pedidos), 3000 (backend-node; afiliados) solo para depuración directa.
 
 Para detener:
 

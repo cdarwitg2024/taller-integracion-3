@@ -2,6 +2,8 @@ import { supabase } from './supabase';
 import { usuarios } from './usuarios';
 import { campanaAceptada } from '../utils/condicionesCampana';
 
+const camposCampana = 'id, cafeteria_id, nombre, descripcion, estado, version_condiciones, tasa_descuento, tasa_descuento_oferta, tasa_comision, vigencia_desde, vigencia_hasta, confirmada_por_dueno, fecha_confirmacion, usuario_confirma_id, version_confirmada, creado_en, actualizado_en';
+
 async function autorizar(cafeteriaId) {
   if (cafeteriaId === null || cafeteriaId === undefined || cafeteriaId === '') {
     throw new Error('No tienes una cafetería asociada.');
@@ -52,11 +54,15 @@ export const campanasService = {
   async listar(cafeteriaId) {
     const id = await autorizar(cafeteriaId);
 
-    const { data, error } = await supabase
+    const consultar = (campos) => supabase
       .from('campanas')
-      .select('id, cafeteria_id, nombre, descripcion, estado, version_condiciones, tasa_descuento, tasa_descuento_oferta, tasa_comision, vigencia_desde, vigencia_hasta, confirmada_por_dueno, fecha_confirmacion, usuario_confirma_id, version_confirmada, creado_en, actualizado_en')
+      .select(campos)
       .eq('cafeteria_id', id)
       .order('creado_en', { ascending: false });
+    let { data, error } = await consultar(`${camposCampana}, usos_maximos_por_comprador, tope_comision_clp`);
+    if (error?.code === '42703' && /\b(usos_maximos_por_comprador|tope_comision_clp)\b/.test(error.message)) {
+      ({ data, error } = await consultar(camposCampana));
+    }
 
     comprobarError(error);
     return data || [];

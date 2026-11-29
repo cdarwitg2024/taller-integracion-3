@@ -1,11 +1,11 @@
 name: CI Microservices
 on:
   push:
-    branches: [develop]
-    paths: ['Microservices/**', 'k8s-next/**', 'package*.json', '.npmrc', '.github/**']
+    branches: [develop, main, 'S3-*']
+    paths: ['Microservices/**', 'backend-node/**', 'k8s-next/**', 'package*.json', '.npmrc', '.github/**']
   pull_request:
     branches: [develop, main]
-    paths: ['Microservices/**', 'k8s-next/**', 'package*.json', '.npmrc', '.github/**']
+    paths: ['Microservices/**', 'backend-node/**', 'k8s-next/**', 'package*.json', '.npmrc', '.github/**']
   workflow_call:
 permissions:
   contents: read
@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        service: [ms-cafeterias, ms-menus, ms-pedidos, ms-afiliados]
+        service: [ms-cafeterias, ms-menus, ms-pedidos]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
         with:
@@ -47,3 +47,18 @@ jobs:
         run: find Microservices/${{ matrix.service }}/src Microservices/shared/src -name '*.js' -print0 | xargs -0 -n1 node --check
       - name: Build the real Dockerfile without publishing
         run: docker build --tag coffeefast/${{ matrix.service }}:ci --file Microservices/${{ matrix.service }}/Dockerfile Microservices
+
+  gateway-affiliates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      COMPOSE_PROJECT_NAME: coffeefaster-ci-c07
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
+        with:
+          persist-credentials: false
+      - name: Verify affiliate checkout through the gateway
+        run: docker compose -f Microservices/compose.c07.yml run --build --rm prueba
+      - name: Clean up the integration environment
+        if: always()
+        run: docker compose -f Microservices/compose.c07.yml down --volumes --remove-orphans

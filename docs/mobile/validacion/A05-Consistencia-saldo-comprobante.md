@@ -71,7 +71,7 @@ no se presentan como evidencia de transacciones SQL.
 ## Integración: misma cuenta antes y después del retiro
 
 El runner C15/A12/A13 se amplió con A05. Mantiene al estudiante de prueba **901**
-y su JWT real, y usa Nginx, ms-afiliados, PostgREST y PostgreSQL desechables.
+y su JWT real, y usa Nginx, el servicio de afiliaciones de esa versión, PostgREST y PostgreSQL desechables.
 Después de comprobar A13 prepara una comisión pendiente de $500 para un pedido
 `listo`. La transición de entrega se realiza **de forma controlada en el fixture**:
 cambia el pedido a entregado y la comisión a disponible en una transacción.

@@ -75,8 +75,8 @@ La integración modifica solo el transporte del primer resultado: C05, Auth,
 gateway, RPC, RLS y PostgreSQL son reales y desechables. La solicitud se crea
 realmente antes de perder la respuesta; no se sustituye el alta por una función
 de prueba. Tras el reintento continúan los escenarios de aprobación, saldo e
-historial de A06, saldo de A09 y captura simulada de A11. El gateway enruta
-afiliaciones al servicio `ms-afiliados` incorporado en develop. No se generan
+historial de A06, saldo de A09 y captura simulada de A11. La app consulta las
+afiliaciones a través del gateway por `/api/afiliados`. No se generan
 altas adicionales desde reintentos de lectura.
 
 Resultados originales del 20 de noviembre: **33/33 pruebas de pantalla PASS**, **205/205 pruebas móviles PASS
@@ -91,7 +91,7 @@ Revalidación de la combinación con `develop` del 22 de noviembre: **272 prueba
 aprobadas en 25 suites**, dos integraciones omitidas en la suite normal;
 TypeScript, **119 enlaces relativos** y `git diff --check` aprobados. El runner
 `--a06` volvió a pasar **1/1 integración Mobile y seis escenarios C05** contra
-Auth, gateway, `ms-afiliados`, RPC, RLS y PostgreSQL desechables. El registro
+Auth, gateway, el servicio de afiliaciones de esa versión, RPC, RLS y PostgreSQL desechables. El registro
 confirma el mismo ID y una sola fila tras los dos POST, conserva la paginación
 de tres movimientos con límite de dos filas y verifica el saldo A09 y el
 formulario simulado A11. La exportación Android de la combinación también

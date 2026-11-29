@@ -10,6 +10,9 @@ import MenuScreen from '../../src/screens/MenuScreen';
 import { CafeteriaListScreen } from '../../src/screens/CafeteriaListScreen';
 import { supabase } from '../../src/lib/supabase';
 
+jest.mock('../../src/services/horarioRetiro', () => ({
+  consultarHorarioRetiro: async () => ({ desde: 8 * 60, hasta: 17 * 60 }),
+}));
 jest.mock('expo-crypto', () => ({ randomUUID: jest.fn() }));
 jest.mock('../../src/screens/MenuScreen', () => () => null);
 jest.mock('../../src/screens/CafeteriaListScreen', () => ({ CafeteriaListScreen: () => null }));
@@ -33,7 +36,8 @@ export let cotizar: jest.Mock;
 export const confirmar = () => tree.root.findByType(CartScreen).props.onCheckout(retiro);
 export const claves = () => transporte.mock.calls.map(([, opciones]) => opciones.headers['Idempotency-Key']);
 export async function pagarDesdePantalla(esperar = true) {
-  await act(async () => tree.root.findByProps({ accessibilityLabel: 'Retirar lo antes posible' }).props.onPress());
+  await act(async () => tree.root.findAllByType(TouchableOpacity)
+    .find(nodo => !nodo.props.disabled && nodo.props.accessibilityLabel?.startsWith('Retiro '))!.props.onPress());
   await act(async () => {
     const pago = tree.root.findAllByType(Button)
       .find(nodo => nodo.props.title === 'Proceder al Pago')!.props.onPress();
@@ -67,7 +71,7 @@ export async function agregarOtraCompra(nuevo = producto) {
 
 beforeEach(async () => {
   jest.useFakeTimers();
-  jest.setSystemTime(new Date(2026, 10, 20, 12, 14));
+  jest.setSystemTime(new Date('2026-11-20T12:00:00-03:00'));
   jest.clearAllMocks();
   await AsyncStorage.clear();
   await AsyncStorage.setItem('@coffeefast/cart', JSON.stringify([producto]));

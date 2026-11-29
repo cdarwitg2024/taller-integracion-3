@@ -1,7 +1,7 @@
 name: CI Desktop
 on:
   push:
-    branches: [develop]
+    branches: [develop, main, 'S3-*']
     paths: ['app-desktop/**', 'package*.json', '.npmrc', '.github/**']
   pull_request:
     branches: [develop, main]

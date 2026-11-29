@@ -391,6 +391,24 @@ describe('ms-pedidos', () => {
     }
   });
 
+  test.each([false, true])('POST /api/pedidos confirma que no cobró una franja inválida (cotizado=%s)', async cotizado => {
+    const habilitado = process.env.HABILITAR_CONFIRMACION_AFILIADA;
+    process.env.HABILITAR_CONFIRMACION_AFILIADA = 'true';
+    try {
+      fijarLecturas({ usuario: { id: 10, activo: true } });
+      httpMock.post.mockResolvedValue(respuestaPrecios([producto()]));
+      mockRpc.mockResolvedValue({ data: null, error: { code: '22023', message: 'franja_retiro_no_disponible' } });
+      const res = await request(app).post('/api/pedidos')
+        .set('Idempotency-Key', 'franja-cambio-antes-del-pago')
+        .send(bodyPedido(cotizado ? { codigo: 'NORTE', total_aceptado: 6100 } : {}));
+      expect(res.status).toBe(422);
+      expect(res.body).toEqual({ error: 'franja_retiro_no_disponible', cobrado: false });
+    } finally {
+      if (habilitado === undefined) delete process.env.HABILITAR_CONFIRMACION_AFILIADA;
+      else process.env.HABILITAR_CONFIRMACION_AFILIADA = habilitado;
+    }
+  });
+
   test('POST /api/pedidos responde 409 al conflicto de clave real de V08', async () => {
     const habilitado = process.env.HABILITAR_CONFIRMACION_AFILIADA;
     process.env.HABILITAR_CONFIRMACION_AFILIADA = 'true';

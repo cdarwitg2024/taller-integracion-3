@@ -17,6 +17,7 @@ const LISTADO = '/dueno/afiliados/campanas';
 // Formulario vacío para crear una campaña.
 const nuevaCampana = () => ({
   nombre: '', descuento_normal_pct: '', descuento_oferta_pct: '', comision_pct: '', inicio: '', fin: '',
+  tope_comision_clp: '', usos_maximos_por_comprador: 1,
 });
 
 // Cafetería autorizada del perfil: entero positivo, o null si la asignación no sirve.
@@ -268,6 +269,8 @@ function Formulario({ campanas, cafeteriaId, onVolver, onGuardado }) {
       descuento_normal_pct: existente.descuento_normal_pct ?? '',
       descuento_oferta_pct: existente.descuento_oferta_pct ?? '',
       comision_pct: existente.comision_pct ?? '',
+      tope_comision_clp: existente.tope_comision_clp ?? '',
+      usos_maximos_por_comprador: existente.usos_maximos_por_comprador ?? 1,
       inicio: paraInput(existente.inicio),
       fin: paraInput(existente.fin),
     }
@@ -341,6 +344,10 @@ function Formulario({ campanas, cafeteriaId, onVolver, onGuardado }) {
             <TextField label="Comisión" type="number" value={form.comision_pct} onChange={cambiar('comision_pct')} required disabled={busy} inputProps={{ min: 0, max: 100, step: 0.01 }} InputProps={{ endAdornment: '%' }} error={Boolean(errores.comision_pct)} helperText={errores.comision_pct} fullWidth />
           </Stack>
           <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
+            <TextField label="Tope de comisión por afiliado (CLP)" type="number" value={form.tope_comision_clp} onChange={cambiar('tope_comision_clp')} disabled={busy} inputProps={{ min: 0, step: 1 }} error={Boolean(errores.tope_comision_clp)} helperText={errores.tope_comision_clp || 'Déjalo vacío para no fijar un tope.'} fullWidth />
+            <TextField label="Usos máximos por comprador" type="number" value={form.usos_maximos_por_comprador} onChange={cambiar('usos_maximos_por_comprador')} disabled={busy} inputProps={{ min: 1, step: 1 }} error={Boolean(errores.usos_maximos_por_comprador)} helperText={errores.usos_maximos_por_comprador || 'Por código, en esta cafetería.'} fullWidth />
+          </Stack>
+          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
             <TextField label="Inicio" type="datetime-local" value={form.inicio || ''} onChange={cambiar('inicio')} required={!existente} disabled={busy} InputLabelProps={{ shrink: true }} error={Boolean(errores.inicio)} helperText={errores.inicio} fullWidth />
             <TextField label="Término" type="datetime-local" value={form.fin || ''} onChange={cambiar('fin')} required={!existente} disabled={busy} InputLabelProps={{ shrink: true }} error={Boolean(errores.fin)} helperText={errores.fin} fullWidth />
           </Stack>
@@ -384,6 +391,8 @@ function Resumen({ campanas, errorAccion, onVolver, onEditar, onCambiarEstado, o
           <Typography>Descuento a precio normal: <strong>{porcentaje(campana.descuento_normal_pct)}</strong></Typography>
           <Typography>Descuento en oferta: <strong>{porcentaje(campana.descuento_oferta_pct)}</strong></Typography>
           <Typography>Comisión del afiliado: <strong>{porcentaje(campana.comision_pct)}</strong></Typography>
+          <Typography>Tope por afiliado: <strong>{campana.tope_comision_clp == null ? 'Sin tope' : `$${Number(campana.tope_comision_clp).toLocaleString('es-CL')}`}</strong></Typography>
+          <Typography>Usos por comprador: <strong>{campana.usos_maximos_por_comprador ?? 1}</strong></Typography>
           <Typography>Inicio: {fecha(campana.inicio)}</Typography>
           <Typography>Término: {fecha(campana.fin)}</Typography>
           <Stack direction="row" justifyContent="flex-end">

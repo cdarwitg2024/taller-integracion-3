@@ -93,6 +93,7 @@ export function clasificarRechazoPagoCotizado(error: ApiError) {
     if (error.message === 'stock_insuficiente') return 'stock_insuficiente';
   }
   if (error.status === 422) {
+    if (error.message === 'franja_retiro_no_disponible') return 'franja_retiro_no_disponible';
     if (error.message === 'saldo_insuficiente') return 'saldo_insuficiente';
     if (error.message === 'sin_wallet') return 'sin_wallet';
   }

@@ -1,4 +1,4 @@
-export const DESTINO_RETIRO_SIMULADO = 'Cuenta de prueba CoffeeFast (destino ficticio)';
+export const DESTINO_WALLET = 'Wallet de compras';
 
 export function validarMontoRetiroSimulado(valor: string, disponible: number): { monto: number | null; error: string } {
   const texto = typeof valor === 'string' ? valor.trim() : '';
