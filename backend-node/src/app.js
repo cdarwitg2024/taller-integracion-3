@@ -11,6 +11,9 @@ const healthRoutes = require('./routes/healthRoutes');
 const qrRoutes = require('./modules/qr/routes/qrRoutes');
 const pedidosRoutes = require('./modules/pedidos/pedidos.routes');
 const authRoutes = require('./modules/auth/auth.routes');
+// Rutas de afiliados. Mantienen las RPC y el JWT
+// del usuario; el gateway conserva la URL pública /api/afiliados.
+const afiliadosRoutes = require('./modules/afiliados/afiliados.routes');
 
 const app = express();
 
@@ -27,6 +30,7 @@ app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 // Rutas
 app.use('/api/qr', qrRoutes);
 app.use('/api/pedidos', pedidosRoutes);
+app.use('/api/afiliados', afiliadosRoutes);
 app.use('/auth', authRoutes);
 app.use('/health', healthRoutes);
 
@@ -41,6 +45,7 @@ app.get('/', (req, res) => {
       auth: '/auth',
       qr: '/api/qr',
       pedidos: '/api/pedidos',
+      afiliados: '/api/afiliados',
       inventario: '(microservicio independiente: inventario-service)'
     }
   });
@@ -56,9 +61,13 @@ app.use((req, res) => {
 
 // Middleware de manejo de errores global
 app.use((err, req, res, next) => {
-  console.error('❌ Error no manejado:', err.message);
-  console.error(err.stack);
-  
+  // Los rechazos 4xx de las rutas migradas son parte del contrato; no son
+  // errores inesperados y no deben llenar los logs con stacks.
+  if (!err.status || err.status >= 500) {
+    console.error('❌ Error no manejado:', err.message);
+    console.error(err.stack);
+  }
+
   res.status(err.status || 500).json({
     error: err.message || 'Error interno del servidor',
     ...(process.env.NODE_ENV === 'development' && { stack: err.stack })

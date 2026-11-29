@@ -28,7 +28,7 @@ export default function RetirosAfiliado({ revision, retiroRevision, seleccion })
     .slice().sort((a, b) => Date.parse(b.creado_en) - Date.parse(a.creado_en) || b.id - a.id);
   return <View style={styles.container}>
     <Text accessibilityRole="header" style={styles.titulo}>Retiros de tus ganancias</Text>
-    <Text style={styles.texto}>Retiros simulados confirmados de tu cuenta, separados de la Wallet de compras. No son transferencias bancarias reales.</Text>
+    <Text style={styles.texto}>Historial de traspasos a Wallet y retiros simulados anteriores. No son transferencias bancarias reales.</Text>
     {datos.estado === 'cargando' && <ActivityIndicator accessibilityLabel="Cargando historial de retiros" />}
     {datos.error ? <Text accessibilityRole="alert" style={styles.error}>
       {`${datos.error}${datos.filas ? ' Se conserva la última consulta.' : ''}`}
@@ -45,7 +45,7 @@ export default function RetirosAfiliado({ revision, retiroRevision, seleccion })
       {datos.filas.length === 0 ? <Text style={styles.texto}>Todavía no tienes retiros registrados.</Text>
         : visibles.length === 0 ? <Text accessibilityLiveRegion="polite" style={styles.texto}>No hay retiros con esa referencia.</Text> : null}
       {visibles.map(fila => <View key={fila.id} style={styles.movimiento}>
-        <Text style={styles.titulo}>Retiro simulado</Text>
+        <Text style={styles.titulo}>Retiro de comisiones</Text>
         <Text style={styles.texto}>{`-$${fila.monto_clp.toLocaleString('es-CL')} · confirmado`}</Text>
         <Text style={styles.texto}>{new Date(fila.creado_en).toLocaleString('es-CL')}</Text>
         <Text selectable style={styles.texto}>{fila.referencia ? `Comprobante: ${fila.referencia}`

@@ -56,6 +56,8 @@ const avisosRechazoPago = {
     'No se realizó el cobro. Revisa la disponibilidad y ajusta las cantidades del carrito.'],
   sin_wallet: ['Wallet no disponible',
     'No se realizó el cobro. Necesitas una Wallet activa para confirmar el pedido.'],
+  franja_retiro_no_disponible: ['Horario de retiro no disponible',
+    'Selecciona otra franja. No se realizó el cobro.'],
 } satisfies Record<Exclude<RechazoPagoCotizado, 'recotizar'>, [string, string]>;
 
 type Product = {
@@ -732,7 +734,8 @@ function AppContent() {
       );
     } catch (e) {
       if (avisarErrorIntentoCompra(e, reiniciar, () => handleTabPress('pedidos'))) return;
-      const rechazo = franjaRetiro?.totalAceptado !== undefined && e instanceof ApiError
+      const rechazo = e instanceof ApiError &&
+        (franjaRetiro?.totalAceptado !== undefined || e.message === 'franja_retiro_no_disponible')
         ? clasificarRechazoPagoCotizado(e) : null;
       if (rechazo === 'recotizar') {
         try {

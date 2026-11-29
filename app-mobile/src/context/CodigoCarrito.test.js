@@ -9,6 +9,9 @@ import Button from '../components/Button';
 import { crearPedidoDesdeCarrito } from '../services/crearPedidoDesdeCarrito';
 import { apiPost } from '../services/backendClient';
 
+jest.mock('../services/horarioRetiro', () => ({
+  consultarHorarioRetiro: async () => ({ desde: 8 * 60, hasta: 17 * 60 }),
+}));
 jest.mock('../services/backendClient', () => ({ apiPost: jest.fn() }));
 jest.mock('../services/intentoCompra', () => ({
   obtenerIntentoCompra: async (_, cuerpo) => ({ clave: 'intento-prueba', cuerpo }),
@@ -35,12 +38,17 @@ const aplicarCodigo = () => { escribir('NORTE'); pulsar('Aplicar'); };
 const cotizar = () => act(() => estado.guardarCotizacion(cotizacion, estado.revision));
 
 beforeEach(async () => {
+  jest.useFakeTimers();
+  jest.setSystemTime(new Date('2026-01-15T12:00:00-03:00'));
   jest.clearAllMocks();
   await AsyncStorage.clear();
   await act(async () => { tree = create(vista()); });
-  act(() => estado.setCart([producto()]));
+  await act(async () => estado.setCart([producto()]));
 });
-afterEach(() => act(() => tree.unmount()));
+afterEach(() => {
+  act(() => tree.unmount());
+  jest.useRealTimers();
+});
 
 test('salir y volver conserva el código y la cotización del carrito activo', () => {
   aplicarCodigo();
@@ -56,13 +64,13 @@ test('salir y volver conserva el código y la cotización del carrito activo', (
 test('cambiar de cafetería limpia código, entrada y cotización antes del checkout', async () => {
   aplicarCodigo();
   cotizar();
-  act(() => estado.setCart([producto(12)]));
+  await act(async () => estado.setCart([producto(12)]));
   expect(estado.cafeteriaId).toBe(12);
   expect(estado.codigo).toBe('');
   expect(estado.cotizacion).toBeNull();
   expect(tree.root.findByType(Input).props.value).toBe('');
   expect(texto()).toContain('Sin código seleccionado');
-  act(() => tree.root.findByProps({ accessibilityLabel: 'Retirar lo antes posible' }).props.onPress());
+  act(() => tree.root.findAll(nodo => !nodo.props.disabled && nodo.props.accessibilityLabel?.startsWith('Retiro ') && typeof nodo.props.onPress === 'function')[0].props.onPress());
   await act(async () => tree.root.findAllByType(Button)
     .find(nodo => nodo.props.title === 'Proceder al Pago').props.onPress());
   expect(apiPost.mock.calls[0][1]).toMatchObject({ cafeteria_id: 12 });

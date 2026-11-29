@@ -73,7 +73,7 @@ integracion('A12/A13/A05: entrega, retiro seguro y comprobante coherentes en la 
     await esperar(() => Boolean(boton('Recuperar retiro simulado')));
     expect(original).toMatchObject({ monto_clp: 500, estado: 'confirmado', disponible_clp: 100 });
     await pulsar('Recuperar retiro simulado');
-    await esperar(() => texto().includes('Retiro simulado confirmado') && texto().includes('Saldo disponible para retirar: $100'));
+    await esperar(() => texto().includes('Traspaso a Wallet confirmado') && texto().includes('Saldo disponible para retirar: $100'));
     expect(envios).toHaveLength(2); expect(envios[1]).toEqual(envios[0]);
     expect(texto()).toContain(original.referencia);
     const resultado = execFileSync('docker', ['exec', process.env.A12_DB_CONTAINER, 'psql', '-U', 'postgres', '-At', '-c',
@@ -82,6 +82,13 @@ integracion('A12/A13/A05: entrega, retiro seguro y comprobante coherentes en la 
     const persistido = JSON.parse(execFileSync('docker', ['exec', process.env.A12_DB_CONTAINER, 'psql', '-U', 'postgres', '-At', '-c',
       `SELECT json_build_object('referencia',referencia,'monto_clp',monto_clp) FROM public.retiros_afiliado WHERE estudiante_id=901 AND clave_idempotencia='${envios[0].clave_idempotencia}'`], { encoding: 'utf8' }));
     expect(persistido).toEqual({ referencia: original.referencia, monto_clp: original.monto_clp });
+    const abono = execFileSync('docker', ['exec', process.env.A12_DB_CONTAINER, 'psql', '-U', 'postgres', '-At', '-c',
+      `SELECT w.saldo_actual, count(m.id), sum(m.monto) FROM public.wallets w
+       JOIN public.movimientos_wallet m ON m.wallet_id = w.id
+       JOIN afiliados_privado.abonos_wallet_afiliado a ON a.movimiento_wallet_id = m.id
+       JOIN public.retiros_afiliado r ON r.referencia = a.referencia AND r.estudiante_id = w.usuario_id
+       WHERE w.usuario_id = 901 AND m.tipo = 'comision_afiliado' AND r.referencia = '${original.referencia}' GROUP BY w.id`], { encoding: 'utf8' });
+    expect(abono.trim()).toBe('500|1|500');
     await pulsar('Ver retiro en historial');
     await esperar(() => texto().includes(`Comprobante: ${original.referencia}`));
     expect(texto()).toContain('-$500 · confirmado');

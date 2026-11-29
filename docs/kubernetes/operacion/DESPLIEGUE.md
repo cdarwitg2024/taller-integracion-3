@@ -30,30 +30,41 @@ kubectl apply -f k8s-next/ms-cafeterias/deployment.yaml
 kubectl -n student-cdarwitg rollout status deployment/ms-cafeterias
 kubectl apply -f k8s-next/ms-menus/deployment.yaml
 kubectl -n student-cdarwitg rollout status deployment/ms-menus
+kubectl apply -f k8s-next/backend-node/afiliaciones-configmap.yaml
 kubectl apply -f k8s-next/ms-pedidos/deployment.yaml
 kubectl -n student-cdarwitg rollout status deployment/ms-pedidos
 ~~~
 
 Si Services/HPA ya existen, comparar primero y aplicar solo los archivos que corresponda actualizar. Gateway depende de su Service, ConfigMap y Deployment; un cambio del ConfigMap no demuestra que los procesos Nginx hayan recargado la configuración. Revisar y realizar el rollout correspondiente cuando esté autorizado. Ingress se define en ingress-api.yaml.
 
-El [HPA de ms-afiliados](../../../k8s-next/ms-afiliados/hpa.yaml) replica la política de `ms-menus`. Define entre 1 y 3 réplicas, un objetivo de CPU del 70 % sobre el request de 50m por Pod y una ventana de estabilización de 300 s al reducir réplicas. Para el primer despliegue, verificar la Metrics API y la cuota del namespace, aprovisionar el Deployment con el digest de publicación y comprobar sus Pods antes de aplicar el HPA y habilitar el tráfico por el gateway.
+El [HPA de backend-node](../../../k8s-next/backend-node/hpa.yaml) configura entre
+1 y 3 réplicas con un objetivo de CPU del 70 %. Verifica la Metrics API y la
+cuota del namespace antes de aprovisionar capacidad.
 
-### Primer corte de ms-afiliados
+### Primer despliegue de backend-node para afiliados
 
-Ejecutar este aprovisionamiento autorizado entre CD Docker y CD Kubernetes. Desde la raíz, cargar `$imagenAfiliados` con `images.ms-afiliados` del `release.json` del SHA a desplegar. El preflight de CD Kubernetes requiere que el Deployment esté listo y que Nginx tenga cargada la ruta a `ms-afiliados`.
+Este corte requiere autorización. Usa el digest `images["backend-node"]` del
+`release.json` correspondiente y asígnalo a `$imagenAfiliados`. El flujo de CD
+requiere el Deployment listo y el gateway ya actualizado.
 
 ~~~powershell
-kubectl apply -f k8s-next/ms-afiliados/service.yaml
-kubectl set image --local -f k8s-next/ms-afiliados/deployment.yaml "ms-afiliados=$imagenAfiliados" -o yaml | kubectl apply -f -
-kubectl -n student-cdarwitg rollout status deployment/ms-afiliados
-kubectl apply -f k8s-next/ms-afiliados/hpa.yaml
+kubectl apply -f k8s-next/backend-node/afiliaciones-configmap.yaml
+kubectl apply -f k8s-next/backend-node/service.yaml
+kubectl set image --local -f k8s-next/backend-node/deployment.yaml "backend-node=$imagenAfiliados" -o yaml | kubectl apply -f -
+kubectl -n student-cdarwitg rollout status deployment/backend-node
+kubectl apply -f k8s-next/backend-node/hpa.yaml
 kubectl apply -f k8s-next/gateway/configmap.yaml
 kubectl -n student-cdarwitg rollout restart deployment/gateway
 kubectl -n student-cdarwitg rollout status deployment/gateway
 kubectl -n student-cdarwitg exec deployment/gateway -- nginx -T
 ~~~
 
-Verificar que la configuración cargada apunte a `ms-afiliados.student-cdarwitg.svc.cluster.local:3006` y que una consulta autenticada de afiliados funcione por el gateway. Ejecutar después CD Kubernetes con el release publicado.
+Verifica que la configuración cargada apunte a
+`backend-node.student-cdarwitg.svc.cluster.local:3000` y comprueba el perfil,
+el saldo y el traspaso autenticados antes de retirar el Deployment, Service y
+HPA del servicio anterior de afiliaciones si aún existen en el clúster. Si la cuota impide
+tener ambos durante el corte, coordina una ventana de cambio. Conserva el
+ConfigMap anterior y su digest para restaurar el tráfico durante esa ventana.
 
 Nunca usar apply recursivo sobre todo el árbol ni aplicar ejemplos de Secrets. No se necesita crear un Pod curl para una inspección rutinaria; las consultas de estado son de solo lectura.
 

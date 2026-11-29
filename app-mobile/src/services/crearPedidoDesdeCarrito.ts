@@ -36,6 +36,7 @@ export async function crearPedidoDesdeCarrito<T>(
     // Red, timeout y respuestas inciertas conservan el registro original.
     if (error instanceof ApiError && !error.resultadoIncierto && (
       [400, 401].includes(error.status) ||
+      (error.status === 422 && error.message === 'franja_retiro_no_disponible') ||
       (retiro.totalAceptado !== undefined && esRechazoCotizacion(error))
     )) {
       await reiniciarIntentoCompra(usuarioId);
