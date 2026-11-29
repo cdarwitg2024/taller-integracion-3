@@ -1222,6 +1222,8 @@ test('E14: tasas en los límites y vigencia inválida identifican el campo en el
     ['descuento_oferta_pct', '100.01', /El descuento en oferta debe estar entre 0 y 100/],
     ['comision_pct', '-0.01', /La comisión debe estar entre 0 y 100/],
     ['comision_pct', '100.01', /La comisión debe estar entre 0 y 100/],
+    ['tope_comision_clp', '-1', /Ingresa un monto entero/],
+    ['usos_maximos_por_comprador', '0', /Ingresa una cantidad entera mayor que cero/],
   ]) {
     assert.match(modulo.validarFormularioCampana({ ...base, [campo]: valor }).errores[campo], mensaje);
   }

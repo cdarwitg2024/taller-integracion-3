@@ -85,7 +85,9 @@ integracion('A12/A13/A05: entrega, retiro seguro y comprobante coherentes en la 
     const abono = execFileSync('docker', ['exec', process.env.A12_DB_CONTAINER, 'psql', '-U', 'postgres', '-At', '-c',
       `SELECT w.saldo_actual, count(m.id), sum(m.monto) FROM public.wallets w
        JOIN public.movimientos_wallet m ON m.wallet_id = w.id
-       WHERE w.usuario_id = 901 AND m.tipo = 'comision_afiliado' GROUP BY w.id`], { encoding: 'utf8' });
+       JOIN afiliados_privado.abonos_wallet_afiliado a ON a.movimiento_wallet_id = m.id
+       JOIN public.retiros_afiliado r ON r.referencia = a.referencia AND r.estudiante_id = w.usuario_id
+       WHERE w.usuario_id = 901 AND m.tipo = 'comision_afiliado' AND r.referencia = '${original.referencia}' GROUP BY w.id`], { encoding: 'utf8' });
     expect(abono.trim()).toBe('500|1|500');
     await pulsar('Ver retiro en historial');
     await esperar(() => texto().includes(`Comprobante: ${original.referencia}`));

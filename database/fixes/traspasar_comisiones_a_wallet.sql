@@ -1,21 +1,42 @@
 BEGIN;
 
-ALTER TABLE public.movimientos_wallet DROP CONSTRAINT movimientos_wallet_tipo_check,
-    ADD CONSTRAINT movimientos_wallet_tipo_check CHECK (tipo IN ('recarga', 'compra', 'reembolso', 'comision_afiliado'));
+DO $$
+DECLARE
+    v_restriccion name;
+BEGIN
+    FOR v_restriccion IN
+        SELECT c.conname
+        FROM pg_constraint c
+        JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attname = 'tipo'
+        WHERE c.conrelid = 'public.movimientos_wallet'::regclass AND c.contype = 'c'
+          AND c.conkey = ARRAY[a.attnum]
+          AND pg_get_constraintdef(c.oid) LIKE '%''recarga''%'
+          AND pg_get_constraintdef(c.oid) LIKE '%''compra''%'
+          AND pg_get_constraintdef(c.oid) LIKE '%''reembolso''%'
+    LOOP
+        EXECUTE format('ALTER TABLE public.movimientos_wallet DROP CONSTRAINT %I', v_restriccion);
+    END LOOP;
+END;
+$$;
+ALTER TABLE public.movimientos_wallet ADD CONSTRAINT movimientos_wallet_tipo_check
+    CHECK (tipo IN ('recarga', 'compra', 'reembolso', 'comision_afiliado'));
 
 -- Relación independiente para conservar la inmutabilidad del retiro de V12.
-CREATE TABLE afiliados_privado.abonos_wallet_afiliado (
+CREATE TABLE IF NOT EXISTS afiliados_privado.abonos_wallet_afiliado (
     referencia uuid PRIMARY KEY REFERENCES public.retiros_afiliado(referencia)
 );
+ALTER TABLE afiliados_privado.abonos_wallet_afiliado
+    ADD COLUMN IF NOT EXISTS movimiento_wallet_id bigint UNIQUE REFERENCES public.movimientos_wallet(id);
 REVOKE ALL ON afiliados_privado.abonos_wallet_afiliado FROM PUBLIC, anon, authenticated, service_role;
 
-CREATE FUNCTION afiliados_privado.traspasar_comisiones_a_wallet(p_monto_clp numeric, p_clave_idempotencia text)
+CREATE OR REPLACE FUNCTION afiliados_privado.traspasar_comisiones_a_wallet(p_monto_clp numeric, p_clave_idempotencia text)
 RETURNS jsonb LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = '' AS $$
 DECLARE
     v_estudiante bigint := public.estudiante_afiliacion_id();
     v_abonado boolean;
     v_resultado jsonb;
     v_wallet bigint;
+    v_movimiento bigint;
 BEGIN
     IF current_setting('transaction_isolation') NOT IN ('read committed', 'read uncommitted') THEN
         RAISE EXCEPTION 'El traspaso requiere aislamiento READ COMMITTED' USING ERRCODE = '25000';
@@ -53,16 +74,17 @@ BEGIN
         END IF;
 
         INSERT INTO public.movimientos_wallet (wallet_id, tipo, monto, descripcion)
-        VALUES (v_wallet, 'comision_afiliado', p_monto_clp::integer, 'Traspaso de ganancias de afiliado');
-        INSERT INTO afiliados_privado.abonos_wallet_afiliado (referencia)
-        VALUES ((v_resultado->>'referencia')::uuid);
+        VALUES (v_wallet, 'comision_afiliado', p_monto_clp::integer, 'Traspaso de ganancias de afiliado')
+        RETURNING id INTO v_movimiento;
+        INSERT INTO afiliados_privado.abonos_wallet_afiliado (referencia, movimiento_wallet_id)
+        VALUES ((v_resultado->>'referencia')::uuid, v_movimiento);
     END IF;
 
     RETURN v_resultado || jsonb_build_object('destino', 'Wallet de compras');
 END;
 $$;
 
-CREATE FUNCTION public.traspasar_comisiones_a_wallet(p_monto_clp numeric, p_clave_idempotencia text)
+CREATE OR REPLACE FUNCTION public.traspasar_comisiones_a_wallet(p_monto_clp numeric, p_clave_idempotencia text)
 RETURNS jsonb LANGUAGE sql VOLATILE SECURITY INVOKER SET search_path = '' AS $$
     SELECT afiliados_privado.traspasar_comisiones_a_wallet(p_monto_clp, p_clave_idempotencia);
 $$;

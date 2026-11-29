@@ -3,7 +3,9 @@ BEGIN;
 
 ALTER TABLE public.campanas
     ADD COLUMN tope_comision_clp bigint CHECK (tope_comision_clp BETWEEN 0 AND 9007199254740991),
-    ADD COLUMN usos_maximos_por_comprador integer NOT NULL DEFAULT 1 CHECK (usos_maximos_por_comprador > 0);
+    ADD COLUMN usos_maximos_por_comprador integer CHECK (usos_maximos_por_comprador > 0);
+-- Las campañas existentes conservan la regla de V09 sin asignarles una configuración.
+ALTER TABLE public.campanas ALTER COLUMN usos_maximos_por_comprador SET DEFAULT 1;
 
 ALTER FUNCTION public.administrar_campana_afiliados(bigint,bigint,jsonb) SET SCHEMA afiliados_privado;
 REVOKE ALL ON FUNCTION afiliados_privado.administrar_campana_afiliados(bigint,bigint,jsonb)
@@ -65,7 +67,7 @@ GRANT EXECUTE ON FUNCTION public.administrar_campana_afiliados(bigint,bigint,jso
 CREATE OR REPLACE FUNCTION afiliados_privado.tiene_uso_de_codigo(
     p_usuario bigint, p_afiliacion bigint, p_excluir_pedido bigint DEFAULT NULL
 ) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $$
-    SELECT count(*) >= (SELECT c.usos_maximos_por_comprador FROM public.solicitudes_afiliacion s
+    SELECT count(*) >= (SELECT coalesce(c.usos_maximos_por_comprador, 1) FROM public.solicitudes_afiliacion s
         JOIN public.campanas c ON c.id = s.campana_id WHERE s.id = p_afiliacion)
     FROM public.movimientos_comision m JOIN public.pedidos p ON p.id = m.pedido_id
     WHERE m.afiliacion_id = p_afiliacion AND m.tipo = 'comision' AND m.estado <> 'revertida'
@@ -99,6 +101,14 @@ BEGIN
         'comision := afiliados_privado.comision_con_tope(v_afiliacion.id, v_campana.tope_comision_clp, round(total * v_campana.tasa_comision / 100)::bigint);');
     EXECUTE replace(replace(v_pagar, v_bloqueo, 'FOR NO KEY UPDATE OF s;'), v_rechazo,
         'IF v_motivo IN (''codigo_propio'', ''beneficio_usado'', ''codigo_invalido'') OR v_cotizacion.total IS DISTINCT FROM p_total_aceptado THEN');
+    v_cotizar := pg_get_functiondef('afiliados_privado.cotizar_carrito(bigint,jsonb,text)'::regprocedure);
+    v_pagar := pg_get_functiondef('afiliados_privado.procesar_pago(bigint,jsonb,text,text,bigint,text)'::regprocedure);
+    IF strpos(v_cotizar, 'WHEN v_comprador = v_afiliacion.estudiante_id THEN ''codigo_propio'' ' || v_regla) = 0
+       OR strpos(v_cotizar, 'afiliados_privado.comision_con_tope(v_afiliacion.id, v_campana.tope_comision_clp,') = 0
+       OR strpos(v_pagar, 'FOR NO KEY UPDATE OF s;') = 0
+       OR strpos(v_pagar, 'IF v_motivo IN (''codigo_propio'', ''beneficio_usado'', ''codigo_invalido'') OR') = 0 THEN
+        RAISE EXCEPTION 'La cotización o el pago no incorporaron las reglas de campaña esperadas';
+    END IF;
 END;
 $migrar$;
 

@@ -273,6 +273,7 @@ temporal('v07', async ({ sql, sqlAsync }) => {
 
   sql(fs.readFileSync(path.join(__dirname, '../fixes/administrar_campanas_afiliados.sql'), 'utf8'));
   sql(fs.readFileSync(path.join(__dirname, '../fixes/limites_campanas_afiliados.sql'), 'utf8'));
+  assert.equal(sql('SELECT usos_maximos_por_comprador IS NULL FROM campanas WHERE id=1'), 't');
   const configurar = (usuario, cambios) => JSON.parse(sql(sesion(usuario) +
     `SELECT public.administrar_campana_afiliados(1, 1, '${JSON.stringify(cambios)}'::jsonb);`));
   const deComprador = (usuario, codigo = "'CAFE-11'") => JSON.parse(sql(sesion(usuario) + cotizar(codigo)));
@@ -305,6 +306,17 @@ temporal('v07', async ({ sql, sqlAsync }) => {
   assert.equal(ultimo.total_pagado, 850);
   assert.equal(totalComision(), tope);
   console.log('APROBADO: tope concurrente por afiliado, dos usos por comprador, reembolso y rechazo del código propio.');
+
+  sql('ALTER TABLE public.cafeterias ADD COLUMN IF NOT EXISTS hora_apertura time, ADD COLUMN IF NOT EXISTS hora_cierre time');
+  sql(fs.readFileSync(path.join(__dirname, '../fixes/validar_franja_retiro_en_pago.sql'), 'utf8'));
+  sql("UPDATE public.cafeterias SET hora_apertura='08:00', hora_cierre='08:00' WHERE id=1");
+  const saldoAntes = sql('SELECT saldo_actual FROM wallets WHERE usuario_id=10');
+  const stockAntes = sql('SELECT stock FROM productos WHERE id=401');
+  assert.throws(() => compra(10, 'horario-cafeteria-cerrada', 'NULL', 1000), /franja_retiro_no_disponible/);
+  assert.equal(sql('SELECT saldo_actual FROM wallets WHERE usuario_id=10'), saldoAntes);
+  assert.equal(sql('SELECT stock FROM productos WHERE id=401'), stockAntes);
+  assert.equal(compra(10, 'limite-tras-reembolso', "'CAFE-11'").pedido_id, ultimo.pedido_id);
+  console.log('APROBADO: franja inválida revierte el cobro y un reintento conserva el comprobante existente.');
 }).catch((error) => {
   console.error(error);
   process.exitCode = 1;

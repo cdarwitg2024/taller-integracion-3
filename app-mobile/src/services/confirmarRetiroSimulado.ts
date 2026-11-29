@@ -6,7 +6,7 @@ import { DESTINO_WALLET } from '../utils/retiroSimulado';
 export type ComprobanteRetiro = {
   monto_clp: number; estado: 'confirmado'; referencia: string; destino: string; disponible_clp: number;
 };
-export type IntentoRetiro = { clave: string; monto: number; aWallet?: boolean; comprobante?: ComprobanteRetiro };
+export type IntentoRetiro = { clave: string; monto: number; aWallet?: boolean; conflicto?: true; comprobante?: ComprobanteRetiro };
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const almacenamiento = (usuarioId: string) => `@coffeefast/intento-retiro/${usuarioId}`;
 const colas = new Map<string, Promise<unknown>>();
@@ -32,6 +32,7 @@ async function leer(usuarioId: string): Promise<IntentoRetiro | null> {
     const dato = JSON.parse(texto);
     if (!uuid.test(dato.clave) || !Number.isSafeInteger(dato.monto) || dato.monto <= 0 ||
         (dato.aWallet !== undefined && typeof dato.aWallet !== 'boolean') ||
+        (dato.conflicto !== undefined && dato.conflicto !== true) ||
         (dato.comprobante !== undefined && !esComprobante(dato.comprobante, dato.monto))) throw new Error();
     return dato;
   } catch { throw new Error('No pudimos recuperar la solicitud guardada. Revisa tu historial antes de iniciar otro retiro.'); }
@@ -52,6 +53,7 @@ export function confirmarRetiroSimulado(usuarioId: string, monto: number, aWalle
     let intento = await leer(usuarioId);
     if (intento && intento.monto !== monto) throw new Error('Recupera el retiro pendiente antes de cambiar el monto.');
     if (intento?.comprobante) return intento.comprobante;
+    if (intento?.conflicto) throw new Error('Descarta la solicitud en conflicto antes de continuar.');
     if (!intento) {
       intento = { clave: randomUUID(), monto, ...(aWallet ? { aWallet: true } : {}) };
       await guardar(usuarioId, intento); // Sin persistencia no sale ningún POST.
@@ -67,6 +69,9 @@ export function confirmarRetiroSimulado(usuarioId: string, monto: number, aWalle
           ['saldo_insuficiente', 'monto_invalido', 'clave_idempotencia_invalida', 'limite_wallet'].includes(error.message)) {
         // C15 confirma el rechazo sin registrar un retiro.
         await AsyncStorage.removeItem(almacenamiento(usuarioId));
+      }
+      if (error instanceof ApiError && error.status === 409 && error.message === 'conflicto_idempotencia') {
+        await guardar(usuarioId, { ...intento, conflicto: true });
       }
       throw error;
     }
@@ -85,7 +90,7 @@ export function confirmarRetiroSimulado(usuarioId: string, monto: number, aWalle
 export function prepararOtroRetiro(usuarioId: string) {
   return enOrden(usuarioId, async () => {
     const intento = await leer(usuarioId);
-    if (intento && !intento.comprobante) throw new Error('Primero recupera el retiro pendiente.');
+    if (intento && !intento.comprobante && !intento.conflicto) throw new Error('Primero recupera el retiro pendiente.');
     await AsyncStorage.removeItem(almacenamiento(usuarioId));
   });
 }

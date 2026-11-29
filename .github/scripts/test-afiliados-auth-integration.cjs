@@ -170,9 +170,11 @@ async function main() {
           moneda varchar(10) NOT NULL DEFAULT 'CLP', actualizado_en timestamptz DEFAULT now());
           CREATE TABLE public.movimientos_wallet (
             id bigserial PRIMARY KEY, wallet_id bigint NOT NULL REFERENCES public.wallets(id),
-            tipo varchar(50) NOT NULL CHECK (tipo IN ('recarga','compra','reembolso')),
+            tipo varchar(50) NOT NULL CONSTRAINT tipos_wallet_fixture CHECK (tipo IN ('recarga','compra','reembolso')),
             monto integer NOT NULL, descripcion text NOT NULL);`);
-        sql(fs.readFileSync(path.join(root, 'database/fixes/traspasar_comisiones_a_wallet.sql'), 'utf8'));
+        const migracionWallet = fs.readFileSync(path.join(root, 'database/fixes/traspasar_comisiones_a_wallet.sql'), 'utf8');
+        sql(migracionWallet);
+        sql(migracionWallet);
       }
     }
 

@@ -30,6 +30,8 @@ const cases = [
     'estado.cafeteriaId === normalizarCafeteriaId(cafeteriaId)', 'true', 'tests/dashboard.test.cjs'],
   ['backend', 'backend-node', 'src/modules/pedidos/pedidos.maquina-estados.js',
     "const ESTADO_INICIAL = 'Pagado';", "const ESTADO_INICIAL = 'Creado';", 'tests/maquina-estados.test.js'],
+  ['backend', 'backend-node', 'src/modules/afiliados/afiliados.routes.js',
+    "if (aWallet && error?.code === '22003')", "if (false)", 'tests/afiliados.test.js'],
 ];
 const selected = process.argv[2];
 assert.ok(!selected || cases.some(c => c[0] === selected), 'Proyecto de mutación desconocido');

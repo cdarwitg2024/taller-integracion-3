@@ -209,6 +209,9 @@ async function confirmarPago(cliente, cafeteriaId, body, clave) {
     p_clave_idempotencia: clave
   });
   if (error) {
+    if (error.message === 'franja_retiro_no_disponible') {
+      return { status: 422, body: { error: error.message, cobrado: false } };
+    }
     if (error.code === '22023') throw new HttpError(400, 'confirmacion_invalida');
     if (error.code === '42501') throw new HttpError(403, 'sin_acceso');
     if (['PGRST301', 'PGRST303', '28000'].includes(error.code)) {
@@ -383,6 +386,9 @@ async function crearPedido({ user, accessToken, body, idempotencyKey }) {
     if (rpcError) throw rpcError;
     pedidoResultado = rpcData;
   } catch (e) {
+    if (e.message === 'franja_retiro_no_disponible') {
+      return { status: 422, body: { error: e.message, cobrado: false } };
+    }
     throw new HttpError(503, 'No se pudo procesar el pago', { causa: e.message });
   }
 

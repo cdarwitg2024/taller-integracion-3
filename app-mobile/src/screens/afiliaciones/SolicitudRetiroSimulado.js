@@ -16,7 +16,8 @@ export default function SolicitudRetiroSimulado({ disponible, confirmado, usuari
   const vigente = useRef(false);
   const actual = confirmado && resultado?.saldo === disponible && resultado?.texto === monto ? resultado : null;
   const comprobante = intento?.comprobante;
-  const pendiente = intento && !comprobante;
+  const conflicto = intento?.conflicto;
+  const pendiente = intento && !comprobante && !conflicto;
   useEffect(() => {
     vigente.current = true;
     if (usuarioId) consultarIntentoRetiro(usuarioId).then(guardado => {
@@ -51,14 +52,17 @@ export default function SolicitudRetiroSimulado({ disponible, confirmado, usuari
       }
     } catch (e) {
       if (!vigente.current) return;
+      setResultado(null);
       if ([401, 403].includes(e.status)) {
         setBloqueado(true);
         setError(e.status === 403 ? 'Tu cuenta no tiene permisos para retirar.' : 'Tu sesión venció. Vuelve a iniciar sesión.');
         onAccesoDenegado?.(e.status);
       } else {
-        try { const guardado = await consultarIntentoRetiro(usuarioId); if (vigente.current) setIntento(guardado); }
+        let guardado;
+        try { guardado = await consultarIntentoRetiro(usuarioId); if (vigente.current) setIntento(guardado); }
         catch (lectura) { if (vigente.current) { setBloqueado(true); setError(lectura.message); } return; }
         if (vigente.current) setError(e.status === 422 ? 'El servidor rechazó el monto. Actualiza el saldo y revisa la solicitud.'
+          : guardado?.conflicto ? 'La solicitud tiene un conflicto. Revisa tu historial antes de descartarla.'
           : 'No pudimos confirmar el retiro. Recupera la misma solicitud antes de preparar otra.');
       }
     } finally {
@@ -67,7 +71,7 @@ export default function SolicitudRetiroSimulado({ disponible, confirmado, usuari
     }
   };
   const otro = async () => {
-    if (enviando.current || ocupado || !comprobante) return;
+    if (enviando.current || ocupado || (!comprobante && !conflicto)) return;
     enviando.current = true; setOcupado(true);
     try {
       await prepararOtroRetiro(usuarioId);
@@ -98,11 +102,17 @@ export default function SolicitudRetiroSimulado({ disponible, confirmado, usuari
       <Text style={styles.texto}>{`Destino: ${DESTINO_WALLET}`}</Text>
       <Text style={styles.texto}>Tu saldo se moverá al confirmar el traspaso.</Text>
     </View> : null}
-    {!comprobante && !bloqueado && (pendiente || actual?.monto) && <>
+    {conflicto && <TouchableOpacity accessibilityRole="button" disabled={ocupado}
+      onPress={() => Alert.alert('Descartar solicitud', 'Revisa tu historial antes de preparar otra solicitud.', [
+        { text: 'Cancelar', style: 'cancel' }, { text: 'Descartar', onPress: otro },
+      ])} style={styles.boton}>
+      <Text style={styles.botonTexto}>Descartar solicitud en conflicto</Text>
+    </TouchableOpacity>}
+    {!comprobante && !conflicto && !bloqueado && <>
       {pendiente && <Text style={styles.texto}>{`Retiro por recuperar: $${intento.monto.toLocaleString('es-CL')}. Se reutilizará la misma solicitud.`}</Text>}
       <TouchableOpacity accessibilityRole="button" accessibilityLabel={pendiente ? 'Recuperar retiro simulado' : 'Confirmar retiro simulado'}
-        disabled={ocupado || !usuarioId || (!pendiente && !confirmado)}
-        accessibilityState={{ disabled: ocupado || !usuarioId || (!pendiente && !confirmado), busy: ocupado }}
+        disabled={ocupado || !usuarioId || (!pendiente && !actual?.monto)}
+        accessibilityState={{ disabled: ocupado || !usuarioId || (!pendiente && !actual?.monto), busy: ocupado }}
         onPress={enviar} style={styles.boton}>
         <Text style={styles.botonTexto}>{pendiente ? 'Recuperar retiro' : 'Confirmar traspaso a Wallet'}</Text>
       </TouchableOpacity>

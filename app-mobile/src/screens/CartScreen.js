@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -51,6 +51,12 @@ const CartScreen = ({
   const cafeteriaId = cart[0]?.cafeteriaId;
   const [consultaHorario, setConsultaHorario] = useState(null);
   const [revisionHorario, setRevisionHorario] = useState(0);
+  const [verificandoHorario, setVerificandoHorario] = useState(false);
+  const verificacion = useRef(null);
+  useEffect(() => {
+    setVerificandoHorario(false);
+    return () => { verificacion.current = null; };
+  }, [cafeteriaId, seleccion, cart, codigo, cotizacion, bloqueaPago, paying]);
   const horarioActual = consultaHorario?.cafeteriaId === cafeteriaId ? consultaHorario : null;
   const horario = horarioActual?.horario;
   const { totalProducts, subtotal, total } = useCartTotals(cart);
@@ -85,18 +91,35 @@ const CartScreen = ({
     ? franjas.find(franja => !franja.vencida && franja.inicio === seleccion.inicio && franja.id === seleccion.id)
     : null;
 
-  const handleCheckout = () => {
-    if (paying || bloqueaPago) return;
-    const referencia = getReferenciaHoraria();
+  const handleCheckout = async () => {
+    if (paying || bloqueaPago || verificacion.current) return;
     if (!seleccion || seleccion.cafeteriaId !== cafeteriaId || !horario) {
       alert('Selecciona un horario de retiro para continuar.');
       return;
     }
-    const franja = franjasRetiroDisponibles(referencia, horario)
+    const solicitud = {};
+    verificacion.current = solicitud;
+    setVerificandoHorario(true);
+    let horarioVigente;
+    try {
+      horarioVigente = await consultarHorarioRetiro(cafeteriaId);
+    } catch {
+      if (verificacion.current === solicitud) {
+        verificacion.current = null;
+        setVerificandoHorario(false);
+        alert('No pudimos verificar el horario de retiro. Intenta nuevamente.');
+      }
+      return;
+    }
+    if (verificacion.current !== solicitud) return;
+    verificacion.current = null;
+    setVerificandoHorario(false);
+    setConsultaHorario({ cafeteriaId, horario: horarioVigente });
+    const franja = franjasRetiroDisponibles(getReferenciaHoraria(), horarioVigente)
       .find(item => item.inicio === seleccion.inicio && item.id === seleccion.id);
     if (!franja) {
       setSeleccion(null);
-      alert('Ese horario de retiro ya pasó. Selecciona otro horario.');
+      alert('Ese horario de retiro ya pasó o cambió. Selecciona otro horario.');
       return;
     }
     return onCheckout({
@@ -263,7 +286,7 @@ const CartScreen = ({
               <Button
                 title={paying ? 'Procesando pago...' : 'Proceder al Pago'}
                 onPress={handleCheckout}
-                disabled={paying || bloqueaPago || !franjaSeleccionada}
+                disabled={paying || verificandoHorario || bloqueaPago || !franjaSeleccionada}
                 loading={paying}
               />
 

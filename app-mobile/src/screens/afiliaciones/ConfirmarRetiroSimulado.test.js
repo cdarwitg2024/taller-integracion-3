@@ -42,6 +42,32 @@ afterEach(() => {
   if (tree) act(() => tree.unmount()); tree = null; global.fetch = fetchAnterior;
   if (urlAnterior === undefined) delete process.env.EXPO_PUBLIC_API_URL; else process.env.EXPO_PUBLIC_API_URL = urlAnterior;
 });
+test('un 422 definitivo obliga a revisar el monto antes de confirmar otra vez', async () => {
+  global.fetch.mockResolvedValueOnce({
+    ok: false, status: 422, text: async () => JSON.stringify({ error: 'saldo_insuficiente' }),
+  });
+  await montar(); await preparar(); await pulsar('Confirmar retiro simulado');
+  expect(texto()).toContain('El servidor rechazó el monto');
+  expect(texto()).not.toContain('Monto válido para revisar');
+  expect(boton('Confirmar retiro simulado').props.disabled).toBe(true);
+  expect(boton('Recuperar retiro simulado')).toBeUndefined();
+  await pulsar('Revisar solicitud de retiro simulado');
+  expect(boton('Confirmar retiro simulado').props.disabled).toBe(false);
+});
+test('un conflicto 409 requiere confirmación para descartar la clave', async () => {
+  const alerta = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+  global.fetch.mockResolvedValueOnce({
+    ok: false, status: 409, text: async () => JSON.stringify({ error: 'conflicto_idempotencia' }),
+  });
+  await montar(); await preparar(); await pulsar('Confirmar retiro simulado');
+  expect(boton('Recuperar retiro simulado')).toBeUndefined();
+  const descartar = tree.root.findAllByType(TouchableOpacity).find(n => n.props.accessibilityRole === 'button' &&
+    n.findAllByType(Text).some(t => t.props.children === 'Descartar solicitud en conflicto'));
+  act(() => descartar.props.onPress());
+  expect(campo().props.editable).toBe(false);
+  await act(async () => { await alerta.mock.calls[0][2][1].onPress(); });
+  expect(campo().props.editable).toBe(true);
+});
 test('respuesta perdida: mismo cuerpo y comprobante, con un solo descuento', async () => {
   const alerta = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
   await montar(); await preparar(); perder = true;

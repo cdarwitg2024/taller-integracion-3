@@ -54,6 +54,12 @@ spec:
               value: '3005'
             - name: NODE_ENV
               value: 'production'
+            - name: HABILITAR_CONFIRMACION_AFILIADA
+              valueFrom:
+                configMapKeyRef:
+                  name: coffeefaster-afiliaciones
+                  key: HABILITAR_CONFIRMACION_AFILIADA
+                  optional: true
             - name: MS_MENUS_URL
               value: 'http://ms-menus:3003'
             - name: SUPABASE_URL

@@ -191,7 +191,7 @@ describe('CartScreen - selector de horarios de retiro', () => {
     act(() => jest.advanceTimersByTime(61000));
     expect(botonPagar(tree).props.disabled).toBe(false);
     expect(textos(tree)).toContain('12:30 - 12:45');
-    act(() => botonPagar(tree).props.onPress());
+    await act(async () => botonPagar(tree).props.onPress());
     expect(onCheckout).toHaveBeenCalledWith({ franja: '12:30-12:45' });
     act(() => tree.unmount());
   });
@@ -201,9 +201,21 @@ describe('CartScreen - selector de horarios de retiro', () => {
     const tree = await montar({ onCheckout });
     act(() => chip(tree, '12:00 - 12:15').props.onPress());
     jest.setSystemTime(new Date('2026-01-15T12:15:30-03:00'));
-    act(() => botonPagar(tree).props.onPress());
+    await act(async () => botonPagar(tree).props.onPress());
     expect(onCheckout).not.toHaveBeenCalled();
-    expect(global.alert).toHaveBeenCalledWith('Ese horario de retiro ya pasó. Selecciona otro horario.');
+    expect(global.alert).toHaveBeenCalledWith('Ese horario de retiro ya pasó o cambió. Selecciona otro horario.');
+    expect(botonPagar(tree).props.disabled).toBe(true);
+    act(() => tree.unmount());
+  });
+
+  test('vuelve a consultar el horario y bloquea una franja eliminada antes del pago', async () => {
+    const onCheckout = jest.fn();
+    const tree = await montar({ onCheckout });
+    act(() => chip(tree, '12:30 - 12:45').props.onPress());
+    consultarHorarioRetiro.mockResolvedValueOnce({ desde: 8 * 60, hasta: 12 * 60 + 15 });
+    await act(async () => botonPagar(tree).props.onPress());
+    expect(consultarHorarioRetiro).toHaveBeenCalledTimes(2);
+    expect(onCheckout).not.toHaveBeenCalled();
     expect(botonPagar(tree).props.disabled).toBe(true);
     act(() => tree.unmount());
   });
@@ -211,7 +223,7 @@ describe('CartScreen - selector de horarios de retiro', () => {
   test('no permite confirmar sin seleccionar un horario', async () => {
     const onCheckout = jest.fn();
     const tree = await montar({ onCheckout });
-    act(() => botonPagar(tree).props.onPress());
+    await act(async () => botonPagar(tree).props.onPress());
     expect(onCheckout).not.toHaveBeenCalled();
     expect(global.alert).toHaveBeenCalled();
     act(() => tree.unmount());
@@ -239,7 +251,7 @@ describe('CartScreen - carrito y pago', () => {
     const onCheckout = jest.fn();
     const tree = await montar({ onCheckout });
     act(() => chip(tree, '12:00 - 12:15').props.onPress());
-    act(() => botonPagar(tree).props.onPress());
+    await act(async () => botonPagar(tree).props.onPress());
     expect(onCheckout).toHaveBeenCalledTimes(1);
     expect(onCheckout).toHaveBeenCalledWith({ franja: '12:00-12:15' });
   });

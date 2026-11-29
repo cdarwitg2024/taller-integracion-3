@@ -133,7 +133,7 @@ export default function MisAfiliacionesScreen({ onBack, nombreUsuario, usuarioId
             {seccion === 'codigos' && <View style={styles.panel}>
               <Text accessibilityRole="header" style={styles.title}>Tus solicitudes y códigos de afiliado</Text>
               {perfil.estado === 'listo' && perfil.solicitudes.length === 0 && <Text style={styles.description}>Todavía no tienes solicitudes de afiliación.</Text>}
-              {perfil.solicitudes.map(s => <EstadoAfiliacion key={s.id} solicitud={s} confirmado={perfil.estado === 'listo'} />)}
+              {solicitudesOrdenadas.map(s => <EstadoAfiliacion key={s.id} solicitud={s} confirmado={perfil.estado === 'listo'} />)}
             </View>}
             {['ganancias', 'historial'].includes(seccion) && <>
               <SaldoAfiliado usuarioId={usuarioId} revision={revisionConsultas} vista={seccion}

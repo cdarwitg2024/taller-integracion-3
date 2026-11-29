@@ -80,6 +80,11 @@ const cantidadSolicitada = (solicitud) => {
 };
 
 function SolicitudesReposicion({ currentUser }) {
+  const cafeteriaId = currentUser?.cafeteria_id ?? currentUser?.cafeteriaId ?? null;
+  const contexto = useMemo(() => ({ cafeteriaId }), [cafeteriaId, currentUser?.id]);
+  const contextoActual = useRef(contexto);
+  contextoActual.current = contexto;
+  const generacion = useRef(0);
   const resolviendoRef = useRef(false);
   const [resolviendo, setResolviendo] = useState(false);
   const resolver = async (solicitud, estado) => {
@@ -93,7 +98,7 @@ function SolicitudesReposicion({ currentUser }) {
       await cargarSolicitudes();
     } catch (err) {
       await cargarSolicitudes();
-      setError(err.message || 'No se pudo resolver la solicitud.');
+      if (contextoActual.current === contexto) setError(err.message || 'No se pudo resolver la solicitud.');
     } finally {
       resolviendoRef.current = false;
       setResolviendo(false);
@@ -104,11 +109,10 @@ function SolicitudesReposicion({ currentUser }) {
   const [error, setError] = useState(null);
   const [actualizadoEn, setActualizadoEn] = useState(null);
 
-  // Cafetería autorizada del dueño: es la única que puede consultar.
-  const cafeteriaId =
-    currentUser?.cafeteria_id ?? currentUser?.cafeteriaId ?? null;
-
   const cargarSolicitudes = useCallback(async () => {
+    if (contextoActual.current !== contexto) return;
+    const solicitud = ++generacion.current;
+    const vigente = () => contextoActual.current === contexto && generacion.current === solicitud;
     setLoading(true);
     setError(null);
 
@@ -123,21 +127,26 @@ function SolicitudesReposicion({ currentUser }) {
 
     try {
       const datos = await solicitudesStock.listarPorCafeteria(cafeteriaId);
+      if (!vigente()) return;
       setSolicitudes(Array.isArray(datos) ? datos : []);
       setActualizadoEn(new Date());
     } catch (err) {
+      if (!vigente()) return;
       console.error('Error cargando solicitudes de reposición:', err);
       setSolicitudes([]);
       setError(
         err.message || 'No se pudieron cargar las solicitudes de reposición.'
       );
     } finally {
-      setLoading(false);
+      if (vigente()) setLoading(false);
     }
-  }, [cafeteriaId]);
+  }, [cafeteriaId, contexto]);
 
   useEffect(() => {
+    setSolicitudes([]);
+    setActualizadoEn(null);
     cargarSolicitudes();
+    return () => { generacion.current++; };
   }, [cargarSolicitudes]);
 
   const resumen = useMemo(() => {
