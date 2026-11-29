@@ -4,6 +4,9 @@ import { useNavigate } from 'react-router-dom';
 import {
   Alert, Box, Button, Chip, CircularProgress, Paper, Stack, TextField, Typography,
 } from '@mui/material';
+import CampaignOutlined from '@mui/icons-material/CampaignOutlined';
+import StorefrontOutlined from '@mui/icons-material/StorefrontOutlined';
+import { COLORS, BORDER, SHADOWS } from '../../design/tokens';
 import { campanasAfiliados } from '../../services/campanasAfiliados';
 
 // Cafetería autorizada del perfil: entero positivo, o null si la asignación no sirve.
@@ -20,6 +23,31 @@ const porcentaje = (valor) => (valor === '' || valor === null || valor === undef
 const estadoTexto = (estado) => ({
   pendiente: 'Pendiente', aprobada: 'Aprobada', rechazada: 'Rechazada',
 }[estado] || estado || 'sin estado');
+
+const coloresEstado = {
+  pendiente: { color: 'warning.main', bgcolor: COLORS.warningBg },
+  aprobada: { color: 'success.main', bgcolor: COLORS.successBg },
+  rechazada: { color: 'error.main', bgcolor: COLORS.errorBg },
+};
+
+const estiloFiltro = {
+  display: 'grid',
+  gap: 0.75,
+  minWidth: 0,
+  '& select': {
+    width: '100%',
+    minHeight: 48,
+    px: 1.5,
+    font: 'inherit',
+    color: 'text.primary',
+    bgcolor: 'background.paper',
+    border: '1px solid',
+    borderColor: 'divider',
+    borderRadius: `${BORDER.radiusMd}px`,
+    '&:hover': { borderColor: 'secondary.main' },
+    '&:focus-visible': { outline: '2px solid', outlineColor: 'primary.main', outlineOffset: 2 },
+  },
+};
 
 export default function Afiliados({ currentUser }) {
   const navigate = useNavigate();
@@ -137,23 +165,52 @@ export default function Afiliados({ currentUser }) {
     .filter(s => filtro === 'todas' || s.estado === filtro);
 
   return (
-    <Stack spacing={2}>
-      <Paper component="section" aria-label="Contexto de afiliados" variant="outlined" sx={{ p: 3, borderRadius: 3 }}>
-        <Stack spacing={2} alignItems="flex-start">
-          <Typography variant="h6">Afiliados de tu cafetería</Typography>
-          <Chip label={`Cafetería #${cafeteriaId}`} variant="outlined" />
-          <Typography variant="body2" color="text.secondary">
-            Revisa las solicitudes de tus campañas de carrito completo, asigna códigos y desactívalos cuando lo necesites.
-          </Typography>
-          <Button variant="contained" onClick={() => navigate('/dueno/afiliados/campanas')}>
+    <Stack spacing={2.5}>
+      <Paper component="section" aria-label="Contexto de afiliados" elevation={0} sx={{
+        p: { xs: 2.5, sm: 3 },
+        background: `linear-gradient(110deg, ${COLORS.primaryHover}, ${COLORS.primary})`,
+        color: COLORS.textOnPrimary,
+      }}>
+        <Stack
+          direction={{ xs: 'column', md: 'row' }}
+          spacing={2}
+          alignItems={{ md: 'center' }}
+          justifyContent="space-between"
+        >
+          <Stack direction="row" spacing={2} alignItems="center">
+            <Box sx={{
+              display: 'grid', placeItems: 'center', width: 48, height: 48, flexShrink: 0,
+              borderRadius: `${BORDER.radiusMd}px`, bgcolor: 'rgba(255, 255, 255, 0.12)',
+            }}>
+              <StorefrontOutlined />
+            </Box>
+            <Stack spacing={0.75} alignItems="flex-start">
+              <Typography component="h2" variant="h6">Afiliados de tu cafetería</Typography>
+              <Chip label={`Cafetería #${cafeteriaId}`} size="small" sx={{
+                color: 'inherit', bgcolor: 'rgba(255, 255, 255, 0.12)',
+              }} />
+            </Stack>
+          </Stack>
+          <Button
+            disableElevation
+            variant="contained"
+            sx={{
+              flexShrink: 0, gap: 1, bgcolor: 'background.paper', color: 'primary.main',
+              '&:hover': { bgcolor: COLORS.primaryLight },
+            }}
+            onClick={() => navigate('/dueno/afiliados/campanas')}
+          >
+            <CampaignOutlined fontSize="small" />
             Administrar campañas
           </Button>
         </Stack>
       </Paper>
 
-      <Paper component="section" aria-label="Solicitudes de afiliación" variant="outlined" sx={{ p: 3, borderRadius: 3 }}>
-        <Stack spacing={2}>
-          <Typography variant="h6">Solicitudes de afiliación</Typography>
+      <Paper component="section" aria-label="Solicitudes de afiliación" variant="outlined" sx={{
+        p: { xs: 2, sm: 3 }, boxShadow: SHADOWS.sm,
+      }}>
+        <Stack spacing={2.5}>
+          <Typography component="h2" variant="h6">Solicitudes de afiliación</Typography>
           {errorCampanas && (
             <Alert severity="error" action={<Button onClick={() => setIntentoCampanas(n => n + 1)}>Reintentar</Button>}>
               {errorCampanas}
@@ -165,22 +222,37 @@ export default function Afiliados({ currentUser }) {
           )}
           {!cargandoCampanas && !errorCampanas && listaCampanas.length > 0 && (
             <>
-              <Box component="label">
-                Campaña
-                <select aria-label="Campaña" value={campanaId ?? ''} onChange={e => setCampanaId(e.target.value ? Number(e.target.value) : null)}>
-                  <option value="">Selecciona una campaña</option>
-                  {listaCampanas.map(c => <option key={c.id} value={c.id}>{c.nombre}</option>)}
-                </select>
-              </Box>
-              <Typography>Comisión vigente: {porcentaje(campana?.comision_pct)}</Typography>
-              <Box component="label">
-                Estado
-                <select aria-label="Estado" value={filtro} onChange={e => setFiltro(e.target.value)}>
-                  <option value="todas">Todas</option>
-                  {['pendiente', 'aprobada', 'rechazada'].map(estado => (
-                    <option key={estado} value={estado}>{estadoTexto(estado)}</option>
-                  ))}
-                </select>
+              <Box sx={{
+                display: 'grid', gap: 2,
+                gridTemplateColumns: { xs: '1fr', sm: 'minmax(0, 2fr) minmax(0, 1fr) auto' },
+                alignItems: 'end', bgcolor: COLORS.surfaceAlt, p: 2,
+                borderRadius: `${BORDER.radiusMd}px`,
+              }}>
+                <Box component="label" sx={estiloFiltro}>
+                  <Typography component="span" variant="body2" fontWeight={700}>Campaña</Typography>
+                  <select aria-label="Campaña" value={campanaId ?? ''} onChange={e => setCampanaId(e.target.value ? Number(e.target.value) : null)}>
+                    <option value="">Selecciona una campaña</option>
+                    {listaCampanas.map(c => <option key={c.id} value={c.id}>{c.nombre}</option>)}
+                  </select>
+                </Box>
+                <Box component="label" sx={estiloFiltro}>
+                  <Typography component="span" variant="body2" fontWeight={700}>Estado</Typography>
+                  <select aria-label="Estado" value={filtro} onChange={e => setFiltro(e.target.value)}>
+                    <option value="todas">Todas</option>
+                    {['pendiente', 'aprobada', 'rechazada'].map(estado => (
+                      <option key={estado} value={estado}>{estadoTexto(estado)}</option>
+                    ))}
+                  </select>
+                </Box>
+                <Box sx={{
+                  px: 1.5, py: 0.75, minWidth: 128, borderRadius: `${BORDER.radiusMd}px`,
+                  bgcolor: 'background.paper', border: '1px solid', borderColor: 'divider',
+                }}>
+                  <Typography variant="caption" color="text.secondary">Comisión vigente</Typography>
+                  <Typography fontWeight={700} sx={{ fontSize: '1.25rem', fontVariantNumeric: 'tabular-nums' }}>
+                    {porcentaje(campana?.comision_pct)}
+                  </Typography>
+                </Box>
               </Box>
 
               {solicitudesVigentes && solicitudes.error && (
@@ -190,42 +262,70 @@ export default function Afiliados({ currentUser }) {
               )}
               {cargandoSolicitudes && <CircularProgress aria-label="Cargando solicitudes" />}
               {!cargandoSolicitudes && !solicitudes.error && (
-                <>
+                <Stack spacing={1}>
+                  <Typography variant="body2" color="text.secondary">
+                    {filas.length} {filas.length === 1 ? 'solicitud' : 'solicitudes'}
+                  </Typography>
                   {filas.length === 0 ? (
-                    <Typography>No hay solicitudes con este estado.</Typography>
+                    <Typography color="text.secondary" sx={{ textAlign: 'center', py: 3 }}>
+                      No hay solicitudes con este estado.
+                    </Typography>
                   ) : filas.map(s => (
-                    <Box key={s.id} component="article" aria-label={`Solicitud ${s.id}`}>
-                      <Typography>{s.solicitante} · {estadoTexto(s.estado)}</Typography>
-                      <Typography>{s.plan_promocion}</Typography>
-                      {s.enlace_publico && <Typography>{s.enlace_publico}</Typography>}
-                      {s.codigo && (
-                        <Typography>Código: {s.codigo} ({s.codigo_activo ? 'activo' : 'desactivado'})</Typography>
-                      )}
-                      <Stack direction="row" spacing={1}>
+                    <Box key={s.id} component="article" aria-label={`Solicitud ${s.id}`} sx={{
+                      border: '1px solid', borderColor: 'divider', borderRadius: `${BORDER.radiusMd}px`,
+                      p: 2, display: 'grid', gap: 1.5, alignItems: 'center', overflowWrap: 'anywhere',
+                      gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: 'minmax(0, 1fr) 145px minmax(115px, auto)' },
+                      '&:hover': { bgcolor: COLORS.surfaceAlt },
+                    }}>
+                      <Stack spacing={0.5}>
+                        <Stack direction="row" alignItems="center" useFlexGap flexWrap="wrap" spacing={1}>
+                          <Typography component="h3" fontWeight={700}>{s.solicitante}</Typography>
+                          <Chip label={estadoTexto(s.estado)} size="small" sx={coloresEstado[s.estado]} />
+                        </Stack>
+                        {s.plan_promocion && <Typography variant="body2" color="text.secondary">{s.plan_promocion}</Typography>}
+                        {s.enlace_publico && <Typography variant="body2" color="text.secondary">{s.enlace_publico}</Typography>}
+                      </Stack>
+                      <Box sx={{ display: { xs: s.codigo ? 'block' : 'none', lg: 'block' }, maxWidth: 180 }}>
+                        {s.codigo && (
+                          <Stack alignItems="flex-start" spacing={0.25}>
+                            <Typography variant="caption" color="text.secondary">
+                              {s.codigo_activo ? 'Código activo' : 'Código desactivado'}
+                            </Typography>
+                            <Box component="code" sx={{ px: 0.75, py: 0.25, borderRadius: 0.5, bgcolor: COLORS.primaryLight }}>
+                              {s.codigo}
+                            </Box>
+                          </Stack>
+                        )}
+                      </Box>
+                      <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap" sx={{
+                        justifyContent: { lg: 'flex-end' },
+                        '&:empty': { display: 'none' },
+                        '& .MuiButton-root': { minHeight: 40, fontSize: '0.875rem' },
+                      }}>
                         {s.estado === 'pendiente' && (
-                          <Button disabled={guardando} onClick={() => { setAccion({ solicitud: s, decision: 'aprobar' }); setCodigo(''); setErrorAccion(''); }}>
+                          <Button variant="contained" disableElevation disabled={guardando} onClick={() => { setAccion({ solicitud: s, decision: 'aprobar' }); setCodigo(''); setErrorAccion(''); }}>
                             Aprobar
                           </Button>
                         )}
                         {s.estado === 'pendiente' && (
-                          <Button disabled={guardando} onClick={() => { setAccion({ solicitud: s, decision: 'rechazar' }); setErrorAccion(''); }}>
+                          <Button variant="outlined" color="error" disabled={guardando} onClick={() => { setAccion({ solicitud: s, decision: 'rechazar' }); setErrorAccion(''); }}>
                             Rechazar
                           </Button>
                         )}
                         {s.estado === 'aprobada' && s.codigo_activo && (
-                          <Button disabled={guardando} onClick={() => { setAccion({ solicitud: s, decision: 'desactivar' }); setErrorAccion(''); }}>
+                          <Button variant="outlined" disabled={guardando} onClick={() => { setAccion({ solicitud: s, decision: 'desactivar' }); setErrorAccion(''); }}>
                             Desactivar
                           </Button>
                         )}
                       </Stack>
                     </Box>
                   ))}
-                </>
+                </Stack>
               )}
 
               {accion && (
-                <Stack spacing={1}>
-                  <Typography>
+                <Stack spacing={1.5} sx={{ p: 2, borderRadius: `${BORDER.radiusMd}px`, bgcolor: COLORS.surfaceAlt }}>
+                  <Typography fontWeight={700}>
                     {accion.decision === 'aprobar'
                       ? `Asignar código a ${accion.solicitud.solicitante}`
                       : `${accion.decision === 'rechazar' ? 'Rechazar' : 'Desactivar'} solicitud ${accion.solicitud.id}`}
@@ -239,7 +339,7 @@ export default function Afiliados({ currentUser }) {
                   )}
                   {errorAccion && <Alert severity="error">{errorAccion}</Alert>}
                   <Stack direction="row" spacing={1}>
-                    <Button onClick={() => resolver(accion.decision, accion.solicitud)} disabled={guardando}>
+                    <Button variant="contained" disableElevation onClick={() => resolver(accion.decision, accion.solicitud)} disabled={guardando}>
                       Confirmar
                     </Button>
                     <Button onClick={() => { setAccion(null); setCodigo(''); setErrorAccion(''); }}>
