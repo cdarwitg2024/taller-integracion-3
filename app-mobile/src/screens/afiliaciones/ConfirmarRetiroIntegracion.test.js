@@ -1,3 +1,14 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * Escenario opt-in S3 ejecutado por el runner desechable; no usa Cloud y sin sus variables se omite.
+ * texto: recoge el texto visible.
+ * boton: localiza el control a probar.
+ * pulsar: ejecuta la acción accesible bajo act.
+ * esperar: espera una condición de la integración.
+ * campoBusqueda: localiza la búsqueda por referencia.
+ * Continúa: app-mobile/src/screens/MisAfiliacionesScreen.js::MisAfiliacionesScreen -> SaldoAfiliado/SolicitudRetiroSimulado; el recorrido termina en las aserciones test/test.each del mismo archivo.
+ * Evidencia: 2ef7006, fbfe3b7, f080c34. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
 // Opt-in: solo el runner desechable --a06 proporciona estas variables.
 import React from 'react';
 import http from 'node:http';

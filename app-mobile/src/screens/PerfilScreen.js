@@ -1,3 +1,13 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * Perfil/actividad S1 y acceso S3; Wallet, políticas de edición y conciliación posteriores son compartidas.
+ * formatearRol/formatFecha/getIconoActividad: presentan rol, fechas e iconos del historial.
+ * PerfilScreen/cargarPerfil: estructura del perfil y lectura de actividad; onRefresh renueva la vista.
+ * abrirModalEdicion/guardarEdicion: formulario inicial de perfil; el control y la persistencia actuales incluyen correcciones posteriores.
+ * PerfilScreen: entrada y retorno de MisAfiliacionesScreen con el usuario activo (A01/A02).
+ * Continúa: lib/supabase.ts::supabase.from(usuarios/logs_auditoria); screens/MovimientoItem.tsx::MovimientoItem y screens/MisAfiliacionesScreen.js::MisAfiliacionesScreen.
+ * Evidencia: fcd13e5, 54e4273, 2ef7006, c368593. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
 import React, { useEffect, useState, useCallback } from 'react';
 import {
   View,

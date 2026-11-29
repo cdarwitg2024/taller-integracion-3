@@ -1,3 +1,12 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * Implementación y ajustes conservados; el archivo puede tener aportes posteriores de otros integrantes.
+ * SaldoAfiliado: muestra V12 separado de Wallet; conserva lectura autorizada en fallos transitorios y retira datos ante 401/403.
+ * SaldoAfiliado: después de confirmar invalida el saldo previo y refresca movimientos; al reabrir con fallo temporal permite recuperar solo el comprobante.
+ * pesos: formatea montos; los efectos cancelan respuestas anteriores al cambiar revisión/vista o desmontar.
+ * Continúa: services/saldoAfiliado.ts::consultarSaldoAfiliado y SolicitudRetiroSimulado.js::SolicitudRetiroSimulado; callbacks devuelven revisión y referencia a MisAfiliacionesScreen.
+ * Evidencia: cf27ea0, 49efb97, fbfe3b7, f080c34. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Text, TouchableOpacity, View, StyleSheet } from 'react-native';
 import { consultarSaldoAfiliado } from '../../services/saldoAfiliado';

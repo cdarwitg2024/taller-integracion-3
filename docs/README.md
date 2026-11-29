@@ -11,6 +11,10 @@ Las guías de operación, investigaciones y evidencias de validación se agrupan
 - [Investigación de tecnologías para React y Electron](desktop/investigacion/investigacion_escaner_dashboard.md)
 - [Investigación: Vite + React + MUI + Electron](desktop/investigacion/investigacion_react_electron.md)
 
+### Guías
+
+- [A16 — Funciones y flujos del KDS aportados por Ariel](desktop/guias/funciones-flujos-kds-ariel.md)
+
 ### Notificaciones
 
 - [Notificaciones de voz en el KDS con ElevenLabs (TTS)](desktop/notificaciones/notificaciones_voz_elevenlabs.md)
@@ -51,6 +55,7 @@ Las guías de operación, investigaciones y evidencias de validación se agrupan
 ### Guías
 
 - [Guía de la app móvil](mobile/guias/react-native.md)
+- [A16 — Funciones y flujos móviles aportados por Ariel](mobile/guias/funciones-flujos-ariel.md)
 
 ### Incidencias
 
@@ -146,12 +151,16 @@ Las guías de operación, investigaciones y evidencias de validación se agrupan
 
 - [Revisión de pruebas para CI/CD](calidad/validacion/revision-pruebas.md)
 
+- [A16 — Inventario de aportes de Ariel, commits y contraste con el código](calidad/validacion/A16-Aportes-Ariel-Diaz.md)
+
 ## Afiliados
 
 - [C01 · Reglas del piloto de afiliados](reglas-piloto-afiliados.md)
 - [C02 · Contratos de integración de afiliados](contratos-integracion-afiliados.md)
 
 ## Base de datos
+
+- [A16 — Aportes SQL históricos de Ariel para perfil y boleta](base-datos/guias/aportes-ariel-auditoria-perfil.md)
 
 - [V06 / CAM-288 — Cotización del carrito completo](base-datos/validacion/V06-CAM-288-Cotizacion-carrito.md)
 - [C11 — Compras concurrentes con claves distintas](base-datos/validacion/C11-Compras-concurrentes.md)

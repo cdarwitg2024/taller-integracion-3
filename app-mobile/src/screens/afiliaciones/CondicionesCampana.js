@@ -1,3 +1,10 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * Implementación y ajustes conservados; el archivo puede tener aportes posteriores de otros integrantes.
+ * CondicionesCampana: diferencia beneficio del comprador y comisión del afiliado; pesos/porcentaje presentan tasas e importes del ejemplo.
+ * Continúa: utils/ejemploCampanaCarrito.ts::ejemploCampanaCarrito calcula el ejemplo; OportunidadesScreen monta la vista y allí termina la presentación.
+ * Evidencia: 693645b, 5cf04dc. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
 import React from 'react';
 import { Text, View, StyleSheet } from 'react-native';
 import { ejemploCampanaCarrito } from '../../utils/ejemploCampanaCarrito';

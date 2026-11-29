@@ -1,3 +1,10 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * Implementación y ajustes conservados; el archivo puede tener aportes posteriores de otros integrantes.
+ * module.exports (función async): prepara cuentas y campañas desechables y ejecuta las integraciones A06, A12/A13/A05 y A15 con recursos recibidos del runner.
+ * Continúa: app-mobile/src/screens/afiliaciones/AfiliacionIntegracion.test.js, ConfirmarRetiroIntegracion.test.js y PilotoAfiliadoIntegracion.test.js; termina al completar las aserciones y devolver control al runner.
+ * Evidencia: a7789d3, cf27ea0, 2ef7006, 432134a. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
 // Solo se invoca desde el runner desechable C05 --a06; no lee .env ni Cloud.
 'use strict';
 const assert = require('node:assert/strict');

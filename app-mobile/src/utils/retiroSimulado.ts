@@ -1,3 +1,10 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * Implementación y ajustes conservados; el archivo puede tener aportes posteriores de otros integrantes.
+ * validarMontoRetiroSimulado: exige monto entero positivo no superior al disponible; DESTINO_RETIRO_SIMULADO identifica el destino ficticio.
+ * Continúa: screens/afiliaciones/SolicitudRetiroSimulado.js::revisar usa la validación; no envía ni descuenta dinero.
+ * Evidencia: 49efb97. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
 export const DESTINO_RETIRO_SIMULADO = 'Cuenta de prueba CoffeeFast (destino ficticio)';
 
 export function validarMontoRetiroSimulado(valor: string, disponible: number): { monto: number | null; error: string } {

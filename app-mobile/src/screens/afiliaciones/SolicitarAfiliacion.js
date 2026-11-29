@@ -1,3 +1,10 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * Implementación y ajustes conservados; el archivo puede tener aportes posteriores de otros integrantes.
+ * SolicitarAfiliacion/enviar: valida plan y enlace, conserva el formulario ante errores y evita doble envío; recupera la consulta si el POST ya fue confirmado.
+ * Continúa: services/afiliaciones.ts::solicitarAfiliacion -> POST /api/afiliados/cafeterias/:cafeteriaId/campanas/:campanaId/solicitudes; onSolicitada vuelve a MisAfiliacionesScreen::alSolicitar.
+ * Evidencia: a7789d3, 0e9b02f, a9e1f1c. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Text, TextInput, TouchableOpacity, View, StyleSheet } from 'react-native';
 import { solicitarAfiliacion } from '../../services/afiliaciones';

@@ -1,3 +1,10 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * Ficha y experiencia S1; no atribuye el cálculo posterior del pago o de promociones.
+ * ProductDetail: muestra la ficha del producto y controla la acción de añadir antes de comunicar la incorporación al carrito.
+ * Continúa: screens/MenuScreen.js::handleAdd -> App.tsx::addToCart; cerrar el modal termina localmente en sus callbacks.
+ * Evidencia: 8726993, b898d03. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
 import React, { useEffect, useState } from 'react';
 import {
   View,

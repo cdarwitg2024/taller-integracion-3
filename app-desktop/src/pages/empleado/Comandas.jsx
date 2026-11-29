@@ -1,3 +1,12 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * Aportes parciales S2; estado por generación, snapshots y voz fueron ampliados por otros autores.
+ * Comandas/EstadoVacioColumna: layout Kanban y presentación de carga, vacío y error del KDS.
+ * handleCambiarEstado: aporte al bloqueo por pedido, recuperación y respeto del rechazo del backend sin escritura alternativa.
+ * pedidosFiltrados: búsqueda local por código o ID; se conserva el aislamiento por cafetería del trabajo S2.
+ * Continúa: services/pedidosService.js::getAll/updateEstado/ordenarPedidos y services/kdsRealtime.js::suscribir; KanbanColumn -> PedidoCard presenta el resultado.
+ * Evidencia: 542dd97, 8e898fd, f3aa692, 57f3a5e. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { Alert, Box, Button, CircularProgress, Typography } from '@mui/material';
 

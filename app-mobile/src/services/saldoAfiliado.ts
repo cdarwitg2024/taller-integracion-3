@@ -1,3 +1,10 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * Implementación y ajustes conservados; el archivo puede tener aportes posteriores de otros integrantes.
+ * consultarSaldoAfiliado: consulta V12, valida importes y conserva el estado HTTP de los rechazos para distinguir acceso denegado de fallo transitorio.
+ * Continúa: lib/sesion.js::leerConRenovacion -> lib/supabase.ts::supabase.rpc(consultar_saldo_afiliado); SaldoAfiliado muestra pendiente/disponible/retirado.
+ * Evidencia: cf27ea0, fbfe3b7. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
 import { supabase } from '../lib/supabase';
 import { leerConRenovacion } from '../lib/sesion';
 

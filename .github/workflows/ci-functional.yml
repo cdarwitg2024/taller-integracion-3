@@ -1,3 +1,9 @@
+# A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+# Cambios parciales de integración A06/A09/A10/A14/A15; los demás jobs del workflow son compartidos.
+# jobs mobile-afiliaciones/afiliados-auth: aportes a instalación de dependencias, espera de PostgreSQL y ejecución de escenarios móviles S3. No define una función JavaScript.
+# Continúa: .github/scripts/test-afiliados-auth-integration.cjs::main --a06 -> test-mobile-afiliacion-a06.cjs::module.exports; CI comprueba el resultado por código de salida.
+# Evidencia: 0cbc249, a9e1f1c, 8afd8b7, 432134a. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+
 name: CI Functional
 on:
   push:

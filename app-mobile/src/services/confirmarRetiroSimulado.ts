@@ -1,3 +1,13 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * Implementación y ajustes conservados; el archivo puede tener aportes posteriores de otros integrantes.
+ * almacenamiento/enOrden: separan la persistencia y serializan operaciones de la misma cuenta.
+ * esComprobante/leer/guardar: validan y conservan monto, clave y comprobante en AsyncStorage.
+ * consultarIntentoRetiro: recupera la solicitud local; confirmarRetiroSimulado persiste antes del POST y mantiene clave ante respuesta incierta.
+ * prepararOtroRetiro: solo libera el intento confirmado; no sustituye un retiro pendiente.
+ * Continúa: backendClient.ts::apiPost -> POST /api/afiliados/retiros (C15) -> RPC registrar_retiro_simulado (V14); SolicitudRetiroSimulado presenta el comprobante.
+ * Evidencia: 2ef7006. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { randomUUID } from 'expo-crypto';
 import { ApiError, apiPost } from './backendClient';

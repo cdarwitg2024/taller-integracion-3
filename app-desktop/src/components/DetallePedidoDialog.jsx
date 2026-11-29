@@ -1,3 +1,10 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * Cambio parcial S2-T6; impresión, descarga, seguridad y demás lógica del diálogo pertenecen a otros aportes.
+ * DetallePedidoDialog: aporte al bloque de franja/hora/estimado de retiro y al icono de tiempo.
+ * Continúa: utils/dateUtils.js::origenRetiroPedido resuelve el rótulo; la presentación termina en el diálogo.
+ * Evidencia: 172efea, 0003952. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
 import { useState, useEffect, useRef } from 'react';
 import {
   Alert,

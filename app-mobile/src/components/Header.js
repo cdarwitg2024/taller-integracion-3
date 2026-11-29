@@ -1,3 +1,10 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * Cambio parcial A01 de accesibilidad; la cabecera base y otros controles son compartidos.
+ * Header: el control de regreso expone accessibilityRole=button y backAccessibilityLabel para identificar su destino al lector de pantalla.
+ * Continúa: screens/MisAfiliacionesScreen.js::volver resuelve el regreso a la sección inicial o al perfil.
+ * Evidencia: 1d1b857. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { colors } from '../theme/colors';

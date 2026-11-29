@@ -1,3 +1,13 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * Implementación y ajustes conservados; el archivo puede tener aportes posteriores de otros integrantes.
+ * id/solicitud: validan IDs y contrato del perfil sin exponer código antes de aprobar.
+ * consultarAfiliaciones: completa la paginación del perfil; solicitarAfiliacion realiza el POST de campaña/cafetería.
+ * consultarMovimientosComision: lee movimientos propios con count exacto y distingue 401/403/503.
+ * resumirComisiones: suma pendientes/disponibles sin incluir dos veces una reversión; no calcula el saldo global neto V12.
+ * Continúa: backendClient.ts::apiGet/apiPost -> GET /api/afiliados/mi-perfil y POST .../solicitudes; lib/sesion.js::leerConRenovacion -> supabase.from(movimientos_comision).
+ * Evidencia: a7789d3, a9e1f1c, fbfe3b7. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
 import { apiGet, apiPost } from './backendClient';
 import { supabase } from '../lib/supabase';
 import { leerConRenovacion } from '../lib/sesion';

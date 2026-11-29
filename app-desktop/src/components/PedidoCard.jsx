@@ -1,3 +1,11 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * Tarjeta y ajustes S2; detalle, información adicional y otras correcciones son compartidos.
+ * px: expresa tamaños en píxeles para MUI; PedidoCard presenta la comanda con productos y franja de retiro.
+ * PedidoCard: indicador de retiro próximo actualizado por efecto y bloqueo individual del botón mediante procesando; no cambia el pedido directamente.
+ * Continúa: utils/dateUtils.js::origenRetiroPedido/minutosHastaRetiro; onCambiarEstado vuelve a pages/empleado/Comandas.jsx::handleCambiarEstado.
+ * Evidencia: f3aa692, ac2dc17, 97271a1, 97e2d91. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
 // ─── Componente: Tarjeta de Pedido (KDS / Panel Dueño) ──────────────────────
 // Tarjeta de pedido normalizada para la cocina y panel administrativo.
 //

@@ -1,3 +1,10 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * Cambio parcial S1 de navegación y presentación; el selector, las cotizaciones y el pago posteriores no se atribuyen a Ariel.
+ * CartScreen: conserva onBack y el nombre real/fallback de la cafetería sin inventar un punto de retiro.
+ * Continúa: App.tsx pasa cafeteriaName y onBack; el pago actual continúa por onCheckout hacia App.tsx::handleCheckout.
+ * Evidencia: b898d03. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   View,

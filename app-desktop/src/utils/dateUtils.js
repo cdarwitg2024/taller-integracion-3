@@ -1,4 +1,12 @@
 /**
+ * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * Implementación y ajustes conservados; el archivo puede tener aportes posteriores de otros integrantes.
+ * franjaRetiroPedido: recupera el texto persistido de la franja; origenRetiroPedido prioriza franja, hora real y estimación explícita de +15 minutos.
+ * minutosHastaRetiro: calcula el indicador visual de proximidad sin decidir estados de negocio.
+ * Continúa: components/PedidoCard.jsx::PedidoCard y components/DetallePedidoDialog.jsx::DetallePedidoDialog muestran el retiro; services/pedidosService.js ordena por su propio aInstanteRetiro.
+ * Evidencia: f3aa692, 0003952, 97e2d91. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
+/**
  * Utilidades para manejo robusto de fechas y horas en CoffeeFaster.
  * Corrige el desfase de 3 horas (UTC vs Hora local de Chile / navegador),
  * asegurando que los timestamps de la base de datos se interpreten en UTC

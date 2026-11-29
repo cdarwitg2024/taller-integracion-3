@@ -1,3 +1,10 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * Cambio parcial S2 de márgenes/rellenos; no atribuye cálculos de KPI, consultas ni ventas a Ariel.
+ * px: convierte valores de SPACING a píxeles explícitos; KpiCards conserva esos ajustes de espaciado en MUI.
+ * Continúa: El render termina en components/dashboard/KpiCards.jsx dentro del panel que lo invoca.
+ * Evidencia: 2019eb0. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
 // ─── Componente: Tarjetas KPI (Panel Dueño) ─────────────────────────────────
 // Tarjetas de indicadores principales con diseño normalizado.
 

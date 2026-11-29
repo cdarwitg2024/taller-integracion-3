@@ -1,3 +1,10 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * Configuración cliente inicial S1; exporta datos y una instancia, no una RPC ni una función de negocio propia.
+ * supabase: instancia creada con createClient y AsyncStorage para persistir la sesión; isSupabaseConfigured informa si existe configuración.
+ * Continúa: LoginScreen::handleLogin y las pantallas/servicios consumidores llaman auth, from o channel sobre esta instancia.
+ * Evidencia: 51b8351, 9d1fd2f. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
 import 'react-native-url-polyfill/auto';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createClient } from '@supabase/supabase-js';

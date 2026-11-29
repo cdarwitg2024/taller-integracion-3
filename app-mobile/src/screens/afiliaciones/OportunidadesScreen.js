@@ -1,3 +1,12 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * Implementación y ajustes conservados; el archivo puede tener aportes posteriores de otros integrantes.
+ * mensajeError: distingue autenticación, permisos y disponibilidad; Accion/Cargando presentan controles y carga.
+ * OportunidadesScreen/seleccionar: carga cafeterías y campañas por alcance; los efectos renuevan al volver y retiran campañas vencidas.
+ * tasa/fecha: formatean las condiciones visibles; el temporizador también cubre vencimiento entre render y efecto.
+ * Continúa: services/campanasAfiliados.ts::listarCafeteriasAfiliados/listarCampanasActivas; CondicionesCampana.js::CondicionesCampana y SolicitarAfiliacion.js::SolicitarAfiliacion continúan por campaña.
+ * Evidencia: df4fa67, 693645b, a7789d3, ae227a1. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, AppState, Text, TouchableOpacity, View, StyleSheet } from 'react-native';
 import { listarCafeteriasAfiliados, listarCampanasActivas, filtrarCampanasActivas } from '../../services/campanasAfiliados';

@@ -1,3 +1,10 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * Pruebas con respuestas controladas; no acreditan un APK, una operación Cloud ni la implementación del servidor.
+ * responder: prepara una respuesta controlada.
+ * Continúa: app-mobile/src/services/afiliaciones.ts; el recorrido termina en las aserciones test/test.each del mismo archivo.
+ * Evidencia: a7789d3, a9e1f1c. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
 import { consultarAfiliaciones, solicitarAfiliacion, consultarMovimientosComision, resumirComisiones } from './afiliaciones';
 import { supabase } from '../lib/supabase';
 jest.mock('../lib/supabase', () => ({ supabase: {

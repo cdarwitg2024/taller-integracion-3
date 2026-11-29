@@ -1,3 +1,11 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * Listado y recuperación de S1; el transporte actual por gateway sustituyó la consulta anterior a Supabase.
+ * fetchCafeterias: carga o refresca el catálogo real; mensajeDeError traduce fallos de conexión y permisos.
+ * renderCafeteriaCard/recortarHora: muestran cafetería, imagen y horario; CafeteriaListScreen entrega la selección al callback.
+ * Continúa: services/backendClient.ts::apiGet -> GET /api/cafeterias; App.tsx::handleSelectCafeteria -> screens/MenuScreen.js::MenuScreen.
+ * Evidencia: b898d03, 64fccb5. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   StyleSheet,

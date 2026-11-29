@@ -1,3 +1,10 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * Implementación y ajustes conservados; el archivo puede tener aportes posteriores de otros integrantes.
+ * CategoryFilter: muestra categorías y comunica la selección; no consulta ni modifica productos.
+ * Continúa: screens/MenuScreen.js::MenuScreen recibe onSelect mediante setCategoriaActiva y deriva productosFiltrados en el mismo componente.
+ * Evidencia: 8726993. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
 import React from 'react';
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
 

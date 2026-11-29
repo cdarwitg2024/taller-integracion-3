@@ -1,3 +1,15 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * Pruebas con respuestas controladas; no acreditan un APK, una operación Cloud ni la implementación del servidor.
+ * responder: prepara una respuesta controlada.
+ * textos: recoge el texto visible.
+ * boton: localiza el control a probar.
+ * pulsar: ejecuta la acción accesible bajo act.
+ * acceso: ejecuta el acceso por su etiqueta.
+ * pestana: navega por las pestañas de la cuenta.
+ * Continúa: app-mobile/App.tsx::AppContent -> src/screens/PerfilScreen.js::PerfilScreen; el recorrido termina en las aserciones test/test.each del mismo archivo.
+ * Evidencia: aa0f4a9, 3a78119, fbfe3b7. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
 import React from 'react';
 import { Alert, ScrollView, Text, TextInput, TouchableOpacity } from 'react-native';
 import { act, create } from 'react-test-renderer';

@@ -1,3 +1,15 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * Escenario opt-in S3 ejecutado por el runner desechable; no usa Cloud y sin sus variables se omite.
+ * texto: recoge el texto visible.
+ * boton: localiza el control a probar.
+ * pulsar: ejecuta la acción accesible bajo act.
+ * esperar: espera una condición de la integración.
+ * api: consulta el gateway con el JWT efímero.
+ * montar: monta la pantalla real con dependencias controladas.
+ * Continúa: app-mobile/src/screens/MisAfiliacionesScreen.js::MisAfiliacionesScreen; el recorrido termina en las aserciones test/test.each del mismo archivo.
+ * Evidencia: a7789d3, cf27ea0, 0e9b02f, 49efb97. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
 // Opt-in. El runner C05 --a06 entrega únicamente credenciales locales efímeras.
 import React from 'react';
 import http from 'node:http';

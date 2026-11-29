@@ -1,3 +1,10 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * Cambios parciales S2 en formato/presentación; no se atribuye el parseo posterior completo de fechas.
+ * formatTimeAgo: formato compacto de tiempo transcurrido; TimeAgo mantiene el texto mediante un intervalo que se libera al desmontar.
+ * Continúa: components/PedidoCard.jsx::PedidoCard consume TimeAgo; el contador termina en el Typography local y no altera pedidos.
+ * Evidencia: f3aa692. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
 import { useEffect, useState } from 'react';
 import { Typography } from '@mui/material';
 import { parsearFecha } from '../utils/dateUtils';

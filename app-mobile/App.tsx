@@ -1,3 +1,13 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * Aportes parciales de S1 y A14; no atribuye el pago, la idempotencia de compra ni los deep links añadidos por otros autores.
+ * AppContent: integración inicial de sesión y navegación; mantiene PerfilScreen con key=user.id para aislar cuentas (A14).
+ * handleLogout: confirma el cierre y llama a supabase.auth.signOut; handleSelectCafeteria/handleTabPress cambian la vista del catálogo.
+ * agregarProducto/addToCart: incorporación inicial de productos y cambio de cafetería sin mezclar pedidos.
+ * handleCheckout: conserva la identificación de cafetería desde los ítems; el cobro y la idempotencia actuales son una implementación compartida.
+ * Continúa: LoginScreen/RegisterScreen y PerfilScreen en app-mobile/src/screens; handleCheckout continúa en app-mobile/src/services/crearPedidoDesdeCarrito.ts::crearPedidoDesdeCarrito (aporte de otro integrante).
+ * Evidencia: 4136326, b898d03, 64fccb5, 925b1c6. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
 import React, { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,

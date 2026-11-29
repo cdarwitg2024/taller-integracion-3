@@ -1,3 +1,13 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * Pruebas con respuestas controladas; no acreditan un APK, una operación Cloud ni la implementación del servidor.
+ * montar: monta la pantalla real con dependencias controladas.
+ * pulsar: ejecuta la acción accesible bajo act.
+ * texto: recoge el texto visible.
+ * diferida: retiene y resuelve una respuesta para comprobar carreras.
+ * Continúa: app-mobile/src/screens/afiliaciones/OportunidadesScreen.js; el recorrido termina en las aserciones test/test.each del mismo archivo.
+ * Evidencia: df4fa67, ae227a1, a7789d3. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
 import React from 'react';
 import { AppState, Text, TouchableOpacity } from 'react-native';
 import { act, create } from 'react-test-renderer';

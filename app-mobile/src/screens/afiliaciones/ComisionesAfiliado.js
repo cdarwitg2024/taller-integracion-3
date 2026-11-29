@@ -1,3 +1,11 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * Implementación y ajustes conservados; el archivo puede tener aportes posteriores de otros integrantes.
+ * ComisionesAfiliado: consulta y presenta movimientos por afiliación; responde a revision/revisionMovimientos y retira datos ante 401/403.
+ * pesos: formatea montos para las tarjetas; un fallo transitorio conserva la última consulta con aviso.
+ * Continúa: services/afiliaciones.ts::consultarMovimientosComision/resumirComisiones; el render termina en las filas del Historial de MisAfiliacionesScreen.
+ * Evidencia: a7789d3, fbfe3b7, cf27ea0. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Text, TouchableOpacity, View, StyleSheet } from 'react-native';
 import { consultarMovimientosComision, resumirComisiones } from '../../services/afiliaciones';

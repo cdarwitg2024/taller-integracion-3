@@ -1,3 +1,10 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * Cambios parciales de presentación S2; la configuración global del tema es compartida.
+ * theme/kdsColors: tokens y ajustes visuales del layout inicial del KDS; este módulo exporta configuración y no ejecuta transiciones de pedidos.
+ * Continúa: pages/empleado/Comandas.jsx::Comandas y components/PedidoCard.jsx::PedidoCard consumen los estilos.
+ * Evidencia: 8e898fd. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
 import { createTheme } from '@mui/material/styles';
 import { COLORS, TYPOGRAPHY, BORDER, SHADOWS } from '../design/tokens';
 

@@ -1,3 +1,10 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * Pruebas con respuestas controladas; no acreditan un APK, una operación Cloud ni la implementación del servidor.
+ * test/test.each: escenarios y aserciones de este archivo; no implementan funciones de producción.
+ * Continúa: app-mobile/src/components/Header.js; el recorrido termina en las aserciones test/test.each del mismo archivo.
+ * Evidencia: 1d1b857. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
 import React from 'react';
 import { TouchableOpacity } from 'react-native';
 import { act, create } from 'react-test-renderer';

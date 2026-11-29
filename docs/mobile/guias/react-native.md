@@ -32,6 +32,17 @@ Para iniciar el gateway y comprobar su conexión, sigue la [guía del flujo de p
 
 La app crea pedidos por el gateway y lee los pedidos del usuario en Supabase. La pantalla muestra el QR y el token de contingencia persistidos para pedidos activos. Si Supabase informa `PGRST303: JWT expired`, la app intenta renovar la sesión y repite la lectura una vez. Si la renovación falla porque la sesión dejó de ser válida, vuelve a iniciar sesión.
 
+## Funciones y recorridos documentados
+
+La [guía de funciones y flujos de Ariel](funciones-flujos-ariel.md) identifica los
+puntos de entrada actuales de cuenta, catálogo, perfil y afiliaciones, y sigue
+el retiro simulado desde el formulario hasta el comprobante. Se contrastó con
+`develop` `b738c1a` el 29 de noviembre de 2026. Distingue los aportes de los tres
+sprints, las funciones compartidas y los destinos servidor de otros integrantes.
+El [inventario A16](../../calidad/validacion/A16-Aportes-Ariel-Diaz.md) enlaza cada
+archivo con sus commits y registra las comprobaciones; no sustituye la evidencia
+histórica de pruebas manuales o despliegues.
+
 ## Pruebas
 
 ```powershell

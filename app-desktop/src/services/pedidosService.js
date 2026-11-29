@@ -1,3 +1,11 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * Aportes parciales S2; normalización restante, validación QR y modificaciones actuales de otros autores se conservan.
+ * normalizarPedido: conserva franja/hora de retiro para presentación; aInstanteRetiro/comparadorPrioridad ordenan por franja, hora o estimado.
+ * pedidosService.getAll: aporte al filtro estricto por cafetería; updateEstado respeta el rechazo del backend sin UPDATE alternativo en Supabase.
+ * Continúa: services/backendApi.js::cambiarEstadoPedido -> PATCH /api/pedidos/:id/estado; getAll lee pedidos con detalles en Supabase y Comandas consume el resultado.
+ * Evidencia: 0003952, a893cd3, 82e9314, d4933f2. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
 import { supabase, isSupabaseConfigured } from './supabaseClient';
 import { backendApi } from './backendApi';
 import { parsearFecha, formatearHora, formatearHoraBucket } from '../utils/dateUtils';

@@ -1,3 +1,10 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * Implementación y ajustes conservados; el archivo puede tener aportes posteriores de otros integrantes.
+ * ProductCard: presenta datos y disponibilidad; handleAdd solicita añadir un producto permitido sin escribir stock.
+ * Continúa: screens/MenuScreen.js::handleAdd -> App.tsx::addToCart; ProductDetail.js::ProductDetail se abre mediante el callback de detalle.
+ * Evidencia: 8726993, b898d03, 9d1fd2f, fa10c1c. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
 import React, { useEffect, useState } from 'react';
 import {
   View,

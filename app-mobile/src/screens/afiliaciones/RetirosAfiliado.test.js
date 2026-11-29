@@ -1,3 +1,14 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * Pruebas con respuestas controladas; no acreditan un APK, una operación Cloud ni la implementación del servidor.
+ * texto: recoge el texto visible.
+ * boton: localiza el control a probar.
+ * montar: monta la pantalla real con dependencias controladas.
+ * actualizar: dispara la lectura de historial o saldo.
+ * buscar: localiza o aplica el filtro de referencia.
+ * Continúa: app-mobile/src/screens/afiliaciones/RetirosAfiliado.js; el recorrido termina en las aserciones test/test.each del mismo archivo.
+ * Evidencia: 8afd8b7. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
 import React from 'react';
 import { ActivityIndicator, Text, TextInput, TouchableOpacity } from 'react-native';
 import { act, create } from 'react-test-renderer';

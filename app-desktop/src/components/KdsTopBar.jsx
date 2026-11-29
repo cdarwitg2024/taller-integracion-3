@@ -1,3 +1,11 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * Implementación y ajustes conservados; el archivo puede tener aportes posteriores de otros integrantes.
+ * KdsTopBar: cabecera inicial y buscador local por código/ID; comunica cambios de búsqueda sin escribir pedidos.
+ * BotonVoz: aportes visuales en el control ya integrado; no implementa el servicio de voz.
+ * Continúa: pages/empleado/Comandas.jsx recibe onBusquedaChange y deriva pedidosFiltrados; los otros controles usan callbacks existentes.
+ * Evidencia: 57f3a5e, 8e898fd, 4741c1e. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
 import { Box, Button, InputAdornment, TextField, Tooltip, Typography } from '@mui/material';
 import QrCodeScannerIcon from '@mui/icons-material/QrCodeScanner';
 import SearchIcon from '@mui/icons-material/Search';

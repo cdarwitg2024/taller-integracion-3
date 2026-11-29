@@ -1,3 +1,10 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * Cambios parciales de layout S2; los destinos y permisos actuales tienen otros autores.
+ * Sidebar: adaptación de espaciado y composición del menú lateral del KDS/panel.
+ * Continúa: layouts/AppLayout.jsx::AppLayout lo monta; los enlaces continúan en las rutas de app.jsx.
+ * Evidencia: 8e898fd. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
 import { useState, useEffect } from 'react';
 import {
   Drawer,

@@ -1,3 +1,15 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * Pruebas con respuestas controladas; no acreditan un APK, una operación Cloud ni la implementación del servidor.
+ * texto: recoge el texto visible.
+ * boton: localiza el control a probar.
+ * campoMonto: localiza el monto del retiro.
+ * pulsar: ejecuta la acción accesible bajo act.
+ * montar: monta la pantalla real con dependencias controladas.
+ * confirmar: recorre la confirmación del retiro.
+ * Continúa: app-mobile/src/screens/MisAfiliacionesScreen.js::MisAfiliacionesScreen -> SaldoAfiliado/SolicitudRetiroSimulado; el recorrido termina en las aserciones test/test.each del mismo archivo.
+ * Evidencia: f080c34, 36d75b0. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
 import React from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Text, TextInput, TouchableOpacity } from 'react-native';

@@ -1,3 +1,10 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop b738c1a.
+ * Implementación y ajustes conservados; el archivo puede tener aportes posteriores de otros integrantes.
+ * EstadoAfiliacion: presenta pendiente/rechazada/aprobada y diferencia el código desactivado; solo habilita acciones con confirmación vigente.
+ * Continúa: AccionesCodigoAfiliado.js::AccionesCodigoAfiliado recibe el código aprobado; MisAfiliacionesScreen decide los accesos financieros.
+ * Evidencia: a7789d3, 369cc6e. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
 import React from 'react';
 import { Text, View, StyleSheet } from 'react-native';
 import { colors } from '../../theme/colors';
