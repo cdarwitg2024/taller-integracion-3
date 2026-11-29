@@ -1,5 +1,7 @@
-// loginDueno y loginEmpleado autentican el acceso por rol. getPerfilSesion recupera el perfil que usa
-// ../app.jsx (AuthenticatedLayout) para restablecer la navegación.
+// login autentica con Supabase Auth, consulta el perfil y devuelve el rol a ../pages/auth/Login.jsx.
+// ../app.jsx (destinoPorRol) usa ese rol para elegir el panel. AuthenticatedLayout llama a
+// getPerfilSesion para recuperar el perfil de una sesión existente.
+// loginDueno y loginEmpleado corresponden al flujo histórico con formularios separados.
 import { supabase, isSupabaseConfigured } from './supabase';
 
 const TABLE = 'usuarios';

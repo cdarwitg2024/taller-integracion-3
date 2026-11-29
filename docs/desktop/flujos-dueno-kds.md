@@ -2,7 +2,9 @@
 
 ## Acceso y catálogo
 
-[usuarios.js](../../app-desktop/src/services/usuarios.js) separa el ingreso del dueño y del empleado en `loginDueno` y `loginEmpleado`. [app.jsx](../../app-desktop/src/app.jsx) restaura el perfil y protege la navegación según el rol. Desde [Productos](../../app-desktop/src/pages/dueno/Productos.jsx), el dueño crea, edita o da de baja un producto. Los diálogos de precio y stock llaman a `updatePrecio` y `updateStock` del [servicio de productos](../../app-desktop/src/services/productos.js). Al guardar, la vista actualiza el catálogo.
+La pantalla única de inicio de sesión llama a `usuarios.login`. El servicio autentica con Supabase Auth, consulta el perfil y devuelve el usuario con su rol. La aplicación dirige al dueño a `/dueno/dashboard` y al empleado a `/empleado/comandas`. Para restaurar una sesión existente, recupera el perfil con `getPerfilSesion`. `loginDueno` y `loginEmpleado` quedan como referencia del flujo anterior con formularios separados. [Formulario de acceso](../../app-desktop/src/pages/auth/Login.jsx) · [Servicio de usuarios](../../app-desktop/src/services/usuarios.js) · [Rutas de escritorio](../../app-desktop/src/app.jsx)
+
+Desde Productos, el dueño crea, edita o da de baja un producto. Los diálogos de precio y stock llaman a `updatePrecio` y `updateStock`. Al guardar, la vista actualiza el catálogo. [Pantalla de productos](../../app-desktop/src/pages/dueno/Productos.jsx) · [Servicio de productos](../../app-desktop/src/services/productos.js)
 
 ## Actualización del panel
 
