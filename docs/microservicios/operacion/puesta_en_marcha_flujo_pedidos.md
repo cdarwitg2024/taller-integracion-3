@@ -49,6 +49,15 @@ Cancelar mediante PATCH de estado en ms-pedidos deriva a `cancelar_pedido` con e
 
 Si la lectura de pedidos devuelve `PGRST303: JWT expired`, Mobile intenta renovar la sesión y repite la lectura una vez. Si la sesión ya no puede renovarse, vuelve a iniciar sesión.
 
+## Recuperación de una compra cotizada
+
+`POST /api/pedidos` llega a `crearPedido` en
+[ms-pedidos](../../../Microservices/ms-pedidos/src/modules/pedidos/pedidos.service.js).
+Con total aceptado y clave, `confirmarPago` delega en `procesar_pago`.
+La RPC puede devolver el pedido previamente confirmado para esa clave.
+La app muestra el comprobante devuelto. La recuperación y la cancelación se
+cotejan por ID en el [registro D15](../../mobile/validacion/D15-Evidencia-del-checkout.md).
+
 ## Base de datos
 
 Los archivos vigentes para revisar son app-mobile/tabla_mobile/rpc_qr.sql, rpc_cancelar_pedido.sql y database/fixes/. La antigua receta que nombraba crear_rpc_pagos.sql, crear_wallet_tables.sql, seed_menu_realista.sql y setup_movil_completo.sql no corresponde al árbol actual y no debe ejecutarse.

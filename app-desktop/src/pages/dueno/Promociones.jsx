@@ -12,6 +12,13 @@
  *  - borrar(): Retira la promoción manteniendo intactos los importes de los pedidos históricos.
  *  - useEffect (campanaPendiente): Detecta campañas de carrito completo pendientes de firma para alertar con un badge en la pestaña.
  */
+// D16 · Recorrido vigente
+// Promociones integra la gestión de ofertas en el menú del dueño.
+// cargar llama a services/administracionCafeteria.js (promocionesCafeteria.listar) y
+// a services/productos.js (productos.getAll) para armar la lista y el selector.
+// guardar y borrar llaman a promocionesCafeteria.guardar y promocionesCafeteria.eliminar
+// en el mismo servicio, y vuelven a ejecutar cargar para mostrar el resultado aquí.
+
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Badge, Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, IconButton, InputAdornment, MenuItem, Paper, Skeleton, Stack, Switch, Tab, Tabs, TextField, Tooltip, Typography } from '@mui/material';

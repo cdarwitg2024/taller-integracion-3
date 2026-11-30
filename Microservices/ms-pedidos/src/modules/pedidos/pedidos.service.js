@@ -1,5 +1,9 @@
 'use strict';
 
+// D16 · Recorrido vigente
+// confirmarPago delega en procesar_pago con la clave de reintento. La confirmación cotizada recupera el pedido guardado antes de volver a comprobar el catálogo.
+// La respuesta vuelve a pedidos.controller.js y al cliente de app-mobile/src/services/recuperarCompraCotizada.ts.
+
 /**
  * Lógica de pedidos de ms-pedidos.
  *

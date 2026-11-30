@@ -1,3 +1,7 @@
+// D16 · Recorrido vigente
+// obtenerIntentoCompra conserva clave y cuerpo por cuenta. marcarIntentoEnviado registra el envío y reiniciarIntentoCompra invalida el registro cuando corresponde.
+// consultarIntentoPendiente y leerCompraCotizadaPendiente leen AsyncStorage. crearPedidoDesdeCarrito.ts y recuperarCompraCotizada.ts usan ese estado.
+
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { randomUUID } from 'expo-crypto';
 

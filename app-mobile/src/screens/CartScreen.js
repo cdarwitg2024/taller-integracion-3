@@ -1,3 +1,8 @@
+// D16 · Recorrido vigente
+// CartScreen integra CodigoAfiliadoCarrito y useCotizacionCarrito para mostrar los importes vigentes.
+// handleCheckout revalida la franja con src/services/horarioRetiro.js (consultarHorarioRetiro).
+// Con la selección vigente, envía franja, código y total aceptado a app-mobile/App.tsx (handleCheckout).
+
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   View,

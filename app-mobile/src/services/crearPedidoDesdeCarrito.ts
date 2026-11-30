@@ -1,3 +1,7 @@
+// D16 · Recorrido vigente
+// crearPedidoDesdeCarrito prepara la confirmación y obtiene la clave y el cuerpo persistidos de intentoCompra.ts. Envía POST /api/pedidos mediante backendClient.ts (apiPost).
+// Contrasta los rechazos definitivos antes de cerrar el intento. Devuelve la respuesta o el error a App.tsx (handleCheckout).
+
 import { ApiError, apiPost } from './backendClient';
 import { obtenerIntentoCompra, marcarIntentoEnviado, reiniciarIntentoCompra } from './intentoCompra';
 import { clasificarRechazoPagoCotizado } from '../utils/resultadoPago';

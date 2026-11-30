@@ -1,3 +1,6 @@
+// D16 · Recorrido vigente
+// useCartTotals calcula el número de unidades y el subtotal local. src/screens/CartScreen.js lo usa como resumen base hasta contar con importes del servidor.
+
 // ─── Totales del carrito ─────────────────────────────────────────
 // Hook reutilizable: antes totalProducts/subtotal/total se calculaban
 // por duplicado en App.tsx y CartScreen.

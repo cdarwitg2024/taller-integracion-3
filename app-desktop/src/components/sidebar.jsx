@@ -1,4 +1,7 @@
 import { useState, useEffect } from 'react';
+// D16 · Recorrido vigente
+// Sidebar muestra las entradas del panel y llama a onNavigate. AppLayout.jsx recibe el callback del enrutado de app.jsx.
+
 import {
   Drawer,
   List,

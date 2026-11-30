@@ -1,3 +1,7 @@
+// D16 · Recorrido vigente
+// cargarSolicitudes acota la lista a la cafetería autorizada mediante services/solicitudes_stock.js (listarPorCafeteria).
+// resolver usa resolverSolicitud y actualiza la fila visible según su estado.
+
 // ─── Pantalla: Solicitudes de Reposición (Panel Dueño) ───────────────────────
 // El dueño consulta y resuelve las solicitudes de
 // reposición generadas por los empleados de su cafetería.

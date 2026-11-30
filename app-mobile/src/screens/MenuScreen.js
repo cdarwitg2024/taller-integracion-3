@@ -1,3 +1,6 @@
+// D16 · Recorrido vigente
+// MenuScreen conecta el catálogo con el carrito. handleAdd entrega el producto y la cafetería a App.tsx (addToCart) por onAddToCart.
+
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   View,

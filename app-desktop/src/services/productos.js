@@ -1,4 +1,8 @@
 import { supabase, isSupabaseConfigured } from './supabase.js';
+// D16 · Recorrido vigente
+// productos.getAll conserva categoría, unidad y estado del catálogo. productos.create y productos.update persisten en Supabase, y productos.delete da de baja por estado.
+// pages/dueno/Productos.jsx consume las filas y refresca su listado al guardar.
+
 import { usuarios } from './usuarios.js';
 
 const TABLE = 'productos';

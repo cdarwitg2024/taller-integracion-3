@@ -39,6 +39,15 @@ Para iniciar el gateway y comprobar su conexión, sigue la [guía del flujo de p
 
 La app crea pedidos por el gateway y lee los pedidos del usuario en Supabase. La pantalla muestra el QR y el token de contingencia persistidos para pedidos activos. Si Supabase informa `PGRST303: JWT expired`, la app intenta renovar la sesión y repite la lectura una vez. Si la renovación falla porque la sesión dejó de ser válida, vuelve a iniciar sesión.
 
+## Carrito, confirmación y recuperación
+
+1. Desde Menú, `handleAdd` entrega el producto a `addToCart` en [App.tsx](../../../app-mobile/App.tsx). [CartContext](../../../app-mobile/src/context/CartContext.js) hidrata el carrito desde AsyncStorage y desvincula el código si cambia la cafetería.
+2. En [CartScreen](../../../app-mobile/src/screens/CartScreen.js), el comprador aplica o retira el código. [useCotizacionCarrito](../../../app-mobile/src/hooks/useCotizacionCarrito.js) consulta `POST /api/afiliados/cotizaciones` y publica los importes solo para la revisión vigente. Si cambia el total al pagar, la app vuelve a cotizar y espera la aceptación explícita.
+3. Al confirmar, [crearPedidoDesdeCarrito](../../../app-mobile/src/services/crearPedidoDesdeCarrito.ts) guarda clave y cuerpo antes del POST. Si la respuesta se pierde, **Recuperar compra** reenvía esos datos en el flujo cotizado y puede recuperar el mismo ID. El carrito se limpia después de identificar el pedido confirmado. [Registro de recuperación](../validacion/D08-Recuperar-compra-interrumpida.md)
+4. [PedidosScreen](../../../app-mobile/src/screens/PedidosScreen.js) muestra el cobro persistido. Al cancelar, comunica el saldo confirmado a [WalletScreen](../../../app-mobile/src/screens/WalletScreen.tsx). Repetir la cancelación actualiza el estado visible sin publicar otro abono. [Registro de Wallet](../validacion/D12-Wallet-tras-cancelar.md)
+
+Para cotejar una compra, su reintento y el reembolso por ID, sigue la [ficha de checkout D15](../validacion/D15-Evidencia-del-checkout.md).
+
 ## Pruebas
 
 ```powershell

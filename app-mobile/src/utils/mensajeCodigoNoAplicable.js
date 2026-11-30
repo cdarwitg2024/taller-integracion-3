@@ -1,3 +1,6 @@
+// D16 · Recorrido vigente
+// mensajeCodigoNoAplicable traduce el motivo del servidor a un aviso que useCotizacionCarrito entrega a src/screens/CartScreen.js.
+
 export function mensajeCodigoNoAplicable(motivo) {
   switch (motivo) {
     case 'codigo_invalido':

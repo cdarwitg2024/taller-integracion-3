@@ -1,4 +1,10 @@
 import { useState, useMemo, useEffect } from 'react';
+// D16 · Recorrido vigente
+// App declara las rutas del dueño y conecta Dashboard, Productos, ConfiguracionCafeteria,
+// Promociones y SolicitudesReposicion en pages/dueno/.
+// AuthenticatedLayout conecta la vista con el menú. buildDuenoHeader prepara el encabezado según la ruta. layouts/AppLayout.jsx (AppLayout)
+// monta el menú y presenta la página seleccionada.
+
 import { Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom';
 import { Box, CssBaseline } from '@mui/material';
 

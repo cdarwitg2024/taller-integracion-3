@@ -1,4 +1,8 @@
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+// D16 · Recorrido vigente
+// CatalogoProductos coordina el catálogo. handleSaveCreate y handleSaveEdit validan stock y mínimo y delegan en services/productos.js (create y update).
+// handleConfirmDelete aplica la baja lógica mediante productos.delete y sincroniza la lista de esta vista.
+
 import {
   Box,
   Typography,
