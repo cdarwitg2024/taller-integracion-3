@@ -1,3 +1,5 @@
+/* En confirmarPago, la integración V10 interpreta la respuesta de procesar_pago. En validarQr, V11
+ * delega la entrega y la habilitación de la comisión a confirmar_entrega_pedido. */
 'use strict';
 
 // D16 · Recorrido vigente

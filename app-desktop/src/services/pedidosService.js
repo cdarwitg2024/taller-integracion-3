@@ -1,3 +1,5 @@
+// getById recupera el detalle del pedido que solicita ../components/DetallePedidoDialog.jsx para mostrar
+// e imprimir la comanda.
 import { supabase, isSupabaseConfigured } from './supabaseClient';
 // D16 · Recorrido vigente
 // esPedidoDeVentas excluye cancelaciones del cálculo. getEstadisticas, getVentasPorHora y getTopProductos pueden usar el mismo conjunto de pedidos.

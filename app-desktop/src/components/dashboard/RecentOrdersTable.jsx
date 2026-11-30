@@ -1,3 +1,4 @@
+// RecentOrdersTable muestra los últimos pedidos. getEstadoChip asigna la etiqueta visual de cada estado.
 // ─── Componente: Tabla de Últimos Pedidos ────────────────────────────────────
 // Tabla normalizada para el dashboard del dueño. Usa componentes base y tokens.
 

@@ -1,3 +1,5 @@
+// Los casos V10 llaman a la confirmación de ../src/modules/pedidos/pedidos.service.js con respuestas
+// simuladas de procesar_pago y verifican el motivo y el estado HTTP.
 'use strict';
 
 const request = require('supertest');

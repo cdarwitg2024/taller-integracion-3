@@ -1,3 +1,5 @@
+/* obtenerUsuarioId resuelve el usuario interno. cargarSaldo lee su wallet y sus movimientos.
+ * handleRecarga llama a recargar_saldo y actualiza la pantalla. */
 import React, { useEffect, useState, useCallback, useRef } from 'react';
 // D16 · Recorrido vigente
 // cargarSaldo consulta saldo y movimientos en Supabase y reemplaza el saldo confirmado de App.tsx cuando obtiene uno vigente.

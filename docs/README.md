@@ -4,7 +4,11 @@
 
 Las guías de operación, investigaciones y evidencias de validación se agrupan por componente. Los informes de tareas anteriores registran el resultado de su entorno y fecha. Las propuestas de arquitectura retirada se conservan como referencia histórica.
 
+[V16 · Resumen de aportes y recorridos de Diego Vásquez San Martín](calidad/V16-aportes-diego-vasquez.md)
+
 ## Escritorio
+
+- [Acceso, catálogo, panel e impresión](desktop/flujos-dueno-kds.md)
 
 ### Investigación
 
@@ -137,6 +141,10 @@ Las guías de operación, investigaciones y evidencias de validación se agrupan
 ### Integración
 
 - [🤖 Integración del Bot de Alertas de Stock Bajo (Supabase + Python)](bot-telegram/integracion/README.md)
+
+## Datos ficticios
+
+- [Exportar los resultados de una sesión](calidad/generador-datos.md)
 
 ## Pruebas y CI/CD
 

@@ -1,3 +1,4 @@
+// SalesChart representa las ventas por franja. CustomTooltip muestra el detalle del punto seleccionado.
 import { Paper, Typography, Box, Chip } from '@mui/material';
 import TrendingUpIcon from '@mui/icons-material/TrendingUp';
 import {

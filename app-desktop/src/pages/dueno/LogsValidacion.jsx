@@ -1,3 +1,5 @@
+// LogsValidacion carga los registros mediante ../../services/logs_validacion_qr.js (getAll) y presenta
+// su resultado en la pantalla.
 import { useState, useEffect, useCallback } from 'react';
 import {
   Box,

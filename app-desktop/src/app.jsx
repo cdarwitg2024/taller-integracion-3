@@ -1,3 +1,5 @@
+// AuthenticatedLayout sincroniza el perfil y ProtectedRoute controla el acceso a la vista solicitada. La
+// ruta de afiliados abre ./pages/dueno/Afiliados.jsx (Afiliados).
 import { useState, useMemo, useEffect } from 'react';
 // D16 · Recorrido vigente
 // App declara las rutas del dueño y conecta Dashboard, Productos, ConfiguracionCafeteria,

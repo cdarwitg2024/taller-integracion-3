@@ -1,3 +1,5 @@
+// handleResendConfirmation solicita otro correo a Supabase Auth y muestra el resultado en el formulario.
+// Al abrir el enlace, ../../App.tsx (handleDeepLink) procesa la sesión.
 import React, { useState } from 'react';
 import {
   Alert,

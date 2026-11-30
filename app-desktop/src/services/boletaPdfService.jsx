@@ -1,3 +1,5 @@
+// BoletaDocument distribuye los datos del pedido en la boleta. generarBoletaBlob renderiza ese documento
+// y devuelve el PDF a ../components/DetallePedidoDialog.jsx (handleDescargarBoleta).
 import React from 'react';
 import {
   Document,

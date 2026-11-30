@@ -1,3 +1,5 @@
+// El manejador IPC guardar-archivo solicita el destino al usuario. Si confirma, escribe los bytes del
+// PDF en la ubicación elegida y responde al puente de ./preload.js (guardarArchivo).
 const { app, BrowserWindow, session, ipcMain, dialog } = require('electron');
 const path = require('path');
 const fs = require('fs');

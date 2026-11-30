@@ -1,3 +1,5 @@
+// Sidebar muestra el acceso del dueño a Afiliados. La ruta se resuelve en ../app.jsx y abre
+// ../pages/dueno/Afiliados.jsx (Afiliados).
 import { useState, useEffect } from 'react';
 // D16 · Recorrido vigente
 // Sidebar muestra las entradas del panel y llama a onNavigate. AppLayout.jsx recibe el callback del enrutado de app.jsx.

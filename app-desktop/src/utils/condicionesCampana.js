@@ -1,3 +1,5 @@
+// campanaAceptada compara la versión aceptada con la vigente. claveCondiciones identifica los términos
+// mostrados y formatearTasa prepara los porcentajes para la vista.
 export const campanaAceptada = campana => Boolean(
   campana?.confirmada_por_dueno && campana.version_condiciones?.trim() &&
   campana.version_confirmada?.trim() === campana.version_condiciones.trim()

@@ -1,3 +1,6 @@
+// getAll, getById y getByCategoria consultan el catálogo. create registra un producto, update modifica
+// sus datos y delete tramita su baja. updatePrecio y updateStock guardan los ajustes de precio y
+// existencias en la base.
 import { supabase, isSupabaseConfigured } from './supabase.js';
 // D16 · Recorrido vigente
 // productos.getAll conserva categoría, unidad y estado del catálogo. productos.create y productos.update persisten en Supabase, y productos.delete da de baja por estado.

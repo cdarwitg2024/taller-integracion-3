@@ -1,3 +1,5 @@
+// Los casos V02 comprueban que el resumen solicitado quede limitado a la cafetería autorizada en
+// ../src/services/resumenComisiones.js.
 // Pruebas del resumen de comisiones y de su integración con el cargador del dashboard.
 const test = require('node:test');
 const assert = require('node:assert/strict');
