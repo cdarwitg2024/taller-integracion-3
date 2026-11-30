@@ -27,7 +27,14 @@ export function useCotizacionCarrito(usuarioId) {
       error => {
         if (!activa) return;
         const estado = error.status === 422 ? 'inelegible' : 'no_disponible';
-        const mensaje = estado === 'inelegible' ? mensajeCodigoNoAplicable(error.message) : null;
+        // Un código rechazado (422) conserva el motivo de C07. Los demás
+        // fallos no deben ocultarse detrás del mismo mensaje genérico.
+        const mensaje = estado === 'inelegible' ? mensajeCodigoNoAplicable(error.message)
+          : error.status === 401 ? 'Tu sesión venció. Vuelve a iniciar sesión.'
+            : error.status === 403 ? 'Tu cuenta no tiene permisos para cotizar este código.'
+              : error.status === 400 ? 'El carrito no es válido para cotizar.'
+                : error.status === 0 ? 'No se pudo contactar con el servidor. Revisa tu conexión.'
+                  : null;
         setRespuesta({ solicitud, estado, mensaje });
       },
     );

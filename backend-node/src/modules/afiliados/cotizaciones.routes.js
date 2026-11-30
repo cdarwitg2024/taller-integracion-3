@@ -23,6 +23,8 @@ router.post('/cotizaciones', exigirSesion, async (req, res, next) => {
       { p_cafeteria_id: cafeteria_id, p_items: items, p_codigo: codigo }
     );
     if (error) {
+      // Diagnóstico sanitizado: nunca se registra el código de afiliado ni el JWT.
+      console.warn('[cotizaciones] RPC rechazada', { codigo: error.code, detalle: error.message });
       if (error.code === '22023') throw new HttpError(400, 'carrito_invalido');
       if (error.code === '42501') throw new HttpError(403, 'sin_acceso');
       if (['PGRST301', 'PGRST303', '28000'].includes(error.code)) {
@@ -40,6 +42,9 @@ router.post('/cotizaciones', exigirSesion, async (req, res, next) => {
     }
     const { subtotal, descuento_afiliado, total, motivo } = fila;
     if (motivo !== null && motivo !== 'sin_codigo') {
+      // El motivo no contiene el código; sirve para distinguir vencimiento,
+      // desactivación o autoreferencia al revisar los logs.
+      console.warn('[cotizaciones] motivo', motivo);
       return res.status(422).json({ error: motivo });
     }
     return res.json({ subtotal, descuento_afiliado, total });

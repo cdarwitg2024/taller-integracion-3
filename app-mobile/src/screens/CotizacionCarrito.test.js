@@ -121,6 +121,10 @@ test.each([
   [422, 'beneficio_usado', 'Este descuento de afiliado ya no está disponible para tu cuenta.'],
   [422, 'codigo_propio', 'No puedes aplicar tu propio código de afiliado.'],
   [422, 'motivo_nuevo', 'Este código no se puede aplicar a tu carrito.'],
+  [400, 'carrito_invalido', 'El carrito no es válido para cotizar.'],
+  [401, 'sesion_invalida', 'Tu sesión venció. Vuelve a iniciar sesión.'],
+  [403, 'sin_acceso', 'Tu cuenta no tiene permisos para cotizar este código.'],
+  [0, 'sin_conexion', 'No se pudo contactar con el servidor. Revisa tu conexión.'],
   [503, 'cotizacion_afiliada_no_disponible', 'No se pudo obtener la cotización.'],
 ])('HTTP %s con %s muestra su mensaje y permite seguir sin código', async (status, motivo, mensaje) => {
   transporte.mockResolvedValueOnce(respuesta(10000, 0, 10000))
@@ -139,6 +143,15 @@ test.each([
   expect(texto()).not.toContain(mensaje);
   expect(boton('Proceder al Pago').props.disabled).toBe(false);
   expect(solicitudes().at(-1)).not.toHaveProperty('codigo');
+});
+
+test('normaliza ids y cantidades restaurados como texto antes de cotizar', async () => {
+  await AsyncStorage.setItem('@coffeefast/cart', JSON.stringify([{ ...producto, id: '41', quantity: '2' }]));
+  transporte.mockResolvedValueOnce(respuesta(18000, 0, 18000));
+  await montar();
+  expect(solicitudes()[0]).toEqual({
+    cafeteria_id: 7, items: [{ producto_id: 41, cantidad: 2 }],
+  });
 });
 
 test('corregir un código rechazado retira el aviso y permite cotizar el nuevo código', async () => {

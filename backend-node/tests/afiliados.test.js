@@ -197,3 +197,25 @@ test('la cotización afiliada sigue deshabilitada sin la variable de entorno', a
     .expect(503, { error: 'cotizacion_afiliada_no_disponible' });
   expect(rpc).not.toHaveBeenCalled();
 });
+
+test('la cotización habilitada conserva importes y motivos de C07', async () => {
+  process.env.HABILITAR_CONFIRMACION_AFILIADA = 'true';
+  try {
+    const fila = { subtotal: 10000, descuento_afiliado: 1500, total: 8500, motivo: null };
+    rpc.mockResolvedValueOnce({ data: [fila], error: null });
+    const ok = await auth(request(app).post('/api/afiliados/cotizaciones'))
+      .send({ cafeteria_id: 7, items: [{ producto_id: 41, cantidad: 1 }], codigo: 'NORTE' })
+      .expect(200);
+    expect(ok.body).toEqual({ subtotal: 10000, descuento_afiliado: 1500, total: 8500 });
+    expect(rpc).toHaveBeenCalledWith('cotizar_carrito_afiliado', {
+      p_cafeteria_id: 7, p_items: [{ producto_id: 41, cantidad: 1 }], p_codigo: 'NORTE',
+    });
+
+    rpc.mockResolvedValueOnce({ data: [{ ...fila, descuento_afiliado: 0, total: 10000, motivo: 'codigo_propio' }], error: null });
+    await auth(request(app).post('/api/afiliados/cotizaciones'))
+      .send({ cafeteria_id: 7, items: [{ producto_id: 41, cantidad: 1 }], codigo: 'MIO' })
+      .expect(422, { error: 'codigo_propio' });
+  } finally {
+    delete process.env.HABILITAR_CONFIRMACION_AFILIADA;
+  }
+});

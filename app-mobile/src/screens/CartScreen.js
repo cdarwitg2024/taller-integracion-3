@@ -288,7 +288,9 @@ const CartScreen = ({
               {estado === 'inelegible' && (
                 <Text accessibilityLiveRegion="polite">{mensaje} Corrige el código o quítalo para seguir con el precio vigente.</Text>
               )}
-              {estado === 'no_disponible' && <Text accessibilityLiveRegion="polite">No se pudo obtener la cotización.</Text>}
+              {estado === 'no_disponible' && (
+                <Text accessibilityLiveRegion="polite">{mensaje || 'No se pudo obtener la cotización.'}</Text>
+              )}
               {requiereRecotizar && faltaCotizacion && estado !== 'cargando' && (
                 <Button title="Reintentar cotización" onPress={onRecotizar} disabled={paying} />
               )}
