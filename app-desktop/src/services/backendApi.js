@@ -59,7 +59,7 @@ export async function cambiarEstadoPedido(pedidoId, estado) {
 }
 
 /** POST /api/pedidos/validar-qr en ms-pedidos (escaneo de entrega desde el KDS) */
-export async function validarQr(token) {
+export async function validarQr(token, metodo) {
   const accessToken = await getAccessToken();
   if (!accessToken) {
     throw new Error('No hay sesión activa. Inicie sesión nuevamente.');
@@ -68,7 +68,7 @@ export async function validarQr(token) {
   const res = await fetch(`${BASE_BACKEND}/api/pedidos/validar-qr`, {
     method: 'POST',
     headers,
-    body: JSON.stringify({ qr_token: String(token) }),
+    body: JSON.stringify({ qr_token: String(token), metodo }),
   });
   const body = await res.json().catch(() => null);
   if (res.status === 401) {

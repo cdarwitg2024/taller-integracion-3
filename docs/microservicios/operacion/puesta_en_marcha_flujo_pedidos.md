@@ -68,7 +68,9 @@ Para pruebas locales, ver los comandos del documento de estado. La aceptación d
 
 ## Entrega desde el KDS
 
-El [lector del KDS](../../../app-desktop/src/components/EscanearQrDialog.jsx) envía el QR o token a POST /api/pedidos/validar-qr. La [ruta autenticada](../../../Microservices/ms-pedidos/src/modules/pedidos/pedidos.routes.js) delega en el controlador y en validarQr del [servicio de pedidos](../../../Microservices/ms-pedidos/src/modules/pedidos/pedidos.service.js). Para un pedido listo y autorizado, confirmar_entrega_pedido registra la entrega y habilita la comisión aplicable en una transacción. El KDS muestra el resultado. Un segundo escaneo informa que el pedido ya fue entregado.
+El lector del KDS envía la credencial y el método (`qr` para cámara o imagen, `token` para ingreso manual) a `POST /api/pedidos/validar-qr`. Para un pedido listo y autorizado, `confirmar_entrega_pedido_auditada` confirma la entrega, habilita la comisión aplicable y guarda el registro en `public.logs_validacion_qr` dentro de una sola transacción. Un segundo intento informa que el pedido ya fue entregado y conserva el registro de éxito original. [Lector KDS](../../../app-desktop/src/components/EscanearQrDialog.jsx) · [Servicio de pedidos](../../../Microservices/ms-pedidos/src/modules/pedidos/pedidos.service.js)
+
+Aplica el ajuste SQL con la tabla `logs_validacion_qr` y la RPC `confirmar_entrega_pedido` ya instaladas, antes de actualizar `ms-pedidos` y el cliente de escritorio. El ajuste conserva la fecha y el motivo históricos en los esquemas que usaban `creado_en` y `motivo_rechazo`. El método histórico que no se guardó se muestra como «Sin registrar». El panel **Logs de validación** actualiza la lista cada diez segundos y limita la lectura a las cafeterías asignadas al dueño. [Ajuste SQL](../../../database/fixes/auditar_entrega_qr.sql) · [Panel del dueño](../../../app-desktop/src/pages/dueno/LogsValidacion.jsx)
 
 Aportes de Diego Vásquez San Martín · c0bb688, 646f97a.
 

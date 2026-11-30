@@ -1,5 +1,5 @@
 // Los casos de entrega llaman a ../src/modules/pedidos/pedidos.service.js (validarQr) y comprueban el
-// resultado de confirmar_entrega_pedido, incluidos los escaneos repetidos.
+// resultado de confirmar_entrega_pedido_auditada, incluidos los escaneos repetidos.
 'use strict';
 
 const request = require('supertest');
@@ -114,13 +114,13 @@ jest.mock('@coffeefaster/shared', () => {
 
   const supabaseFalso = {
     rpc: jest.fn((nombre, parametros) => {
-      if (nombre !== 'confirmar_entrega_pedido') throw new Error(`RPC inesperada: ${nombre}`);
+      if (nombre !== 'confirmar_entrega_pedido_auditada') throw new Error(`RPC inesperada: ${nombre}`);
       mockEstado.entregas.push(parametros);
       return {
         select: () => ({
           maybeSingle: async () => {
             if (mockEstado.errorEntrega) return { data: null, error: mockEstado.errorEntrega };
-            const { p_pedido_id, p_cafeteria_id, p_credencial } = parametros;
+            const { p_pedido_id, p_cafeteria_id, p_credencial, p_usuario_id, p_metodo } = parametros;
             const pedido = mockEstado.pedidos.get(String(p_pedido_id));
             if (!pedido || pedido.cafeteria_id !== p_cafeteria_id ||
                 pedido.estado.trim().toLowerCase() !== 'listo' || pedido.qr_usado === true ||
@@ -130,6 +130,14 @@ jest.mock('@coffeefaster/shared', () => {
             pedido.estado = 'entregado';
             pedido.qr_usado = true;
             pedido.entregado_en = new Date().toISOString();
+            mockEstado.logs.push({
+              pedido_id: pedido.id,
+              cafeteria_id: pedido.cafeteria_id,
+              usuario_id: p_usuario_id,
+              metodo: p_metodo ?? (p_credencial === pedido.qr_token ? 'qr' : 'token'),
+              resultado: 'entregado',
+              validado_en: pedido.entregado_en
+            });
             return { data: { ...pedido }, error: null };
           }
         })
@@ -191,18 +199,18 @@ function sembrar({ estadoPedido = 'listo', qrUsado = false } = {}) {
   return pedido;
 }
 
-const entregar = (token, usuario = 'uuid-empleado-a') =>
+const entregar = (token, usuario = 'uuid-empleado-a', metodo) =>
   request(app)
     .post('/api/pedidos/validar-qr')
     .set('x-auth-user', usuario)
-    .send({ qr_token: token });
+    .send({ qr_token: token, metodo });
 
 const pedido100 = () => mockEstado.pedidos.get('100');
 
 describe('POST /api/pedidos/validar-qr', () => {
   test('QR valido: listo -> entregado, qr_usado y entregado_en en una sola operacion', async () => {
     sembrar();
-    const res = await entregar('S3T6-QR-100');
+    const res = await entregar('S3T6-QR-100', 'uuid-empleado-a', 'qr');
 
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject({ valido: true, motivo: 'entregado' });
@@ -213,11 +221,16 @@ describe('POST /api/pedidos/validar-qr', () => {
     expect(pedido.estado).toBe('entregado');
     expect(pedido.qr_usado).toBe(true);
     expect(pedido.entregado_en).toBeTruthy();
-    expect(mockEstado.logs.filter((l) => l.resultado === 'entregado')).toHaveLength(1);
+    expect(mockEstado.logs).toEqual([expect.objectContaining({
+      pedido_id: pedido.id, cafeteria_id: CAFETERIA_A, metodo: 'qr',
+      resultado: 'entregado', validado_en: pedido.entregado_en
+    })]);
     expect(mockEstado.entregas).toEqual([{
       p_pedido_id: 100,
       p_cafeteria_id: CAFETERIA_A,
-      p_credencial: 'S3T6-QR-100'
+      p_credencial: 'S3T6-QR-100',
+      p_usuario_id: mockEstado.usuarios.get('uuid-empleado-a').id,
+      p_metodo: 'qr'
     }]);
     expect(res.body.comision).toBeUndefined();
     expect(mockEstado.consultas).not.toContain('movimientos_comision');
@@ -244,19 +257,22 @@ describe('POST /api/pedidos/validar-qr', () => {
   });
 
   test.each([
-    ['QR UUID', '12345678-1234-4234-8234-123456789abc'],
-    ['contingencia con columna QR de tipo UUID', 'CF-0425']
-  ])('%s confirma la entrega', async (_caso, credencial) => {
+    ['QR UUID', '12345678-1234-4234-8234-123456789abc', 'qr', undefined],
+    ['contingencia con columna QR de tipo UUID', 'CF-0425', 'token', 'token']
+  ])('%s confirma y audita la entrega', async (_caso, credencial, metodoEsperado, metodo) => {
     const pedido = sembrar();
     mockEstado.qrEsUuid = true;
     pedido.qr_token = '12345678-1234-4234-8234-123456789abc';
     pedido.codigo_retiro_diario = 'CF-0425';
 
-    const res = await entregar(credencial);
+    const res = await entregar(credencial, 'uuid-empleado-a', metodo);
 
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject({ valido: true, motivo: 'entregado' });
     expect(pedido).toMatchObject({ estado: 'entregado', qr_usado: true });
+    expect(mockEstado.logs).toEqual([expect.objectContaining({
+      metodo: metodoEsperado, resultado: 'entregado'
+    })]);
   });
 
   test('repetir el QR devuelve ya_entregado y no reescribe la entrega', async () => {
@@ -394,11 +410,13 @@ describe('POST /api/pedidos/validar-qr', () => {
     expect(mockEstado.entregas).toEqual([{
       p_pedido_id: 100,
       p_cafeteria_id: CAFETERIA_A,
-      p_credencial: 'S3T6-QR-100'
+      p_credencial: 'S3T6-QR-100',
+      p_usuario_id: mockEstado.usuarios.get('uuid-empleado-a').id,
+      p_metodo: null
     }]);
     expect(res.body.comision).toBeUndefined();
     expect(mockEstado.consultas).not.toContain('movimientos_comision');
     expect(mockEstado.consultas).toContain('pedidos');
-    expect(mockEstado.consultas).toContain('logs_validacion_qr');
+    expect(mockEstado.consultas).not.toContain('logs_validacion_qr');
   });
 });

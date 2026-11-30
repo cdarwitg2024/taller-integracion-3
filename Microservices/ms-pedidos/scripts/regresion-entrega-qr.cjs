@@ -122,14 +122,14 @@ const iniciarSesion = async (email) => {
   return res.body.access_token;
 };
 
-const validar = async (credencial, jwt) => {
+const validar = async (credencial, jwt, metodo) => {
   const res = await fetch(`${MS_PEDIDOS_URL}/api/pedidos/validar-qr`, {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${jwt}`,
       'Content-Type': 'application/json'
     },
-    body: JSON.stringify({ qr_token: credencial })
+    body: JSON.stringify({ qr_token: credencial, metodo })
   });
   const body = await res.json().catch(() => null);
   return { status: res.status, body };
@@ -143,7 +143,8 @@ const leerPedido = async (id) => {
 
 const contarLogsEntregado = async (id) => {
   const res = await rest(`/logs_validacion_qr?select=id&pedido_id=eq.${id}&resultado=eq.entregado`);
-  return Array.isArray(res.body) ? res.body.length : 0;
+  check(res.status === 200, `No se pudo contar la auditoría de ${id}: HTTP ${res.status}`);
+  return res.body.length;
 };
 
 const resultados = [];
@@ -158,26 +159,25 @@ const check = (condicion, mensaje) => {
   if (!condicion) throw new Error(mensaje);
 };
 
-async function crearEmpleado(sufijo, cafeteriaId) {
+async function crearPersonal(sufijo, cafeteriaId, rolId = 2) {
   const email = `s3t6.${sufijo}.${marca.toLowerCase()}@example.test`;
   const auth = await adminCrearUsuario(email);
   datos.auth.push(auth.id);
 
   const creado = await buscarUsuarioPorEmail(email);
   if (!creado) throw new Error(`Auth creo ${email} pero no hay fila en public.usuarios`);
+  datos.usuarios.push(creado.id);
   const usuario = await actualizar('usuarios', `id=eq.${creado.id}`, {
-    rol_id: 2,
+    rol_id: rolId,
     nombre: 'S3T6',
     apellido: sufijo,
     activo: true
   });
-  datos.usuarios.push(usuario.id);
-
   await insertar('cafeteria_usuarios', {
     usuario_id: usuario.id,
     cafeteria_id: cafeteriaId,
-    cargo: 'Empleado de regresion',
-    gestiona_pedidos_kds: true
+    cargo: 'Personal de regresión',
+    gestiona_pedidos_kds: rolId === 2
   });
 
   return { id: usuario.id, email, jwt: await iniciarSesion(email) };
@@ -235,8 +235,10 @@ async function principal() {
   const cafeteriaB = await insertar('cafeterias', { nombre: `[S3T6] Cafeteria B ${marca}`, activa: true });
   datos.cafeterias.push(cafeteriaB.id);
 
-  const empleadoA = await crearEmpleado('empleado-a', cafeteriaA.id);
-  const empleadoB = await crearEmpleado('empleado-b', cafeteriaB.id);
+  const empleadoA = await crearPersonal('empleado-a', cafeteriaA.id);
+  const empleadoB = await crearPersonal('empleado-b', cafeteriaB.id);
+  const duenoA = await crearPersonal('dueno-a', cafeteriaA.id, 3);
+  const duenoB = await crearPersonal('dueno-b', cafeteriaB.id, 3);
   const comprador = await crearComprador();
 
   const pedidoQr = await crearPedido({ cafeteriaId: cafeteriaA.id, usuarioId: comprador.id, estado: 'listo', sufijo: 'A' });
@@ -246,7 +248,7 @@ async function principal() {
   const pedidoAjeno = await crearPedido({ cafeteriaId: cafeteriaA.id, usuarioId: comprador.id, estado: 'listo', sufijo: 'E' });
 
   await escenario('1. QR valido sobre pedido listo', async () => {
-    const res = await validar(pedidoQr.qr_token, empleadoA.jwt);
+    const res = await validar(pedidoQr.qr_token, empleadoA.jwt, 'qr');
     check(res.status === 200 && res.body?.valido === true, `QR valido rechazado: ${JSON.stringify(res)}`);
     const pedido = await leerPedido(pedidoQr.id);
     check(pedido.estado === 'entregado' && pedido.qr_usado === true && pedido.entregado_en, 'QR no persistio la entrega');
@@ -255,7 +257,7 @@ async function principal() {
   });
 
   await escenario('2. Token de contingencia valido sobre otro pedido listo', async () => {
-    const res = await validar(pedidoToken.codigo_retiro_diario, empleadoA.jwt);
+    const res = await validar(pedidoToken.codigo_retiro_diario, empleadoA.jwt, 'token');
     check(res.status === 200 && res.body?.valido === true, `Token valido rechazado: ${JSON.stringify(res)}`);
     const pedido = await leerPedido(pedidoToken.id);
     check(pedido.estado === 'entregado' && pedido.qr_usado === true && pedido.entregado_en, 'Token no persistio la entrega');
@@ -337,6 +339,32 @@ async function principal() {
       conCredencialValida: conCredencialValida.body,
       conCredencialInexistente: conCredencialInexistente.body
     };
+  });
+
+  await escenario('10. Consulta de logs desde el panel del dueño', async () => {
+    const consulta = new URLSearchParams({
+      select: 'id,pedido_id,usuario_id,metodo,resultado,detalle,validado_en,usuarios(nombre,apellido)',
+      pedido_id: `in.(${pedidoQr.id},${pedidoToken.id})`,
+      resultado: 'eq.entregado',
+      order: 'validado_en.desc.nullslast,id.desc'
+    });
+    const leerComo = async ({ jwt }) => {
+      const res = await rest(`/logs_validacion_qr?${consulta}`, {
+        headers: { Authorization: `Bearer ${jwt}` }
+      });
+      check(res.status === 200, `Falló la consulta de logs del panel: HTTP ${res.status} ${res.body?.code || ''}`);
+      return res.body;
+    };
+    const filas = await leerComo(duenoA);
+    check(filas.length === 2, 'El dueño debe ver exactamente dos entregas');
+    for (const [pedido, metodo] of [[pedidoQr, 'qr'], [pedidoToken, 'token']]) {
+      const fila = filas.find(log => log.pedido_id === pedido.id);
+      check(fila?.metodo === metodo && fila.usuario_id === empleadoA.id && fila.validado_en,
+        `La auditoría del pedido ${pedido.id} no coincide con la entrega`);
+    }
+    check((await leerComo(duenoB)).length === 0, 'El dueño de otra cafetería recibió logs ajenos');
+    check((await leerComo(empleadoA)).length === 0, 'El empleado recibió logs del dueño');
+    return { metodos: filas.map(log => log.metodo) };
   });
 
   return { marca, pedidos: datos.pedidos };

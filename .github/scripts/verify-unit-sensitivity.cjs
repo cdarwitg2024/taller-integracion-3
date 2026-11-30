@@ -1,6 +1,3 @@
-// Los casos de campañas y dashboard cambian una condición en una copia temporal. tests/campanas.test.cjs
-// y tests/dashboard.test.cjs de app-desktop deben detectar la versión incorrecta o la respuesta
-// obsoleta.
 // Cada defecto se introduce en una copia aislada; se exige una aserción fallida.
 const fs = require('node:fs');
 const path = require('node:path');
@@ -40,14 +37,20 @@ const selected = process.argv[2];
 assert.ok(!selected || cases.some(c => c[0] === selected), 'Proyecto de mutación desconocido');
 for (const [name, folder, file, before, after, test] of cases.filter(c => !selected || c[0] === selected)) {
   const source = path.join(root, folder);
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cf-unit-sensitivity-'));
+  // Node resuelve las dependencias de escritorio desde el directorio padre.
+  const tempRoot = name === 'desktop' ? path.join(source, '.cache') : os.tmpdir();
+  fs.mkdirSync(tempRoot, { recursive: true });
+  const dir = fs.mkdtempSync(path.join(tempRoot, 'cf-unit-sensitivity-'));
+  const label = `${name}: ${file} → ${test}`;
   try {
     for (const entry of ['src', 'tests', '__tests__', 'assets', 'jest.config.js', 'jest.setup.js', 'babel.config.js', 'package.json']) {
       if (fs.existsSync(path.join(source, entry))) fs.cpSync(path.join(source, entry), path.join(dir, entry), { recursive: true });
     }
-    fs.symlinkSync(path.join(source, 'node_modules'), path.join(dir, 'node_modules'), process.platform === 'win32' ? 'junction' : 'dir');
+    if (name !== 'desktop') {
+      fs.symlinkSync(path.join(source, 'node_modules'), path.join(dir, 'node_modules'), process.platform === 'win32' ? 'junction' : 'dir');
+    }
     const target = path.join(dir, file), original = fs.readFileSync(target, 'utf8').replace(/\r\n/g, '\n');
-    assert.equal(original.split(before).length, 2, `Mutación ambigua: ${name}`);
+    assert.equal(original.split(before).length, 2, `La mutación debe coincidir una vez: ${label}`);
     fs.writeFileSync(target, original.replace(before, after));
     const output = path.join(dir, 'results.json');
     const args = name === 'desktop' ? ['--test', '--test-reporter=tap', test] : [
@@ -56,14 +59,15 @@ for (const [name, folder, file, before, after, test] of cases.filter(c => !selec
     ];
     const result = spawnSync(process.execPath, args, { cwd: dir, encoding: 'utf8', timeout: 120000 });
     const log = (result.stdout || '') + (result.stderr || '');
-    assert.ok(!result.error && result.status !== 0, `No detectado: ${name}\n${log}`);
-    if (name === 'desktop') assert.match(log, /ERR_ASSERTION/, log);
+    if (result.error) throw result.error;
+    assert.ok(result.status !== 0, `No detectado: ${label}\n${log}`);
+    if (name === 'desktop') assert.match(log, /ERR_ASSERTION/, `Sin aserción fallida: ${label}\n${log}`);
     else {
       assert.ok(fs.existsSync(output), log);
       const report = JSON.parse(fs.readFileSync(output));
       assert.ok(report.numFailedTests > 0, `Falló infraestructura, no una aserción: ${name}\n${log}`);
     }
-    console.log(`DETECTADO: ${name} (${file})`);
+    console.log(`DETECTADO: ${label}`);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

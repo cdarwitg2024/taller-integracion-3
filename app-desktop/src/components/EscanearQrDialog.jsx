@@ -212,7 +212,7 @@ function EscanearQrDialog({ open, cafeteriaId, usuarioId, onClose }) {
   }, [open, detenerCamara]);
 
   // Función principal de validación contra backend / Supabase
-  const validar = useCallback(async (tokenCrudo) => {
+  const validar = useCallback(async (tokenCrudo, metodo) => {
     if (!tokenCrudo || procesando.current) return;
 
     const textoLimpio = String(tokenCrudo).trim();
@@ -226,14 +226,12 @@ function EscanearQrDialog({ open, cafeteriaId, usuarioId, onClose }) {
     ultimoToken.current = textoLimpio;
     setErrorConexion('');
 
-    console.log('[KDS Escáner] Procesando lectura de QR:', textoLimpio);
 
     // Extraer token candidato
     const token = normalizarTokenQR(textoLimpio);
 
     // Si el QR leído no contiene ningún formato de credencial reconocido
     if (!token) {
-      console.warn('[KDS Escáner] QR sin formato de credencial válido:', textoLimpio);
       setResultado({
         valido: false,
         razon: 'Código QR no reconocido. No corresponde a un pedido de CoffeeFaster.',
@@ -248,7 +246,7 @@ function EscanearQrDialog({ open, cafeteriaId, usuarioId, onClose }) {
       // El servicio es la UNICA autoridad de entrega. El KDS no escribe en
       // Supabase ni reinterpreta un rechazo: muestra lo que responde el
       // contrato POST /api/pedidos/validar-qr con { qr_token }.
-      const res = await backendApi.validarQr(token);
+      const res = await backendApi.validarQr(token, metodo);
 
       if (!res || typeof res.valido === 'undefined') {
         throw new Error('El servicio de pedidos devolvió una respuesta inválida al validar la entrega.');
@@ -386,7 +384,7 @@ function EscanearQrDialog({ open, cafeteriaId, usuarioId, onClose }) {
                 const qr = jsQR(imgData.data, w, h, { inversionAttempts: 'attemptBoth' });
 
                 if (qr && qr.data && qr.data.trim()) {
-                  void validar(qr.data.trim());
+                  void validar(qr.data.trim(), 'qr');
                 }
               }
             }
@@ -449,7 +447,7 @@ function EscanearQrDialog({ open, cafeteriaId, usuarioId, onClose }) {
           jsQR(imgData.data, w, h, { inversionAttempts: 'attemptBoth' });
 
         if (qr && qr.data && qr.data.trim()) {
-          void validar(qr.data.trim());
+          void validar(qr.data.trim(), 'qr');
         } else {
           setResultado({
             valido: false,
@@ -654,7 +652,7 @@ function EscanearQrDialog({ open, cafeteriaId, usuarioId, onClose }) {
                 value={tokenInput}
                 onChange={(e) => setTokenInput(e.target.value)}
                 onKeyDown={(e) => {
-                  if (e.key === 'Enter') void validar(tokenInput);
+                  if (e.key === 'Enter') void validar(tokenInput, 'token');
                 }}
                 slotProps={{
                   input: { startAdornment: <KeyIcon sx={{ color: 'rgba(255,255,255,0.6)', mr: 1 }} /> },
@@ -670,7 +668,7 @@ function EscanearQrDialog({ open, cafeteriaId, usuarioId, onClose }) {
                 size="large"
                 sx={{ minHeight: 48 }}
                 disabled={!tokenInput.trim() || procesando.current}
-                onClick={() => void validar(tokenInput)}
+                onClick={() => void validar(tokenInput, 'token')}
               >
                 Validar Token
               </Button>

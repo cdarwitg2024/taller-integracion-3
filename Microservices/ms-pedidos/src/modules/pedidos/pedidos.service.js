@@ -776,20 +776,17 @@ function rechazoEntrega(motivo, razon, pedido = null) {
 }
 
 /**
- * Audita el intento en `logs_validacion_qr` con columnas comunes al DDL
- * versionado y al esquema local. La entrega ya fue confirmada por el UPDATE
- * atomico, asi que un fallo de auditoria no revierte la entrega: se registra
- * en el log del servicio y se continua.
+ * Registra los rechazos de un pedido identificado. Las entregas exitosas
+ * se auditan en la transacción de confirmar_entrega_pedido_auditada.
  */
-async function registrarLogEntrega(cliente, { pedido, usuarioId, credencial, resultado, detalle }) {
-  if (!pedido?.id) return;
+async function registrarRechazoEntrega(cliente, { pedido, usuarioId, metodo, detalle }) {
   try {
     const { error } = await cliente.from('logs_validacion_qr').insert({
       pedido_id: pedido.id,
       cafeteria_id: pedido.cafeteria_id,
       usuario_id: usuarioId,
-      qr_token: credencial,
-      resultado,
+      metodo,
+      resultado: 'rechazado',
       detalle,
       validado_en: new Date().toISOString()
     });
@@ -914,7 +911,9 @@ async function validarQr({ user, body }) {
   if (!user) throw new HttpError(401, 'Usuario no autenticado');
 
   const credencial = typeof body?.qr_token === 'string' ? body.qr_token.trim() : '';
-  if (!credencial || !CREDENCIAL_ENTREGA_SEGURA.test(credencial)) {
+  const metodo = body?.metodo ?? null;
+  if (!credencial || !CREDENCIAL_ENTREGA_SEGURA.test(credencial) ||
+      (metodo !== null && metodo !== 'qr' && metodo !== 'token')) {
     return rechazoEntrega(
       'credencial_invalida',
       'QR o token de retiro no válido. Verifica el código e intenta nuevamente.'
@@ -977,11 +976,10 @@ async function validarQr({ user, body }) {
     'No se pudo verificar la cafetería del empleado'
   );
   if (!pertenece) {
-    await registrarLogEntrega(cliente, {
+    await registrarRechazoEntrega(cliente, {
       pedido,
       usuarioId: usuarioInterno.id,
-      credencial,
-      resultado: 'rechazado',
+      metodo,
       detalle: 'El empleado no pertenece a la cafetería del pedido.'
     });
     // No se devuelve `pedido`: un empleado de otra cafeteria no debe recibir
@@ -994,33 +992,33 @@ async function validarQr({ user, body }) {
 
   const estadoActual = normalizarEstado(pedido.estado);
   if (estadoActual === 'entregado' || pedido.qr_usado === true) {
-    await registrarLogEntrega(cliente, {
+    await registrarRechazoEntrega(cliente, {
       pedido,
       usuarioId: usuarioInterno.id,
-      credencial,
-      resultado: 'rechazado',
+      metodo,
       detalle: 'Este pedido ya fue entregado.'
     });
     return rechazoEntrega('ya_entregado', 'Este pedido ya fue entregado.', pedido);
   }
   if (estadoActual !== 'listo') {
     const razon = `El pedido #${pedido.id} aún no está listo para retiro (estado: ${estadoActual || pedido.estado}).`;
-    await registrarLogEntrega(cliente, {
+    await registrarRechazoEntrega(cliente, {
       pedido,
       usuarioId: usuarioInterno.id,
-      credencial,
-      resultado: 'rechazado',
+      metodo,
       detalle: razon
     });
     return rechazoEntrega('no_listo', razon, pedido);
   }
 
-  // La RPC confirma la entrega y habilita la comisión en la misma transacción.
+  // La RPC confirma la entrega, habilita la comisión y registra la auditoría.
   const { data: actualizado, error: errUpdate } = await cliente
-    .rpc('confirmar_entrega_pedido', {
+    .rpc('confirmar_entrega_pedido_auditada', {
       p_pedido_id: pedido.id,
       p_cafeteria_id: pedido.cafeteria_id,
-      p_credencial: credencial
+      p_credencial: credencial,
+      p_usuario_id: usuarioInterno.id,
+      p_metodo: metodo
     })
     .select(CAMPOS_PEDIDO_PUBLICOS)
     .maybeSingle();
@@ -1039,11 +1037,10 @@ async function validarQr({ user, body }) {
     if (errVigente) throw new HttpError(503, errVigente.message);
 
     if (vigente && (normalizarEstado(vigente.estado) === 'entregado' || vigente.qr_usado === true)) {
-      await registrarLogEntrega(cliente, {
+      await registrarRechazoEntrega(cliente, {
         pedido,
         usuarioId: usuarioInterno.id,
-        credencial,
-        resultado: 'rechazado',
+        metodo,
         detalle: 'Este pedido ya fue entregado.'
       });
       return rechazoEntrega('ya_entregado', 'Este pedido ya fue entregado.', vigente);
@@ -1051,23 +1048,14 @@ async function validarQr({ user, body }) {
 
     const estado = normalizarEstado(vigente?.estado) || vigente?.estado || pedido.estado;
     const razon = `El pedido #${pedido.id} aún no está listo para retiro (estado: ${estado}).`;
-    await registrarLogEntrega(cliente, {
+    await registrarRechazoEntrega(cliente, {
       pedido,
       usuarioId: usuarioInterno.id,
-      credencial,
-      resultado: 'rechazado',
+      metodo,
       detalle: razon
     });
     return rechazoEntrega('no_listo', razon, vigente || pedido);
   }
-
-  await registrarLogEntrega(cliente, {
-    pedido,
-    usuarioId: usuarioInterno.id,
-    credencial,
-    resultado: 'entregado',
-    detalle: `Pedido #${pedido.id} entregado mediante QR/token.`
-  });
 
   return {
     valido: true,

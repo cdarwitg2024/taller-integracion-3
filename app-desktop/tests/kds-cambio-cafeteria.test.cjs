@@ -66,6 +66,8 @@ test('KDS muestra la espera desde la creación del pedido con unidades explícit
   assert.match(textoRenderizado(tree.toJSON()), /7 min 5 s/);
   act(() => tree.update(hora('2026-11-28T19:34:55Z')));
   assert.match(textoRenderizado(tree.toJSON()), /5 s/);
+  // El campo legado hora representa la hora local del equipo.
+  t.mock.timers.setTime(new Date(2026, 10, 28, 19, 35).getTime());
   act(() => tree.update(hora(undefined, { hora: '19:27' })));
   assert.match(textoRenderizado(tree.toJSON()), /8 min 0 s/);
   act(() => tree.update(hora(null, { hora: '25:99' })));
@@ -900,7 +902,7 @@ test('Escáner: tras cambiar de cafetería envía una sola validación al servic
   await completar(() => validar.props.onClick());
 
   assert.equal(llamadas.length, 1);
-  assert.deepEqual(llamadas[0], ['QR-TST-1']);
+  assert.deepEqual(llamadas[0], ['QR-TST-1', 'token']);
 });
 
 test('Escáner: una validación atrasada no publica resultado, no suena ni usa fallback al cerrar, cambiar de cafetería o desmontar', async t => {
