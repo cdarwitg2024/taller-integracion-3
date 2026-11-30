@@ -14,6 +14,12 @@ Revisión del **29 de noviembre de 2026** (America/Santiago). Consulta de solo l
 
 El `imageID` del Pod listo de `ms-pedidos` coincide con el digest declarado. La etiqueta OCI de esa imagen identifica el commit `27df7e959a874f84cd656ee9673b7995266bbaef`. El parche de auditoría preparado localmente quedó sin publicar. No se observó un Deployment de `backend-node`; el preflight del CD exige que esté listo y que el gateway enrute las afiliaciones hacia él.
 
+### Intento de corte posterior al inventario
+
+Se publicó `backend-node` desde `d72a8338d3505263550e373dd8dbc44d5d06c04e` y se dejó una réplica lista con el digest `sha256:7ba29821fd3cb27892018636537e8c24f3abeb1fabe64bd851abe7000cb52b45`. El límite de CPU se ajustó de 150m a 75m debido a la cuota compartida del clúster. Desde el gateway, el servicio devolvió HTTP 200 en salud y HTTP 401 en saldo sin sesión.
+
+El nuevo gateway necesitaba 300m adicionales de límite de CPU para arrancar en paralelo. La cuota compartida estaba al máximo, por lo que se revirtió el rollout y se comprobó que el Pod original siguiera listo. `/api/afiliados` continúa apuntando a su contenedor `ms-afiliados` por `127.0.0.1:3006`. El corte debe esperar capacidad para el rollout en paralelo o una ventana coordinada. El preflight de CD Kubernetes sigue pendiente por la ruta activa del gateway.
+
 ## Observación histórica del 1 de noviembre
 
 Contexto consultado: estudiante-cdarwitg. Namespace de los recursos: student-cdarwitg. No confundir estos dos nombres.
