@@ -33,9 +33,11 @@ RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $$
   SELECT EXISTS (
     SELECT 1
     FROM public.usuarios u
+    JOIN public.roles r ON r.id = u.rol_id
     JOIN public.cafeteria_usuarios cu ON cu.usuario_id = u.id
     WHERE u.auth_user_id = auth.uid() AND u.activo IS TRUE
-      AND u.rol_id = 3 AND cu.cafeteria_id = p_cafeteria_id
+      AND lower(translate(btrim(r.nombre), 'Ññ', 'Nn')) = 'dueno'
+      AND cu.cafeteria_id = p_cafeteria_id
   );
 $$;
 REVOKE ALL ON FUNCTION public.puede_leer_validaciones_qr(bigint) FROM PUBLIC;
