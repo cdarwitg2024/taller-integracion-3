@@ -5,17 +5,19 @@
 param(
   [string]$Registry = 'cdarwitg2024',
   [string]$TagCatalogo = 'v1.0.0',
-  [string]$TagPedidos = 'v1.0.3'
+  [string]$TagPedidos = 'v1.0.3',
+  [string]$TagBackend = 'release'
 )
 
 $ErrorActionPreference = 'Stop'
 $imagenes = @(
   "$Registry/ms-cafeterias:$TagCatalogo",
   "$Registry/ms-menus:$TagCatalogo",
-  "$Registry/ms-pedidos:$TagPedidos"
+  "$Registry/ms-pedidos:$TagPedidos",
+  "$Registry/backend-node:$TagBackend"
 )
 
-# Comprobar las tres imágenes antes de iniciar la publicación de la primera.
+# Comprobar todas las imágenes antes de iniciar la publicación.
 foreach ($imagen in $imagenes) {
   docker image inspect $imagen --format '{{.Id}}' | Out-Null
   if ($LASTEXITCODE -ne 0) { throw "Falta la imagen local $imagen. Ejecuta build antes de publicar." }

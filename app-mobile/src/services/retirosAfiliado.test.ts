@@ -1,3 +1,10 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
+ * Pruebas con respuestas controladas; no acreditan un APK, una operación Cloud ni la implementación del servidor.
+ * test/test.each: escenarios y aserciones de este archivo; no implementan funciones de producción.
+ * Continúa: app-mobile/src/services/retirosAfiliado.ts; el recorrido termina en las aserciones test/test.each del mismo archivo.
+ * Evidencia: 8afd8b7, da6fb72. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
 import { consultarRetirosAfiliado } from './retirosAfiliado';
 import { supabase } from '../lib/supabase';
 jest.mock('../lib/supabase', () => ({ supabase: { from: jest.fn(), auth: { refreshSession: jest.fn() } } }));

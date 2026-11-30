@@ -1,3 +1,12 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
+ * Escenario opt-in S3 ejecutado por el runner desechable; no usa Cloud y sin sus variables se omite.
+ * texto: recoge el texto visible.
+ * esperar: espera una condición de la integración.
+ * pulsar: ejecuta la acción accesible bajo act.
+ * Continúa: app-mobile/src/screens/afiliaciones/OportunidadesScreen.js::OportunidadesScreen; el recorrido termina en las aserciones test/test.each del mismo archivo.
+ * Evidencia: df4fa67, 693645b. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
 // Opt-in: el runner crea servicios y datos desechables antes de ejecutar este caso.
 import React from 'react';
 import { Text, TouchableOpacity } from 'react-native';

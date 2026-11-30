@@ -1,4 +1,9 @@
+// main usa post para verificar el estado HTTP y el cuerpo de la confirmación ante saldo, stock o precio
+// insuficiente. ./supabase.cjs simula las respuestas de procesar_pago.
 'use strict';
+
+// D16 · Recorrido vigente
+// Los escenarios D13 confirman por el gateway una compra sin código y otra tras retirarlo. main coteja total, descuento y comisiones con el fixture de ./supabase.cjs.
 
 const assert = require('node:assert/strict');
 const { setTimeout: delay } = require('node:timers/promises');

@@ -1,3 +1,4 @@
+// OrdersDistributionChart representa la distribución de pedidos a partir de las estadísticas del panel.
 import { Paper, Typography, Box, Chip } from '@mui/material';
 import CheckCircleOutlinedIcon from '@mui/icons-material/CheckCircleOutlined';
 import {

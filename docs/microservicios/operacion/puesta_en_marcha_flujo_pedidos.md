@@ -1,6 +1,6 @@
 # Puesta en marcha — apps, gateway y Supabase
 
-Revisado el 11 de noviembre de 2026. Ver [estado funcional y pendientes](../../estado-actual.md).
+Revisado el 29 de noviembre de 2026. Ver [estado funcional y pendientes](../../estado-actual.md).
 
 ## Configuración
 
@@ -49,6 +49,15 @@ Cancelar mediante PATCH de estado en ms-pedidos deriva a `cancelar_pedido` con e
 
 Si la lectura de pedidos devuelve `PGRST303: JWT expired`, Mobile intenta renovar la sesión y repite la lectura una vez. Si la sesión ya no puede renovarse, vuelve a iniciar sesión.
 
+## Recuperación de una compra cotizada
+
+`POST /api/pedidos` llega a `crearPedido` en
+[ms-pedidos](../../../Microservices/ms-pedidos/src/modules/pedidos/pedidos.service.js).
+Con total aceptado y clave, `confirmarPago` delega en `procesar_pago`.
+La RPC puede devolver el pedido previamente confirmado para esa clave.
+La app muestra el comprobante devuelto. La recuperación y la cancelación se
+cotejan por ID en el [registro D15](../../mobile/validacion/D15-Evidencia-del-checkout.md).
+
 ## Base de datos
 
 Los archivos vigentes para revisar son app-mobile/tabla_mobile/rpc_qr.sql, rpc_cancelar_pedido.sql y database/fixes/. La antigua receta que nombraba crear_rpc_pagos.sql, crear_wallet_tables.sql, seed_menu_realista.sql y setup_movil_completo.sql no corresponde al árbol actual y no debe ejecutarse.
@@ -56,3 +65,17 @@ Los archivos vigentes para revisar son app-mobile/tabla_mobile/rpc_qr.sql, rpc_c
 No hay una cadena completa de migraciones reproducible desde una base vacía. Inventariar funciones, tablas y RLS reales antes de aplicar SQL. No usar resets ni seeds sobre Cloud. Ver [inventario de dependencias](../../base-datos/dependencias-sql-ms-pedidos.md) y la actualización de [estado actual](../../estado-actual.md).
 
 Para pruebas locales, ver los comandos del documento de estado. La aceptación de solicitudes solo persiste resolución administrativa: no repone stock.
+
+## Entrega desde el KDS
+
+El lector del KDS envía la credencial y el método (`qr` para cámara o imagen, `token` para ingreso manual) a `POST /api/pedidos/validar-qr`. Para un pedido listo y autorizado, `confirmar_entrega_pedido_auditada` confirma la entrega, habilita la comisión aplicable y guarda el registro en `public.logs_validacion_qr` dentro de una sola transacción. Un segundo intento informa que el pedido ya fue entregado y conserva el registro de éxito original. [Lector KDS](../../../app-desktop/src/components/EscanearQrDialog.jsx) · [Servicio de pedidos](../../../Microservices/ms-pedidos/src/modules/pedidos/pedidos.service.js)
+
+Aplica el ajuste SQL con la tabla `logs_validacion_qr` y la RPC `confirmar_entrega_pedido` ya instaladas, antes de actualizar `ms-pedidos` y el cliente de escritorio. El ajuste conserva la fecha y el motivo históricos en los esquemas que usaban `creado_en` y `motivo_rechazo`. El método histórico que no se guardó se muestra como «Sin registrar». El panel **Logs de validación** actualiza la lista cada diez segundos y limita la lectura a las cafeterías asignadas al dueño. [Ajuste SQL](../../../database/fixes/auditar_entrega_qr.sql) · [Panel del dueño](../../../app-desktop/src/pages/dueno/LogsValidacion.jsx)
+
+El 29 de noviembre el operador confirmó que la función auditada quedó instalada en Supabase Cloud. La imagen del parche quedó construida localmente. La publicación, la actualización de Desktop y la comprobación con un retiro real siguen pendientes. [Registro de validación](../../calidad/validacion/revision-pruebas.md)
+
+Aportes de Diego Vásquez San Martín · c0bb688, 646f97a.
+
+## Confirmación del pago
+
+`POST /api/pedidos` entra por la [ruta autenticada](../../../Microservices/ms-pedidos/src/modules/pedidos/pedidos.routes.js). Para una cotización confirmada, [crearPedido](../../../Microservices/ms-pedidos/src/modules/pedidos/pedidos.service.js) delega en `confirmarPago`, que llama a `procesar_pago` con el total aceptado y la clave del intento. La respuesta devuelve el pedido confirmado o el motivo de rechazo, por ejemplo saldo insuficiente. Los [casos de gateway C07](../../../Microservices/tests/c07/gateway.cjs) comprueban los códigos HTTP y que un rechazo se informe sin cobro.

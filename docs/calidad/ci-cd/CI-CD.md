@@ -1,9 +1,11 @@
 # CI/CD de CoffeeFast
 
-Revisado el 11 de noviembre de 2026 contra los workflows del repositorio. CI comprueba cambios antes de integrarlos. CD publica las imágenes del commit validado y despliega por digest.
+Revisado el 29 de noviembre de 2026 contra los workflows del repositorio. CI comprueba cambios antes de integrarlos. CD publica las imágenes del commit validado y despliega por digest.
+
+La consulta del clúster del 29 de noviembre no encontró el Deployment `backend-node`, requerido por el preflight de CD Kubernetes. Las verificaciones de la auditoría de entregas corresponden al entorno local. [Estado del clúster](../../kubernetes/estado-actual.md) · [Validación local](../validacion/revision-pruebas.md)
 
 > [!NOTE]
-> Actualizado el 29 de noviembre de 2026: el registro histórico siguiente describe el corte con tres servicios. El estado actual de los workflows y de `.github/scripts/validate-release.cjs` incluye también `ms-afiliados`: cuatro servicios en la matriz, cuatro imágenes publicadas y cuatro Deployments. Ver [CAM-306](../validacion/CAM-306-Documentar-funciones-y-flujos-implementados.md) para los puntos de entrada vigentes.
+> Actualizado el 30 de noviembre de 2026: el registro histórico siguiente describe el corte con tres servicios. `backend-node` sustituyó a `ms-afiliados` para las rutas `/api/afiliados`: la matriz de `ci-microservices.yml` sigue con tres servicios, `backend-node` se valida en `ci-functional.yml`, y `cd-docker.yml` publica y `cd-kubernetes.yml` despliega cuatro imágenes validadas por `validate-release.cjs`. Ver [CAM-306](../validacion/CAM-306-Documentar-funciones-y-flujos-implementados.md) para los puntos de entrada vigentes.
 
 La publicación y el despliegue se inician manualmente en `main` y requieren sus respectivas variables de habilitación. El estado real de esas variables y de los Environments se verifica en GitHub.
 
@@ -32,9 +34,9 @@ Todos los CI usan Node 22, coincidente con `node:22-alpine` en los Dockerfiles. 
 - Mobile declara `lint: eslint .` y extiende `@react-native`, pero su lockfile no contiene `eslint` ni `@react-native/eslint-config`. Se emite advertencia: **lint no está validado**. Solución pendiente: elegir versiones compatibles, agregarlas como devDependencies, actualizar el lockfile y habilitar `npm run lint`. No se instalan paquetes arbitrarios ni se ocultan fallos con `continue-on-error`.
 - Desktop usa React 18 con `react-qr-reader@3.0.0-beta-1`, que declara peers React 16/17. Se utiliza explícitamente `--legacy-peer-deps`, comprobado mediante simulación de instalación. La solución de fondo es actualizar/reemplazar ese lector y regenerar su lockfile; el flag no demuestra compatibilidad funcional completa.
 - Cada servicio depende de `@coffeefaster/shared` mediante `file:../shared`. Node resuelve dependencias desde ese directorio compartido. CI crea un enlace `shared/node_modules` hacia las dependencias instaladas del servicio, evitando instalar paquetes sin lockfile en shared. Cada servicio corre en un runner distinto. Los Dockerfiles ya copian shared como directorio real dentro de `node_modules`.
-- El contexto Docker correcto es **`Microservices/`**. Su `.dockerignore` excluye dependencias locales, `.env`, variantes locales, tests y otros archivos. Los Dockerfiles usan `npm install --omit=dev` y una base mutable: reconstruir un tag SHA no garantiza bytes idénticos. Por eso Kubernetes utiliza el digest de la imagen realmente publicada. Fijar base y mejorar reproducibilidad queda como mejora separada.
+- El contexto Docker de los tres microservicios es **`Microservices/`**. La imagen de afiliaciones usa **`backend-node/`**. Su `.dockerignore` excluye dependencias locales, `.env`, variantes locales, tests y otros archivos. Los Dockerfiles usan `npm install --omit=dev` y una base mutable: reconstruir un tag SHA no garantiza bytes idénticos. Por eso Kubernetes utiliza el digest de la imagen realmente publicada. Fijar base y mejorar reproducibilidad queda como mejora separada.
 - El gateway es Nginx, con `Microservices/gateway/nginx.conf` y configuración en `k8s-next/gateway/`; no tiene `package.json`. Este CD no cambia gateway, ingress, Services, HPA, secretos ni réplicas.
-- Deployments y contenedores tienen los mismos nombres: `ms-cafeterias`, `ms-menus`, `ms-pedidos`, namespace `student-cdarwitg`. Los manifiestos actuales usan `cdarwitg2024/ms-cafeterias:v1.0.0`, `ms-menus:v1.0.0` y `ms-pedidos:v1.0.3`, con `IfNotPresent`. `/health` comprueba HTTP, no Supabase ni RPC. `maxSurge: 0` y `maxUnavailable: 1` pueden causar interrupciones durante un rollout.
+- Deployments y contenedores tienen los mismos nombres: `ms-cafeterias`, `ms-menus`, `ms-pedidos` y `backend-node`, namespace `student-cdarwitg`. Los manifiestos actuales usan `cdarwitg2024/ms-cafeterias:v1.0.0`, `ms-menus:v1.0.0` y `ms-pedidos:v1.0.3`, con `IfNotPresent`. `/health` comprueba HTTP, no Supabase ni RPC. `maxSurge: 0` y `maxUnavailable: 1` pueden causar interrupciones durante un rollout.
 - `k8s-next/comandos-build.ps1` y `comandos-push.ps1` conservan sus tags históricos. El script de publicación no verifica origen Git; Actions no lo invoca. Para este flujo utilizar exclusivamente los workflows nuevos.
 - Quedan fuera del alcance el empaquetado Electron/APK/iOS y los flujos completos contra producción. La evidencia local y las comprobaciones manuales están en [revisión de pruebas](../validacion/revision-pruebas.md).
 
@@ -42,14 +44,14 @@ Todos los CI usan Node 22, coincidente con `node:22-alpine` en los Dockerfiles. 
 
 | Archivo en `.github/workflows/` | Activación | Resultado |
 | --- | --- | --- |
-| `ci-mobile.yml` | Push a `develop`; PR abierto/actualizado/reabierto hacia `develop` o `main`; llamada reutilizable | Instala, valida Expo, prueba y exporta Android. |
+| `ci-mobile.yml` | Push a `develop`, `main` o ramas `S3-*`; PR abierto/actualizado/reabierto hacia `develop` o `main`; llamada reutilizable | Instala, valida Expo, prueba y exporta Android. |
 | `ci-desktop.yml` | Mismos eventos | Instala, prueba y construye Vite. |
-| `ci-microservices.yml` | Mismos eventos | Matriz de tres servicios: instalación, shared, Jest, sintaxis y Docker sin push. |
-| `ci-functional.yml` | Mismos eventos, sin filtros de rutas | Ejecuta catálogo, Telegram, SQL, campañas de afiliados con V05 y backend legacy. |
+| `ci-microservices.yml` | Mismos eventos | Matriz de tres microservicios con Jest, sintaxis y Docker. Prueba C07 con gateway, `ms-pedidos` y `backend-node` en Docker Compose. |
+| `ci-functional.yml` | Mismos eventos, sin filtros de rutas | Ejecuta catálogo, Telegram, SQL, límites de campaña, autenticación de afiliados y traspasos a Wallet, incluidos retiros concurrentes y aislamiento entre usuarios. |
 | `cd-docker.yml` | Solo **Run workflow** manual en `main` | Repite todos los CI del mismo commit; construye y publica si pasan. |
 | `cd-kubernetes.yml` | Solo **Run workflow** manual en `main`, con ID de publicación y autorización | Verifica entrega, espera protección del Environment y actualiza imágenes por digest. |
 
-Mobile, Desktop y Microservices filtran por componente. Los cambios en `package*.json` raíz, `.npmrc` raíz o `.github/**` coinciden con sus filtros. Los cambios en `Microservices/**` o `k8s-next/**` ejecutan la matriz de servicios. CD Docker llama a los cuatro CI sin filtros de rutas.
+Mobile, Desktop y Microservices filtran por componente. Los cambios en `package*.json` raíz, `.npmrc` raíz o `.github/**` coinciden con sus filtros. Los cambios en `Microservices/**`, `backend-node/**` o `k8s-next/**` ejecutan CI Microservices. La prueba C07 usa una simulación local de Supabase sin credenciales de Cloud. CD Docker llama a los cuatro CI sin filtros de rutas.
 
 Un workflow omitido por rutas puede quedar pendiente si se exige como check obligatorio de todos los PR. Evitar exigir indiscriminadamente checks con filtros; una política global requiere un check agregador que siempre se ejecute y trate explícitamente componentes no afectados. Esta tarea no configura reglas de ramas en GitHub.
 
@@ -59,11 +61,11 @@ Acciones fijadas por SHA; `GITHUB_TOKEN` tiene solo `contents: read`. Kubernetes
 
 1. Lanzar manualmente `CD Docker` en `main` con publicación habilitada. `guard` rechaza otras ramas y el SHA congelado.
 2. Se ejecutan los cuatro CI reutilizables sobre el mismo commit. Un fallo bloquea `publish` mediante `needs`.
-3. El trabajo protegido por el Environment `dockerhub` construye **las tres** imágenes antes de autenticarse o publicar cualquiera. Usa Linux amd64: confirmar arquitectura de los nodos UCT antes del despliegue.
+3. El trabajo protegido por el Environment `dockerhub` construye **las cuatro** imágenes antes de autenticarse o publicar cualquiera. Usa Linux amd64: confirmar arquitectura de los nodos UCT antes del despliegue.
 4. Publica `cdarwitg2024/<servicio>:sha-<SHA completo>`, nunca `latest`. Etiquetas OCI registran commit y repositorio.
 5. Registra digests en `release.json`, artefacto `release-<SHA>` y resumen de ejecución. Retención solicitada: 90 días, sujeta a políticas de GitHub. Conservar artefactos e imágenes necesarios para recuperación.
 
-Docker Hub no ofrece una transacción entre tres repositorios: un fallo de red durante push puede dejar imágenes parciales. El run queda fallido y Kubernetes **lo rechaza**. Un reintento puede reconstruir el mismo tag; el registro de entrega y despliegue usa el digest inmutable. Se recomienda proteger tags `sha-*` contra sobrescritura si la cuenta lo permite.
+Docker Hub no ofrece una transacción entre cuatro repositorios: un fallo de red durante push puede dejar imágenes parciales. El run queda fallido y Kubernetes **lo rechaza**. Un reintento puede reconstruir el mismo tag; el registro de entrega y despliegue usa el digest inmutable. Se recomienda proteger tags `sha-*` contra sobrescritura si la cuenta lo permite.
 
 ## Secrets, Variables y Environments pendientes
 
@@ -71,7 +73,7 @@ En **Settings → Environments**, configurar los siguientes entornos. Referencia
 
 | Ubicación | Nombre | Propósito |
 | --- | --- | --- |
-| `dockerhub`, Secret | `DOCKERHUB_USERNAME` | Cuenta con permiso de push en los tres repositorios de `cdarwitg2024`. |
+| `dockerhub`, Secret | `DOCKERHUB_USERNAME` | Cuenta con permiso de push en los cuatro repositorios de `cdarwitg2024`. |
 | `dockerhub`, Secret | `DOCKERHUB_TOKEN` | Token con alcance mínimo necesario. |
 | Variables del repositorio | `DOCKER_PUBLISH_ENABLED` | Ausente/`false` inicialmente; `true` habilita publicación manual. |
 | `kubernetes-uct`, Secret | `KUBE_CONFIG_B64` | Kubeconfig completo codificado en base64, almacenado solo como Secret. Base64 no cifra. |
@@ -103,8 +105,8 @@ Mobile consume `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY` y `EX
 5. Con autorización explícita para sustituir la versión congelada, habilitar `K8S_DEPLOY_ENABLED=true`. Lanzar **CD Kubernetes** sobre el mismo commit de `main`, introducir `docker_run_id` y la frase exacta `AUTORIZO_REEMPLAZAR_VERSION_CONGELADA`.
 6. `verify` exige un run completado y exitoso de `cd-docker.yml`, evento manual, rama `main`, mismo repositorio y SHA exacto. Si `main` avanzó, publicar primero el nuevo commit; este flujo no permite desplegar commits anteriores libremente.
 7. El revisor examina commit, autorización, CI y manifiesto en **Review deployments** y aprueba `kubernetes-uct`. Solo entonces se accede al clúster.
-8. `.github/scripts/validate-release.cjs` exige SHA exacto, exactamente tres servicios y referencias `cdarwitg2024/<servicio>@sha256:<digest>`. No ejecuta el contenido del artefacto. Se instala kubectl verificando checksum oficial.
-9. Antes de modificar recursos se verifican los tres cambios con `--dry-run=server` y se registran imágenes anteriores. Después se actualizan únicamente imágenes, se esperan rollouts (180 segundos cada uno), se comparan referencias finales y se registran commit/digests. Se muestran Deployments, Pods y Events Warning incluso ante fallos, sin volcar secretos.
+8. `.github/scripts/validate-release.cjs` exige SHA exacto, exactamente cuatro servicios y referencias `cdarwitg2024/<servicio>@sha256:<digest>`. No ejecuta el contenido del artefacto. Se instala kubectl verificando checksum oficial.
+9. El preflight exige que `backend-node` esté listo y que Nginx enrute afiliaciones a ese servicio. Para el primer corte aplica el [procedimiento de despliegue](../../kubernetes/operacion/DESPLIEGUE.md). Antes de modificar recursos se verifican los cuatro cambios con `--dry-run=server` y se registran imágenes anteriores. Después se actualizan únicamente imágenes, se esperan rollouts (180 segundos cada uno), se comparan referencias finales y se registran commit/digests. Se muestran Deployments, Pods y Events Warning incluso ante fallos, sin volcar secretos.
 
 Los despliegues comparten un grupo de concurrencia, sin cancelación automática a mitad. Evitar cambios manuales concurrentes desde otras herramientas. Un fallo parcial puede dejar una combinación de versiones y requiere recuperación deliberada: el preflight no convierte los cambios en una transacción.
 
@@ -115,9 +117,9 @@ En **Actions**, abrir el run y trabajo rojo; buscar el primer paso que falló, n
 Después de un despliegue autorizado, relacionar el resumen de Kubernetes, `release.json.sha` y los digests actuales:
 
 ```sh
-kubectl -n student-cdarwitg get deployments ms-cafeterias ms-menus ms-pedidos \
+kubectl -n student-cdarwitg get deployments ms-cafeterias ms-menus ms-pedidos backend-node \
   -o custom-columns='NAME:.metadata.name,IMAGES:.spec.template.spec.containers[*].image,READY:.status.readyReplicas'
-kubectl -n student-cdarwitg get pods -l 'app in (ms-cafeterias,ms-menus,ms-pedidos)' \
+kubectl -n student-cdarwitg get pods -l 'app in (ms-cafeterias,ms-menus,ms-pedidos,backend-node)' \
   -o custom-columns='POD:.metadata.name,READY:.status.containerStatuses[*].ready,IMAGE_ID:.status.containerStatuses[*].imageID'
 ```
 
@@ -125,7 +127,7 @@ Registrar el SHA de `main`, el run de CD Docker, los digests de `release.json`, 
 
 ## Revertir un despliegue fallido
 
-No hay rollback automático. Un operador autorizado debe revisar las tres imágenes anteriores del resumen y su compatibilidad. Ejemplo para pedidos, sustituyendo el marcador por el **digest anterior verificado**:
+No hay rollback automático. Un operador autorizado debe revisar las cuatro imágenes anteriores del resumen y su compatibilidad. Ejemplo para pedidos, sustituyendo el marcador por el **digest anterior verificado**:
 
 ```sh
 kubectl -n student-cdarwitg set image deployment/ms-pedidos \

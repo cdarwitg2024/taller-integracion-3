@@ -1,3 +1,10 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
+ * Implementación y ajustes conservados; el archivo puede tener aportes posteriores de otros integrantes.
+ * ejemploCampanaCarrito: construye un ejemplo con las tasas recibidas, redondea importes y separa descuento del comprador de comisión.
+ * Continúa: screens/afiliaciones/CondicionesCampana.js::CondicionesCampana muestra el resultado; es ilustrativo, no confirma un pago ni sustituye la cotización del servidor.
+ * Evidencia: 693645b. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
 import type { CampanaAfiliados } from '../services/campanasAfiliados';
 
 // Ejemplo informativo de C01: productos a precio normal, sin cargos adicionales.

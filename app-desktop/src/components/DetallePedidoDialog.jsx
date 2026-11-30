@@ -1,3 +1,14 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
+ * Cambio parcial S2-T6; impresión, descarga, seguridad y demás lógica del diálogo pertenecen a otros aportes.
+ * DetallePedidoDialog: aporte al bloque de franja/hora/estimado de retiro y al icono de tiempo.
+ * Continúa: utils/dateUtils.js::origenRetiroPedido resuelve el rótulo; la presentación termina en el diálogo.
+ * Evidencia: 172efea, 0003952. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
+// handleImprimirComanda y handleImprimirBoleta envían el pedido a ../services/impresionService.js
+// (imprimirComanda e imprimirBoleta). handleDescargarBoleta solicita el PDF a
+// ../services/boletaPdfService.jsx (generarBoletaBlob) y lo entrega a guardarArchivoConUbicacion.
+
 // CAM-306 · Aportes de Elias Caranza (ecaranza2024) vigentes en este archivo.
 // - `DetallePedidoDialog`: muestra productos, estado y acciones del pedido seleccionado y delega el cambio de estado.
 // Flujo: `pages/empleado/Comandas.jsx` → `DetallePedidoDialog` → `onChangeEstado` → `services/pedidosService.js:updateEstado`.
@@ -25,6 +36,7 @@ import {
 } from '@mui/material';
 
 import CloseIcon from '@mui/icons-material/Close';
+import TimeAgo from './TimeAgo';
 import PrintIcon from '@mui/icons-material/Print';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import CheckIcon from '@mui/icons-material/Check';
@@ -271,17 +283,20 @@ function DetallePedidoDialog({ pedido, onClose, onChangeEstado }) {
                     />
                   )}
                 </Stack>
-                <Stack direction="row" spacing={0.75} alignItems="center">
-                  <AccessTimeIcon sx={{ fontSize: 18, color: '#4A3B32' }} />
-                  <Typography fontWeight={800} sx={{ color: '#4A3B32' }}>
-                    {(() => {
-                      const retiro = origenRetiroPedido(pedidoActual);
-                      if (retiro.tipo === 'franja') return `Franja: ${retiro.valor}`;
-                      if (retiro.tipo === 'hora') return `Retiro: ${retiro.valor}`;
-                      if (retiro.tipo === 'estimado') return `Estimado: ${retiro.valor}`;
-                      return 'Sin franja de retiro';
-                    })()}
-                  </Typography>
+                <Stack spacing={0.5} alignItems="flex-end">
+                  <TimeAgo pedido={pedidoActual} />
+                  <Stack direction="row" spacing={0.75} alignItems="center">
+                    <AccessTimeIcon sx={{ fontSize: 18, color: '#4A3B32' }} />
+                    <Typography fontWeight={800} sx={{ color: '#4A3B32' }}>
+                      {(() => {
+                        const retiro = origenRetiroPedido(pedidoActual);
+                        if (retiro.tipo === 'franja') return `Franja: ${retiro.valor}`;
+                        if (retiro.tipo === 'hora') return `Retiro: ${retiro.valor}`;
+                        if (retiro.tipo === 'estimado') return `Estimado: ${retiro.valor}`;
+                        return 'Sin franja de retiro';
+                      })()}
+                    </Typography>
+                  </Stack>
                 </Stack>
               </Stack>
 

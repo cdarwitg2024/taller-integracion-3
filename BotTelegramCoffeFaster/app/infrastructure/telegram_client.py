@@ -1,3 +1,5 @@
+# formatear_alerta_encargado compone el aviso. enviar_alerta lo distribuye a los destinatarios y
+# devuelve el resultado a app/services/alert_service.py (procesar_alerta).
 import logging
 from typing import Dict, Any, Optional
 from datetime import datetime

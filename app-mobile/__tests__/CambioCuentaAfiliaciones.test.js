@@ -1,3 +1,15 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
+ * Pruebas con respuestas controladas; no acreditan un APK, una operación Cloud ni la implementación del servidor.
+ * responder: prepara una respuesta controlada.
+ * textos: recoge el texto visible.
+ * boton: localiza el control a probar.
+ * pulsar: ejecuta la acción accesible bajo act.
+ * acceso: ejecuta el acceso por su etiqueta.
+ * pestana: navega por las pestañas de la cuenta.
+ * Continúa: app-mobile/App.tsx::AppContent -> src/screens/PerfilScreen.js::PerfilScreen; el recorrido termina en las aserciones test/test.each del mismo archivo.
+ * Evidencia: aa0f4a9, 3a78119, fbfe3b7. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
 import React from 'react';
 import { Alert, ScrollView, Text, TextInput, TouchableOpacity } from 'react-native';
 import { act, create } from 'react-test-renderer';
@@ -134,7 +146,10 @@ test.each(['cerrar sesión', 'reemplazar sesión'])('A14: %s borra códigos, gan
   await acceso('Actualizar saldo de comisiones');
   await acceso('Actualizar historial de retiros');
   await acceso(`Actualizar comisiones de afiliación ${a.afiliacion}`);
-  expect(tardias.map(r => r.fuente).sort()).toEqual(['comisiones', 'perfil', 'retiros', 'saldo']);
+  // Actualizar solicitudes inicia las lecturas financieras sin esperar al perfil.
+  // Actualizar saldo inicia también lecturas de comisiones y retiros.
+  // Se resuelven todas las respuestas retenidas, incluidas las de los botones individuales.
+  expect(tardias.map(r => r.fuente).sort()).toEqual(['comisiones', 'comisiones', 'comisiones', 'perfil', 'retiros', 'retiros', 'retiros', 'saldo', 'saldo']);
   if (modo === 'cerrar sesión') {
     await pulsar('Volver a Mis afiliaciones'); await pulsar('Volver al perfil'); await pulsar('Cerrar sesión');
     await act(async () => Alert.alert.mock.calls.at(-1)[2].find(opcion => opcion.text === 'Cerrar sesión').onPress());

@@ -1,3 +1,14 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
+ * Solo la estructura inicial S1 sigue atribuida por blame; no atribuye las funciones actuales de cotización o código.
+ * CartProvider: estructura inicial del proveedor y entrega de children; su estado actual conserva el contrato useCart.
+ * Continúa: App.tsx::App usa CartProvider; las operaciones y persistencia actuales del carrito fueron ampliadas por otros autores.
+ * Evidencia: 51b8351. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
+// D16 · Recorrido vigente
+// CartProvider hidrata el carrito. guardarCarrito persiste los productos y la reconfirmación en AsyncStorage.
+// setCart, setCodigo y guardarCotizacion delegan en estadoCodigoCarrito.js (actualizarEstadoCarrito) y publican el estado por useCart.
+
 import React, { createContext, useState, useReducer, useContext, useEffect, useCallback } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { crearEstadoCarrito, actualizarEstadoCarrito } from './estadoCodigoCarrito';

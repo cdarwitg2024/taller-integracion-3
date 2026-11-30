@@ -1,3 +1,5 @@
+# Los casos de teclado, botones y callbacks ejercitan app/bot/handlers.py (handle_boton_acceso_rapido y
+# handle_callback_query) y comprueban la consulta elegida y el texto de respuesta.
 import pytest
 from unittest.mock import AsyncMock, MagicMock, patch
 from telegram import Update, Message, Chat, User, CallbackQuery

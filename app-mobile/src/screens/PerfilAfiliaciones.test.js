@@ -1,3 +1,14 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
+ * Pruebas con respuestas controladas; no acreditan un APK, una operación Cloud ni la implementación del servidor.
+ * montar: monta la pantalla real con dependencias controladas.
+ * acceso: ejecuta el acceso por su etiqueta.
+ * abrir: abre una sección desde la navegación.
+ * abrirVista: abre la sección requerida.
+ * textoVisible: recoge el texto visible.
+ * Continúa: app-mobile/src/screens/MisAfiliacionesScreen.js::MisAfiliacionesScreen; el recorrido termina en las aserciones test/test.each del mismo archivo.
+ * Evidencia: 54e4273, cf27ea0, df4fa67, a7789d3. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
 import React from 'react';
 import { BackHandler, Text, TouchableOpacity } from 'react-native';
 import { act, create } from 'react-test-renderer';
@@ -76,6 +87,7 @@ test('A01: perfil de estudiante → Mis afiliaciones → perfil conserva la sesi
   await abrir();
   expect(titulo()).toBe('Mis afiliaciones');
   expect(tree.root.findAllByType(MisAfiliacionesScreen)).toHaveLength(1);
+  expect(tree.root.findByType(MisAfiliacionesScreen).props.usuarioId).toBe(session.user.id);
   const consultasAntesDeVolver = supabase.from.mock.calls.length;
   await act(async () => tree.root.findAllByType(Button)
     .find(nodo => nodo.props.title === 'Volver al perfil').props.onPress());

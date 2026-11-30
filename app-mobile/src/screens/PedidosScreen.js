@@ -1,4 +1,21 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
+ * Aporte parcial T14; cancelación, reembolsos, sincronización y detalle QR posteriores son compartidos.
+ * normalizarEstado/esActivo: clasifican pedidos activos frente a entregados/cancelados; mapPedido conserva la adaptación de registros.
+ * PedidosScreen: separación S1 de activos/inactivos y boleta sin credenciales utilizables para estados terminales.
+ * Continúa: lib/supabase.ts::supabase.from(pedidos) alimenta el listado y el detalle termina en el render de PedidosScreen.
+ * Evidencia: 8ed3e8c. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
+// mapPedido conserva los precios y subtotales registrados en detalles_pedido. abrirPedido selecciona el
+// pedido cuyo comprobante o credencial se muestra aquí.
+/* solicitarCancelacion comprueba que el pedido esté pendiente y pide confirmación. Envía PATCH
+ * /api/pedidos/:id/estado mediante ../services/backendClient.ts (apiPatch) y contempla el respaldo
+ * cancelar_pedido. */
 import React, { useEffect, useLayoutEffect, useState, useCallback, useRef } from 'react';
+// D16 · Recorrido vigente
+// descuentoHistorico compara el detalle persistido con el total cobrado. abrirPedido muestra el comprobante o las credenciales persistidas en el detalle de esta pantalla.
+// solicitarCancelacion llama a PATCH /api/pedidos/:id/estado o a cancelar_pedido. Refleja la cancelación confirmada y comunica saldo_nuevo a App.tsx cuando existe.
+
 import {
   View,
   Text,
@@ -535,6 +552,7 @@ const PedidosScreen = ({
       <View
         testID="lista-pedidos"
         style={styles.contenido}
+        pointerEvents={detalleAbierto ? 'none' : 'auto'}
         importantForAccessibility={detalleAbierto ? 'no-hide-descendants' : 'auto'}
         accessibilityElementsHidden={detalleAbierto}
       >
@@ -642,6 +660,9 @@ const PedidosScreen = ({
                   <Text style={styles.confirmacionTitulo}>¡Pedido Confirmado!</Text>
                   <TouchableOpacity
                     style={styles.modalClose}
+                    accessibilityRole="button"
+                    accessibilityLabel="Cerrar confirmación"
+                    hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                     onPress={onConfirmacionVista}
                   >
                     <AppIcon name="close" style={styles.modalCloseText} />
@@ -744,6 +765,7 @@ const PedidosScreen = ({
                     style={styles.modalClose}
                     accessibilityRole="button"
                     accessibilityLabel="Cerrar detalle del pedido"
+                    hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                     ref={botonCerrar}
                     onPress={cerrarPedido}
                   >
@@ -905,6 +927,14 @@ const PedidosScreen = ({
                     )}
                   </View>
                 )}
+
+                <Button
+                  title="Cerrar detalle"
+                  variant="secondary"
+                  size="md"
+                  onPress={cerrarPedido}
+                  style={styles.cerrarDetalleBoton}
+                />
               </>
             )}
             </ScrollView>
@@ -1015,11 +1045,17 @@ const styles = StyleSheet.create({
   },
   detalleOverlay: {
     ...StyleSheet.absoluteFillObject,
-    zIndex: 1,
+    // Elevación explícita para que el detalle quede sobre las tarjetas del
+    // FlatList en Android y pueda recibir el toque del botón de cierre.
+    zIndex: 20,
+    elevation: 20,
   },
   modalCard: {
     maxHeight: '90%',
     borderRadius: 24,
+  },
+  cerrarDetalleBoton: {
+    marginTop: spacing.lg,
   },
   modalHeader: {
     flexDirection: 'row',

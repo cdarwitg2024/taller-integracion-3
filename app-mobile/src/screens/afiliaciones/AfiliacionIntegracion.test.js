@@ -1,3 +1,15 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
+ * Escenario opt-in S3 ejecutado por el runner desechable; no usa Cloud y sin sus variables se omite.
+ * texto: recoge el texto visible.
+ * boton: localiza el control a probar.
+ * pulsar: ejecuta la acción accesible bajo act.
+ * esperar: espera una condición de la integración.
+ * api: consulta el gateway con el JWT efímero.
+ * montar: monta la pantalla real con dependencias controladas.
+ * Continúa: app-mobile/src/screens/MisAfiliacionesScreen.js::MisAfiliacionesScreen; el recorrido termina en las aserciones test/test.each del mismo archivo.
+ * Evidencia: a7789d3, cf27ea0, 0e9b02f, 49efb97. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
 // Opt-in. El runner C05 --a06 entrega únicamente credenciales locales efímeras.
 import React from 'react';
 import http from 'node:http';
@@ -144,13 +156,13 @@ integracion('A06: solicitud y aprobación reales; desactivar conserva código re
     montoRetiro('500');
     await pulsar('Revisar solicitud de retiro simulado');
     expect(texto()).toContain('Monto válido para revisar: $500');
-    expect(texto()).toContain('Cuenta de prueba CoffeeFast (destino ficticio)');
-    expect(texto()).toContain('todavía no se ha enviado');
+    expect(texto()).toContain('Wallet de compras');
+    expect(texto()).toContain('Tu saldo se moverá al confirmar');
     expect(texto()).toContain('Saldo disponible para retirar: $700');
     const retiros = execFileSync('docker', ['exec', db, 'psql', '-U', 'postgres', '-At', '-c',
       'SELECT count(*), sum(monto_clp) FROM public.retiros_afiliado WHERE estudiante_id=901'], { encoding: 'utf8' });
     expect(retiros.trim()).toBe('1|300');
-    console.log('PASS A11: cero y superior rechazados, $500 válido con destino ficticio; saldo $700 y retiro histórico $300 sin cambios');
+    console.log('PASS A11: cero y superior rechazados, $500 válido con destino Wallet; saldo $700 y retiro histórico $300 sin cambios');
     const saldoPropio = await api('/rest/v1/rpc/consultar_saldo_afiliado', process.env.A06_STUDENT_TOKEN, 'POST', {});
     expect(saldoPropio).toEqual([{ pendiente_clp: 500, disponible_clp: 700, retirado_clp: 300 }]);
     const saldoAjeno = await api('/rest/v1/rpc/consultar_saldo_afiliado', process.env.A09_OTHER_STUDENT_TOKEN, 'POST', {});

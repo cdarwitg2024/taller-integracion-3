@@ -1,4 +1,16 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
+ * Cambios parciales de layout S2; los destinos y permisos actuales tienen otros autores.
+ * Sidebar: adaptación de espaciado y composición del menú lateral del KDS/panel.
+ * Continúa: layouts/AppLayout.jsx::AppLayout lo monta; los enlaces continúan en las rutas de app.jsx.
+ * Evidencia: 8e898fd. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
+// Sidebar muestra el acceso del dueño a Afiliados. La ruta se resuelve en ../app.jsx y abre
+// ../pages/dueno/Afiliados.jsx (Afiliados).
 import { useState, useEffect } from 'react';
+// D16 · Recorrido vigente
+// Sidebar muestra las entradas del panel y llama a onNavigate. AppLayout.jsx recibe el callback del enrutado de app.jsx.
+
 import {
   Drawer,
   List,

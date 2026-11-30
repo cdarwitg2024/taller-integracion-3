@@ -1,7 +1,7 @@
 name: CI Desktop
 on:
   push:
-    branches: [develop]
+    branches: [develop, main, 'S3-*']
     paths: ['app-desktop/**', 'package*.json', '.npmrc', '.github/**']
   pull_request:
     branches: [develop, main]
@@ -30,6 +30,6 @@ jobs:
       # react-qr-reader declares React 16/17 peers; the existing app uses React 18.
       - run: npm ci --legacy-peer-deps
       - run: npm test
-      - name: Verify tests detect missing concurrent stock protection
+      - name: Verify desktop test sensitivity
         run: node ../.github/scripts/verify-unit-sensitivity.cjs desktop
       - run: npm run build

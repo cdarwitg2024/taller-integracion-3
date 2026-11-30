@@ -1,3 +1,5 @@
+/* cargar obtiene las condiciones de la cafetería seleccionada. handleConfirmar pasa la campaña y
+ * su versión a ../../services/campanasService.js (confirmarCondiciones). */
 /**
  * @file CondicionesCampana.jsx
  * @description Módulo de visualización y confirmación de condiciones de campañas (S3-T4 / V03).
@@ -12,7 +14,7 @@
  */
 
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { Box, Typography, Paper, Button, Alert, Skeleton, Stack, Chip, Divider, FormControlLabel, Checkbox, CircularProgress, TextField, MenuItem } from '@mui/material';
+import { Box, Typography, Paper, Button, Alert, Skeleton, Stack, Chip, Divider, FormControlLabel, Checkbox, CircularProgress, TextField, MenuItem, Dialog, DialogTitle, DialogContent, DialogActions } from '@mui/material';
 
 import AssignmentTurnedInOutlinedIcon from '@mui/icons-material/AssignmentTurnedInOutlined';
 import CheckCircleOutlinedIcon from '@mui/icons-material/CheckCircleOutlined';
@@ -68,11 +70,17 @@ function CondicionesDeCafeteria({ cafeteriaId, onConfirmada }) {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [consentimiento, setConsentimiento] = useState(null);
+  const [detalleCampanaId, setDetalleCampanaId] = useState(null);
   const clave = claveCondiciones(campana);
   const aceptoTerminos = clave !== null && consentimiento === clave;
   const aceptada = campanaAceptada(campana);
   const estadoConfirmacion = campana && estadoParaConfirmar(campana, ahora);
   const puedeConfirmar = estadoConfirmacion === 'Pendiente de Aceptación';
+  const version = campana?.version_condiciones || 'v1.0';
+  const usosPorComprador = campana?.usos_maximos_por_comprador ?? 1;
+  const topePorAfiliado = campana?.tope_comision_clp == null
+    ? 'Sin tope'
+    : `$${Number(campana.tope_comision_clp).toLocaleString('es-CL')}`;
 
   // Protección síncrona contra doble clic
   const confirmandoRef = useRef(false);
@@ -321,11 +329,10 @@ function CondicionesDeCafeteria({ cafeteriaId, onConfirmada }) {
 
             <Divider sx={{ my: 2 }} />
 
-            {/* Cuadrícula de Parámetros Clave: Versión, Tasas, Vigencia */}
             <Box
               sx={{
                 display: 'grid',
-                gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(5, 1fr)' },
+                gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))', md: 'repeat(3, minmax(0, 1fr))' },
                 gap: 2,
               }}
             >
@@ -345,9 +352,10 @@ function CondicionesDeCafeteria({ cafeteriaId, onConfirmada }) {
                     Versión de Condiciones
                   </Typography>
                 </Stack>
-                <Typography variant="h6" fontWeight={800} color="#2C1810">
-                  {campana.version_condiciones || 'v1.0'}
-                </Typography>
+                <Typography variant="h6" fontWeight={800} color="#2C1810">{version}</Typography>
+                <Button size="small" aria-haspopup="dialog" onClick={() => setDetalleCampanaId(campana.id)}>
+                  Ver condiciones
+                </Button>
               </Paper>
 
               {/* 2. Descuento normal */}
@@ -426,7 +434,7 @@ function CondicionesDeCafeteria({ cafeteriaId, onConfirmada }) {
                 </Typography>
               </Paper>
 
-              {/* 5. Vigencia */}
+              {/* Vigencia */}
               <Paper
                 elevation={0}
                 sx={{
@@ -451,6 +459,49 @@ function CondicionesDeCafeteria({ cafeteriaId, onConfirmada }) {
               </Paper>
             </Box>
           </Paper>
+
+          <Paper elevation={0} sx={{ p: 2, borderRadius: 3, bgcolor: '#FFF8F0', border: '1px solid #FCE8D3' }}>
+            <Typography variant="body2" color="text.secondary" fontWeight={600} sx={{ mb: 1 }}>
+              Límites operativos de la campaña
+            </Typography>
+            <Typography variant="body2" color="#2C1810">
+              Usos por comprador: <strong>{usosPorComprador}</strong>
+            </Typography>
+            <Typography variant="body2" color="#2C1810">
+              Tope por afiliado: <strong>{topePorAfiliado}</strong>
+            </Typography>
+          </Paper>
+
+          {detalleCampanaId === campana.id && (
+            <Dialog open onClose={() => setDetalleCampanaId(null)} aria-labelledby="titulo-condiciones-campana" fullWidth maxWidth="sm">
+              <DialogTitle id="titulo-condiciones-campana">Condiciones de {campana.nombre}</DialogTitle>
+              <DialogContent dividers>
+                <Stack spacing={2}>
+                  <Stack spacing={0.5}>
+                    <Typography component="h3" variant="subtitle1" fontWeight={700}>Versión {version}</Typography>
+                    <Typography>Descuento sobre productos a precio normal: {formatearTasa(campana.tasa_descuento)}%</Typography>
+                    <Typography>Descuento sobre productos en oferta: {campana.tasa_descuento_oferta == null
+                      ? 'No especificado' : `${formatearTasa(campana.tasa_descuento_oferta)}%`}</Typography>
+                    <Typography>Comisión del afiliado: {formatearTasa(campana.tasa_comision)}%</Typography>
+                    <Typography>Vigencia: del {formatearFecha(campana.vigencia_desde)} al {formatearFecha(campana.vigencia_hasta)}.</Typography>
+                  </Stack>
+                  <Stack spacing={0.5}>
+                    <Typography>El código se puede usar únicamente en la cafetería que creó esta campaña.</Typography>
+                  </Stack>
+                  <Stack spacing={0.5}>
+                    <Typography component="h3" variant="subtitle1" fontWeight={700}>Aceptación</Typography>
+                    <Typography>{aceptada ? 'Condiciones aceptadas' : 'Pendiente de aceptación'}</Typography>
+                    {aceptada && campana.fecha_confirmacion && (
+                      <Typography>Fecha de confirmación: {formatearFecha(campana.fecha_confirmacion)}</Typography>
+                    )}
+                  </Stack>
+                </Stack>
+              </DialogContent>
+              <DialogActions>
+                <Button onClick={() => setDetalleCampanaId(null)}>Cerrar</Button>
+              </DialogActions>
+            </Dialog>
+          )}
 
           {/* Sección de Aceptación o Estado de Confirmación */}
           <Paper

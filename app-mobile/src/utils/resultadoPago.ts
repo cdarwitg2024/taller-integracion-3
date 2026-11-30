@@ -1,3 +1,7 @@
+// D16 · Recorrido vigente
+// clasificarResultadoPago y clasificarPagoCotizado comprueban si hay un pedido confirmado y conservan sus importes. clasificarRechazoPagoCotizado distingue los rechazos definitivos.
+// App.tsx usa la clasificación para limpiar el carrito, mostrar el comprobante o pedir otro paso al comprador.
+
 // CAM-306 · Funciones vigentes en este archivo.
 // - Aportes de Elias: `PagoResult`, `ClasificacionPago` y `clasificarResultadoPago`; exigen `pedido_id` y montos completos antes de confirmar.
 // - Absorbidas: `clasificarRechazoPagoCotizado` (Diego Vasquez) y `clasificarPagoCotizado` (Diego777omg).
@@ -94,6 +98,7 @@ export function clasificarRechazoPagoCotizado(error: ApiError) {
     if (error.message === 'stock_insuficiente') return 'stock_insuficiente';
   }
   if (error.status === 422) {
+    if (error.message === 'franja_retiro_no_disponible') return 'franja_retiro_no_disponible';
     if (error.message === 'saldo_insuficiente') return 'saldo_insuficiente';
     if (error.message === 'sin_wallet') return 'sin_wallet';
   }

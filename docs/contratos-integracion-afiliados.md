@@ -1,5 +1,20 @@
 # C02 · Contratos de integración de afiliados
 
+## Dependencias de base de datos y activación del checkout
+
+El esquema base y las migraciones V05–V12 provienen de [db_CoffeeFaster](https://github.com/Diego24Vas/db_CoffeeFaster). Confirmar con el responsable de ese repositorio qué contratos están instalados en el entorno de destino.
+
+Las migraciones base externas se administran en ese repositorio. La migración de límites instala definiciones completas de cotización y pago derivadas de la revisión fijada en CI. Si detecta una variante distinta, detiene la transacción para que se pueda revisar antes del despliegue.
+
+- [Fecha de solicitudes](../database/fixes/exponer_fecha_solicitudes_afiliacion.sql) agrega `creado_en` a `consultar_mis_solicitudes_afiliacion()`.
+- [Wallet](../database/fixes/traspasar_comisiones_a_wallet.sql) requiere `estudiante_afiliacion_id()`, el retiro de V12, `retiros_afiliado.referencia`, `wallets` y `movimientos_wallet`. Expone `traspasar_comisiones_a_wallet(numeric,text)` y vincula los abonos nuevos con su movimiento.
+- [Límites](../database/fixes/limites_campanas_afiliados.sql) requiere C03 y las funciones privadas de cotización y pago de V06–V09. Agrega `campanas.tope_comision_clp` y `campanas.usos_maximos_por_comprador`. Las campañas con límite nulo conservan el comportamiento de V09. Las nuevas reciben un uso por defecto. Los límites se administran como ajustes operativos independientes de la aceptación versionada del convenio.
+- [Horario de retiro](../database/fixes/validar_franja_retiro_en_pago.sql) requiere `cafeterias.hora_apertura` y `cafeterias.hora_cierre`. Valida las franjas de los pedidos nuevos pagados con Wallet dentro de la transacción, en `America/Santiago`.
+
+Antes de aplicar la validación de franjas, corregir los horarios nulos, iguales o con segundos distintos de cero en las cafeterías que aceptan pedidos. La app anterior sigue pudiendo comprar con «Retirar lo antes posible» durante el cuarto de hora en curso, siempre que la cafetería esté abierta. Las compras ya pagadas conservan su comprobante.
+
+En Compose, establecer `HABILITAR_CONFIRMACION_AFILIADA=true` en `Microservices/.env` y recrear `backend-node` y `ms-pedidos`. En Kubernetes, aplicar primero el [ConfigMap versionado](../k8s-next/backend-node/afiliaciones-configmap.yaml) con el valor del entorno, luego los manifiestos de ambos Deployments. Activar los dos servicios juntos después de verificar las migraciones. Las rutas de afiliación usan el JWT del usuario. La clave de servicio opcional de `backend-node` corresponde a sus rutas legacy.
+
 Contrato propuesto para implementar las [reglas de C01](reglas-piloto-afiliados.md). Las rutas de afiliados y los campos nuevos son parte del diseño del piloto. Los identificadores, fechas y sesiones de los ejemplos son ficticios. Los montos son enteros en CLP y las fechas usan ISO 8601 con zona horaria.
 
 Todas las solicitudes usan `Authorization: Bearer <sesion>` y, cuando llevan JSON, `Content-Type: application/json`. Las tablas indican de quién es la sesión. El servidor obtiene la identidad desde la sesión, comprueba el rol y el acceso a la cafetería, y valida que los recursos pertenezcan a ella. Una sesión ausente o vencida devuelve `401` y una operación fuera del alcance del usuario devuelve `403`.
@@ -38,11 +53,22 @@ El dueño define los tres porcentajes. Si cambia alguno antes del inicio, se avi
 | Diego, móvil | `POST /api/afiliados/cafeterias/7/campanas/31/solicitudes` con `{"plan_promocion":"Compartiré un video en la comunidad universitaria.","enlace_publico":"https://example.com/diego"}` | `201 {"id":82,"estado":"pendiente"}` | `422 {"error":"plan_promocion_requerido"}` |
 | Dueño, escritorio | `GET /api/afiliados/cafeterias/7/campanas/31/solicitudes` | `200 {"solicitudes":[{"id":82,"solicitante":"Diego","estado":"pendiente","plan_promocion":"Compartiré un video en la comunidad universitaria.","enlace_publico":"https://example.com/diego"}]}` | `403 {"error":"sin_acceso_cafeteria"}` |
 | Dueño, escritorio | `PATCH /api/afiliados/cafeterias/7/campanas/31/solicitudes/82` con `{"decision":"aprobar","codigo":"DIEGO-PROMO1"}` o `{"decision":"rechazar"}` | `200 {"id":82,"estado":"aprobada","codigo":"DIEGO-PROMO1"}` o `200 {"id":82,"estado":"rechazada"}` | `409 {"error":"codigo_en_uso"}`. La solicitud sigue pendiente. |
-| Diego, móvil | `GET /api/afiliados/mi-perfil` | `200 {"solicitudes":[{"id":82,"cafeteria_id":7,"campana_id":31,"estado":"aprobada","codigo":"DIEGO-PROMO1"}]}` | `401 {"error":"sesion_invalida"}` |
+| Diego, móvil | `GET /api/afiliados/mi-perfil` | `200 {"solicitudes":[{"id":82,"cafeteria_id":7,"campana_id":31,"estado":"aprobada","codigo":"DIEGO-PROMO1","creado_en":"2026-11-20T14:30:00+00:00"}]}` | `401 {"error":"sesion_invalida"}` |
 | Dueño, escritorio | `PATCH /api/afiliados/cafeterias/7/campanas/31/solicitudes/82` con `{"decision":"desactivar"}` | `200 {"id":82,"estado":"aprobada","codigo":"DIEGO-PROMO1","codigo_activo":false}` | `409 {"error":"resolucion_en_conflicto"}` si la solicitud no está aprobada |
 | Dueño, escritorio | `POST /api/afiliados/cafeterias/7/campanas/31/solicitudes/82/reenviar-aviso` | `202 {"estado":"aviso_pendiente"}` | `409 {"error":"solicitud_no_aprobada"}` |
 
 C05 devuelve `201` en la primera solicitud y `200` con el mismo ID y el estado persistido al repetirla. La aprobación admite una propuesta opcional de `codigo`. Si se omite, SQL lo genera. Las respuestas aprobadas incluyen `codigo_activo`. Al desactivar, el código queda reservado y un reintento de aprobación conserva la desactivación. El correo y el reenvío corresponden a una tarea posterior. [Validación de C05](microservicios/validacion/C05-solicitudes-afiliacion.md).
+
+Los gateways de Compose y Kubernetes dirigen `/api/afiliados` a `backend-node`.
+El backend valida el JWT de Supabase y ejecuta las RPC con la sesión del usuario.
+
+`mi-perfil` incluye `creado_en`, la fecha persistida de la solicitud, para que la
+app ordene por fecha sin consultar filas ajenas. La función mantiene el alcance
+del estudiante autenticado y se actualiza con
+[el SQL de fecha](../database/fixes/exponer_fecha_solicitudes_afiliacion.sql)
+después de C05. Si la app recibe una fecha inválida rechaza la respuesta; si el
+servidor aún no la expone, conserva el orden por ID como respaldo durante el
+despliegue gradual.
 
 Los dos listados devuelven hasta 100 solicitudes por página, en orden descendente de ID. Si hay más filas, la respuesta incluye `siguiente_antes_de`. Para continuar, repite el mismo GET con la misma sesión y añade `?antes_de=<siguiente_antes_de>`. Cuando el campo está ausente, llegaste al final. Una página puede traer menos de 100 filas por el límite de PostgREST. La autorización se verifica en cada página.
 
@@ -80,6 +106,28 @@ cuando se integre la operación de retiro. [Registro A11](mobile/validacion/A11-
 
 ### Saldo y retiro por el gateway (C15)
 
+La app móvil envía `destino: "wallet"` para los traspasos nuevos. El gateway
+usa `traspasar_comisiones_a_wallet` con el JWT del estudiante. La
+[migración](../database/fixes/traspasar_comisiones_a_wallet.sql) registra el
+retiro de comisiones, abona la Wallet de compras y registra el movimiento
+`comision_afiliado` en una sola transacción. La misma cuenta, clave y monto
+recuperan el comprobante con `destino: "Wallet de compras"` y conservan un
+solo abono. Si la Wallet rechaza el importe, el gateway devuelve HTTP 422
+`limite_wallet` y el saldo de comisiones se conserva.
+
+Los clientes anteriores y los intentos guardados antes del cambio mantienen
+el contrato sin `destino`. Los retiros simulados históricos conservan su
+comprobante. La clave de un retiro simulado confirmado no puede reutilizarse
+para abonarlo a la Wallet. El traspaso genera saldo para comprar en CoffeeFast.
+
+Para habilitarlo en un entorno, aplicar la migración después de V14 y publicar
+`backend-node` antes de distribuir la app móvil que envía `destino: "wallet"`.
+La prueba funcional ejecuta el flujo con PostgreSQL desechable.
+En la validación local con Node.js 22.23.5, perder la respuesta a un abono de
+$500 CLP y repetir la solicitud conservó un solo movimiento de Wallet por
+$500 CLP. El ensayo de límite devolvió HTTP 422 y dejó intacto el saldo de
+comisiones. También se verificó el HTTP 409 al reutilizar una clave histórica.
+
 | Solicitud del estudiante | Respuesta |
 |---|---|
 | `GET /api/afiliados/saldo` | `200` con `pendiente_clp`, `disponible_clp` y `retirado_clp` de V12. |
@@ -93,7 +141,48 @@ insuficiente devuelven `422`. La sesión ausente o inválida devuelve `401`, y l
 cuenta sin rol de estudiante activo recibe `403`. Los campos adicionales y los
 parámetros de consulta devuelven `400`.
 
+**Confirmación móvil A12.** Tras revisar el monto de A11, la confirmación persiste
+monto y clave por UUID Auth antes del POST a C15. Una respuesta perdida conserva
+esa solicitud y habilita «Recuperar retiro»; el reintento no genera otra clave,
+aunque el saldo ya esté agotado. Durante el envío no se permite editar ni confirmar
+de nuevo. El comprobante usa la referencia del servidor y se actualiza el saldo
+con V12 sin restarlo localmente. [Prueba reproducible A12](mobile/validacion/A12-Confirmar-retiro-reintento-seguro.md).
+
+**Comprobante e historial A13.** Confirmar o recuperar un retiro refresca V12 y,
+si está abierto, el historial A10. «Ver retiro en historial» busca la referencia
+que devolvió V14; reabrir solo consulta el movimiento persistido. El comprobante
+conserva el saldo al confirmar; el resumen actual se obtiene del servidor y no
+vuelve a restar el monto. Si esa lectura falla tras confirmar, el saldo anterior
+no se presenta como actual. [Registro A13](mobile/validacion/A13-Comprobante-y-actualizacion-saldo.md).
+
+**Consistencia móvil A05.** Al volver a la app o actualizar saldo, se renuevan
+saldo y movimientos de la misma cuenta; una comisión entregada no conserva el
+rótulo pendiente de una consulta anterior. Los lectores de saldo y comisiones
+preservan HTTP 401/403 aunque el SDK omita `error.code`, retirando los datos previos.
+Un 503 mantiene la última lectura con aviso. Reintentar un retiro conserva la clave
+de A12 y reabrir solo consulta el comprobante persistido. [Fallos reproducidos y
+verificación A05](mobile/validacion/A05-Consistencia-saldo-comprobante.md).
+
+**Validación integral A15.** Una cuenta ficticia recorre solicitud pendiente sin
+código/panel, aprobación por C05, acciones de código y retiro con comprobante V14.
+Tras desactivar la afiliación conserva saldo e historial, y deja de ofrecer acciones
+para copiar/compartir. La validación coteja el saldo y la referencia persistidos y
+el rechazo SQL de atribuciones nuevas; no ejecuta un checkout con código desactivado.
+[Pasos y límites de A15](mobile/validacion/A15-Validacion-piloto-afiliado.md).
+
 ## 3. Cotización y compra
+
+El dueño puede configurar `tope_comision_clp` por afiliado y campaña (`null`
+permite comisión sin tope) y `usos_maximos_por_comprador` (entero positivo,
+por defecto `1`). La [migración de límites](../database/fixes/limites_campanas_afiliados.sql)
+se aplica después de C03 y de la regla de beneficio por comprador y código.
+La cotización y el pago rechazan `codigo_propio`, conservan la cafetería
+de origen y cuentan solo pedidos atribuidos vigentes. El pago bloquea la
+afiliación antes de cotizar para conciliar el tope incluso con compras simultáneas.
+En escritorio, **Promociones → Condiciones de campaña** muestra ambos valores
+de la campaña de carrito completo seleccionada. **Ver condiciones** abre un
+detalle de solo lectura con las tasas y la vigencia de la versión actual, los
+límites vigentes y el registro de aceptación.
 
 Ana envía su sesión desde móvil. La cotización calcula el precio vigente sin cobrar ni consumir el beneficio.
 

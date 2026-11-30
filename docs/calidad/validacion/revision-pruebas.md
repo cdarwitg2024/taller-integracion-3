@@ -168,3 +168,36 @@ de varias líneas. Con Node.js 22.23.5 en Windows,
 detectó los cinco defectos deliberados (stock concurrente, versión confirmada,
 consentimiento, cierre de carga y contexto del Dashboard). No se retiraron ni
 debilitaron las comprobaciones. `git diff --check` limpio.
+
+## Verificación de escritorio en develop — 29 de noviembre de 2026
+
+En la rama actual, las regresiones de versión y consentimiento están en
+[`campanas.test.cjs`](../../../app-desktop/tests/campanas.test.cjs).
+El verificador de escritorio prepara cada copia en `app-desktop/.cache` para
+resolver las dependencias instaladas sin crear enlaces de directorio. Cada
+resultado identifica el archivo modificado y la suite ejecutada.
+
+En Windows con Node.js 24.13.0 pasaron 171 pruebas y el verificador detectó
+los cinco defectos deliberados. La regresión del reloj KDS pasó en UTC y
+America/Santiago. La compilación de Vite pasó con la advertencia de chunks
+mayores a 500 kB. Queda pendiente la ejecución del workflow en GitHub con Node.js 22.
+
+## Auditoría de entregas QR y token — 29 de noviembre de 2026
+
+En Windows con Node.js 24.13.0 pasaron 172 pruebas de escritorio y 167 de
+ms-pedidos. La prueba del panel comprobó el orden por `validado_en` y la
+presentación de QR, Token y registros históricos sin método.
+
+C09 pasó en PostgreSQL 17 desechable con datos ficticios. Comprobó que una
+entrega y su log se guardan juntos, que un fallo de auditoría revierte el cambio
+de estado y de comisión, que un intento repetido conserva un solo éxito, y que
+la lectura queda limitada al dueño de la cafetería. La verificación en el
+entorno desplegado queda pendiente. [Flujo de pedidos y ajuste SQL](../../microservicios/operacion/puesta_en_marcha_flujo_pedidos.md)
+
+La [regresión HTTP](../../../Microservices/ms-pedidos/scripts/regresion-entrega-qr.cjs)
+pasó sus diez escenarios contra el Supabase local desechable
+`coffeefaster_c15_v12`, con Auth y PostgREST reales y un proceso local de
+`ms-pedidos`. Después de validar un QR y un token, la consulta del panel
+devolvió ambos métodos para el dueño asignado. El dueño de otra cafetería
+y el empleado recibieron listas vacías. La prueba eliminó sus pedidos y
+cuentas ficticias al terminar.

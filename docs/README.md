@@ -2,14 +2,24 @@
 
 [Estado funcional del proyecto](estado-actual.md) · [Estado de Kubernetes](kubernetes/estado-actual.md)
 
+[Preparación del freeze de 48 horas · 29 de noviembre de 2026](kubernetes/freeze-48h.md)
+
 Las guías de operación, investigaciones y evidencias de validación se agrupan por componente. Los informes de tareas anteriores registran el resultado de su entorno y fecha. Las propuestas de arquitectura retirada se conservan como referencia histórica.
 
+[V16 · Resumen de aportes y recorridos de Diego Vásquez San Martín](calidad/V16-aportes-diego-vasquez.md)
+
 ## Escritorio
+
+- [Acceso, catálogo, panel e impresión](desktop/flujos-dueno-kds.md)
 
 ### Investigación
 
 - [Investigación de tecnologías para React y Electron](desktop/investigacion/investigacion_escaner_dashboard.md)
 - [Investigación: Vite + React + MUI + Electron](desktop/investigacion/investigacion_react_electron.md)
+
+### Guías
+
+- [A16 — Funciones y flujos del KDS aportados por Ariel](desktop/guias/funciones-flujos-kds-ariel.md)
 
 ### Notificaciones
 
@@ -51,6 +61,7 @@ Las guías de operación, investigaciones y evidencias de validación se agrupan
 ### Guías
 
 - [Guía de la app móvil](mobile/guias/react-native.md)
+- [A16 — Funciones y flujos móviles aportados por Ariel](mobile/guias/funciones-flujos-ariel.md)
 
 ### Incidencias
 
@@ -77,7 +88,11 @@ Las guías de operación, investigaciones y evidencias de validación se agrupan
 - [A09 — Comisiones pendientes, disponibles y retiradas con V12](mobile/validacion/A09-Comisiones-saldo-disponible.md)
 - [A10 — Historial de ganancias y retiros, búsqueda por comprobante V14](mobile/validacion/A10-Historial-ganancias-y-retiros.md)
 - [A11 — Formulario de monto y destino ficticio para retiro simulado](mobile/validacion/A11-Solicitud-retiro-simulado.md)
+- [A12 — Confirmación de retiro y recuperación con la misma clave](mobile/validacion/A12-Confirmar-retiro-reintento-seguro.md)
+- [A13 — Comprobante, saldo actualizado e historial por referencia](mobile/validacion/A13-Comprobante-y-actualizacion-saldo.md)
+- [A05 — Corrección de consistencia entre saldo, comisiones y comprobante](mobile/validacion/A05-Consistencia-saldo-comprobante.md)
 - [A14 — Cambio de cuenta, cierre de sesión y respuestas tardías de afiliaciones](mobile/validacion/A14-Cambio-cuenta-afiliaciones.md)
+- [A15 — Solicitud, aprobación, código, ganancias y retiro del piloto](mobile/validacion/A15-Validacion-piloto-afiliado.md)
 - [D01 - Campo de código en carrito y registro de prueba](mobile/validacion/D01-Codigo-en-carrito.md)
 - [D02 - Estado del código asociado al carrito](mobile/validacion/D02-Estado-codigo-carrito.md)
 - [D03 - Cotización de carrito completo](mobile/validacion/D03-Cotizacion-carrito-completo.md)
@@ -98,7 +113,7 @@ Las guías de operación, investigaciones y evidencias de validación se agrupan
 
 ### Guías
 
-- [Backend legacy de CoffeeFast](backend-node/guias/README.md)
+- [Backend de CoffeeFast y migración de afiliaciones](backend-node/guias/README.md)
 
 ### Investigación
 
@@ -124,6 +139,8 @@ Las guías de operación, investigaciones y evidencias de validación se agrupan
 - [C12 / CAM-262 — Cancelación y reembolso integrados en Cloud](microservicios/validacion/C12-CAM-262-cancelacion-reembolso.md)
 - [C05 — Solicitud y resolución de afiliación](microservicios/validacion/C05-solicitudes-afiliacion.md)
 - [C15 / CAM-265 — Saldo y retiro simulado por gateway](microservicios/validacion/C15-CAM-265-saldo-afiliado-gateway.md)
+- [C10 — Retiros concurrentes sobre el mismo saldo](microservicios/validacion/C10-Retiros-concurrentes.md)
+- [C13 / CAM-180 — Aislamiento de credenciales, saldos y retiros](microservicios/validacion/C13-Aislamiento-credenciales-saldos-retiros.md)
 - [C07 — Cotización y confirmación por el gateway](microservicios/validacion/C07-cotizacion-compra-gateway.md)
 
 ## Bot de Telegram
@@ -131,6 +148,10 @@ Las guías de operación, investigaciones y evidencias de validación se agrupan
 ### Integración
 
 - [🤖 Integración del Bot de Alertas de Stock Bajo (Supabase + Python)](bot-telegram/integracion/README.md)
+
+## Datos ficticios
+
+- [Exportar los resultados de una sesión](calidad/generador-datos.md)
 
 ## Pruebas y CI/CD
 
@@ -140,8 +161,11 @@ Las guías de operación, investigaciones y evidencias de validación se agrupan
 
 ### Validación
 
+- [D16 · Aportes y recorridos de Diego Córdova](calidad/D16-aportes-diego-cordova.md)
 - [Revisión de pruebas para CI/CD](calidad/validacion/revision-pruebas.md)
 - [CAM-306 · Documentar funciones y flujos implementados](calidad/validacion/CAM-306-Documentar-funciones-y-flujos-implementados.md)
+
+- [A16 — Inventario de aportes de Ariel, commits y contraste con el código](calidad/validacion/A16-Aportes-Ariel-Diaz.md)
 
 ## Afiliados
 
@@ -149,6 +173,8 @@ Las guías de operación, investigaciones y evidencias de validación se agrupan
 - [C02 · Contratos de integración de afiliados](contratos-integracion-afiliados.md)
 
 ## Base de datos
+
+- [A16 — Aportes SQL históricos de Ariel para perfil y boleta](base-datos/guias/aportes-ariel-auditoria-perfil.md)
 
 - [V06 / CAM-288 — Cotización del carrito completo](base-datos/validacion/V06-CAM-288-Cotizacion-carrito.md)
 - [C11 — Compras concurrentes con claves distintas](base-datos/validacion/C11-Compras-concurrentes.md)

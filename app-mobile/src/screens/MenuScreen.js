@@ -1,3 +1,15 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
+ * Catálogo S1 y ajustes conservados; promociones, conciliación y otras mejoras posteriores son compartidas.
+ * mapProduct/groupByCategory: adaptan registros persistidos y agrupan las categorías del menú.
+ * fetchProducts/handleRefresh: cargan productos y promociones; categories/productosFiltrados/productosOrdenados derivan filtros, búsqueda y orden.
+ * handleAdd: comunica el producto elegido; renderBody presenta carga, vacío, error o catálogo.
+ * Continúa: lib/supabase.ts::supabase.from(productos), services/promociones.ts y hooks/useDisponibilidadProductos.js::useDisponibilidadProductos; onAddToCart continúa en App.tsx::addToCart.
+ * Evidencia: 8726993, b898d03, 9d1fd2f, fa10c1c. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
+// D16 · Recorrido vigente
+// MenuScreen conecta el catálogo con el carrito. handleAdd entrega el producto y la cafetería a App.tsx (addToCart) por onAddToCart.
+
 // CAM-306 · Funciones vigentes en este archivo.
 // - Absorbida de sasi372: declaración de `MenuScreen`, que lista y filtra el catálogo.
 // - Aportes de Elias: detalle por id con `productoDetalleId`, recarga ante producto reactivado ausente y guard `addingId` contra doble toque.

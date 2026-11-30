@@ -1,3 +1,10 @@
+-- A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
+-- SQL histórico S1-T13. No acredita su instalación actual ni debe reaplicarse como migración global; tiene que coordinarse con db_CoffeeFaster.
+-- mi_usuario_id: vincula auth.uid() al ID interno; es_dueno reconoce el rol normalizado.
+-- mi_wallet_id: resuelve la Wallet propia; la política logs_auditoria_select_dueno amplía la lectura del historial al propietario.
+-- Continúa: app-mobile/src/screens/PerfilScreen.js::cargarPerfil -> cargarActividad consulta logs_auditoria como respaldo; este archivo termina al crear funciones/política históricas.
+-- Evidencia: fcd13e5. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+
 -- =============================================================================
 -- T13 - POLITICA RLS PARA EL HISTORIAL DE ACTIVIDAD DEL PERFIL
 -- Destinatario: Camilo

@@ -1,3 +1,7 @@
+// D16 · Recorrido vigente
+// recuperarCompraCotizada lee el intento incierto con intentoCompra.ts (leerCompraCotizadaPendiente) y reenvía su clave y cuerpo a POST /api/pedidos.
+// Devuelve a App.tsx (recuperarCompra) el comprobante o el rechazo que permite volver a cotizar o intentar tras recargar.
+
 import { ApiError, apiPost } from './backendClient';
 import { leerCompraCotizadaPendiente } from './intentoCompra';
 import { clasificarPagoCotizado, clasificarRechazoPagoCotizado, type PagoCotizado } from '../utils/resultadoPago';

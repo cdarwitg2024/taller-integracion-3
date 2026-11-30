@@ -1,6 +1,6 @@
 -- CAM-306 · Aportes de Elias Caranza (ecaranza2024) vigentes en este archivo.
 -- - `logs_validacion_qr`: tabla de auditoría de validación QR/token con RLS; INSERT para empleado o dueño y SELECT solo para el dueño.
--- Flujo: `app-desktop/src/services/backendApi.js:validarQr` → `Microservices/ms-pedidos/src/modules/pedidos/pedidos.service.js:registrarLogEntrega` → INSERT aquí → `app-desktop/src/pages/dueno/LogsValidacion.jsx`.
+-- Flujo: `app-desktop/src/services/backendApi.js:validarQr` → `Microservices/ms-pedidos/src/modules/pedidos/pedidos.service.js:registrarRechazoEntrega` (rechazos) o RPC `confirmar_entrega_pedido_auditada` (entregas válidas, en `auditar_entrega_qr.sql`) → INSERT aquí → `app-desktop/src/pages/dueno/LogsValidacion.jsx`.
 
 -- ============================================================
 -- T12: Logs de validación QR / Token (solo visible para el Dueño)

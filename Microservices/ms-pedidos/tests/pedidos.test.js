@@ -1,3 +1,5 @@
+// Los casos V10 llaman a la confirmación de ../src/modules/pedidos/pedidos.service.js con respuestas
+// simuladas de procesar_pago y verifican el motivo y el estado HTTP.
 'use strict';
 
 const request = require('supertest');
@@ -385,6 +387,24 @@ describe('ms-pedidos', () => {
 
       expect(res.status).toBe(422);
       expect(res.body).toEqual({ error: 'saldo_insuficiente', cobrado: false });
+    } finally {
+      if (habilitado === undefined) delete process.env.HABILITAR_CONFIRMACION_AFILIADA;
+      else process.env.HABILITAR_CONFIRMACION_AFILIADA = habilitado;
+    }
+  });
+
+  test.each([false, true])('POST /api/pedidos confirma que no cobró una franja inválida (cotizado=%s)', async cotizado => {
+    const habilitado = process.env.HABILITAR_CONFIRMACION_AFILIADA;
+    process.env.HABILITAR_CONFIRMACION_AFILIADA = 'true';
+    try {
+      fijarLecturas({ usuario: { id: 10, activo: true } });
+      httpMock.post.mockResolvedValue(respuestaPrecios([producto()]));
+      mockRpc.mockResolvedValue({ data: null, error: { code: '22023', message: 'franja_retiro_no_disponible' } });
+      const res = await request(app).post('/api/pedidos')
+        .set('Idempotency-Key', 'franja-cambio-antes-del-pago')
+        .send(bodyPedido(cotizado ? { codigo: 'NORTE', total_aceptado: 6100 } : {}));
+      expect(res.status).toBe(422);
+      expect(res.body).toEqual({ error: 'franja_retiro_no_disponible', cobrado: false });
     } finally {
       if (habilitado === undefined) delete process.env.HABILITAR_CONFIRMACION_AFILIADA;
       else process.env.HABILITAR_CONFIRMACION_AFILIADA = habilitado;

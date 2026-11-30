@@ -1,9 +1,28 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
+ * Aportes parciales de S1 y A14; no atribuye el pago, la idempotencia de compra ni los deep links añadidos por otros autores.
+ * AppContent: integración inicial de sesión y navegación; mantiene PerfilScreen con key=user.id para aislar cuentas (A14).
+ * handleLogout: confirma el cierre y llama a supabase.auth.signOut; handleSelectCafeteria/handleTabPress cambian la vista del catálogo.
+ * agregarProducto/addToCart: incorporación inicial de productos y cambio de cafetería sin mezclar pedidos.
+ * handleCheckout: conserva la identificación de cafetería desde los ítems; el cobro y la idempotencia actuales son una implementación compartida.
+ * Continúa: LoginScreen/RegisterScreen y PerfilScreen en app-mobile/src/screens; handleCheckout continúa en app-mobile/src/services/crearPedidoDesdeCarrito.ts::crearPedidoDesdeCarrito (aporte de otro integrante).
+ * Evidencia: 4136326, b898d03, 64fccb5, 925b1c6. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
+// handleDeepLink procesa la URL inicial y los enlaces recibidos con la app abierta. Canjea el código
+// PKCE con auth.exchangeCodeForSession o restaura los tokens con auth.setSession. Al obtener una sesión,
+// actualiza el estado de App.
+
 // CAM-306 · Funciones vigentes en este archivo.
 // - Absorbida de Diego777omg: `AppContent` coordina sesión, carrito, navegación y checkout.
 // - Aportes de Elias: ramas de `clasificarResultadoPago`/`clasificarPagoCotizado`, avisos de rechazo y saldo insuficiente y guard `navigating`; el aviso incierto y el `Alert` de datos incompletos son de Diego777omg.
 // Flujo: `AppContent` → `src/services/verificarDisponibilidadCheckout.ts` → `src/services/crearPedidoDesdeCarrito.ts` → gateway `POST /api/pedidos` → RPC `procesar_pago`; el veredicto vuelve a `src/utils/resultadoPago.ts` y termina en `Alert` aquí.
 
 import React, { useEffect, useRef, useState } from 'react';
+// D16 · Recorrido vigente
+// AppContent coordina la sesión y el carrito. handleCheckout revalida el stock y llama a src/services/crearPedidoDesdeCarrito.ts (crearPedidoDesdeCarrito).
+// Ante un total cambiado, solicitarNuevoTotal pide confirmación explícita. recuperarCompra llama a src/services/recuperarCompraCotizada.ts y publica el comprobante en PedidosScreen.
+// clearCart limpia el carrito tras confirmar y conserva los intentos inciertos. El saldo confirmado por PedidosScreen se comunica a WalletScreen para la cuenta activa.
+
 import {
   ActivityIndicator,
   AppState,
@@ -61,6 +80,8 @@ const avisosRechazoPago = {
     'No se realizó el cobro. Revisa la disponibilidad y ajusta las cantidades del carrito.'],
   sin_wallet: ['Wallet no disponible',
     'No se realizó el cobro. Necesitas una Wallet activa para confirmar el pedido.'],
+  franja_retiro_no_disponible: ['Horario de retiro no disponible',
+    'Selecciona otra franja. No se realizó el cobro.'],
 } satisfies Record<Exclude<RechazoPagoCotizado, 'recotizar'>, [string, string]>;
 
 type Product = {
@@ -737,7 +758,8 @@ function AppContent() {
       );
     } catch (e) {
       if (avisarErrorIntentoCompra(e, reiniciar, () => handleTabPress('pedidos'))) return;
-      const rechazo = franjaRetiro?.totalAceptado !== undefined && e instanceof ApiError
+      const rechazo = e instanceof ApiError &&
+        (franjaRetiro?.totalAceptado !== undefined || e.message === 'franja_retiro_no_disponible')
         ? clasificarRechazoPagoCotizado(e) : null;
       if (rechazo === 'recotizar') {
         try {

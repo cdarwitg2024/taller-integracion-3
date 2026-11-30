@@ -1,9 +1,24 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
+ * Aportes parciales S2; normalización restante, validación QR y modificaciones actuales de otros autores se conservan.
+ * normalizarPedido: conserva franja/hora de retiro para presentación; aInstanteRetiro/comparadorPrioridad ordenan por franja, hora o estimado.
+ * pedidosService.getAll: aporte al filtro estricto por cafetería; updateEstado respeta el rechazo del backend sin UPDATE alternativo en Supabase.
+ * Continúa: services/backendApi.js::cambiarEstadoPedido -> PATCH /api/pedidos/:id/estado; getAll lee pedidos con detalles en Supabase y Comandas consume el resultado.
+ * Evidencia: 0003952, a893cd3, 82e9314, d4933f2. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
+// getById recupera el detalle del pedido que solicita ../components/DetallePedidoDialog.jsx para mostrar
+// e imprimir la comanda.
+
 // CAM-306 · Funciones vigentes en este archivo.
 // - Aportes de Elias: `esPedidoDeVentas`, `ordenarPedidos`, `normalizarPedido`, `esTransicionValida`: filtran ventas, ordenan prioridades, normalizan filas y validan transiciones.
 // - Absorbidas de sasi372: `extraerCredenciales`, `normalizarTokenQR`, `updateEstado`; con tramos de Diego Vasquez en la normalización. `updateEstado` bloquea `entregado`.
 // Flujo: `pages/empleado/Comandas.jsx` y `pages/dueno/Dashboard.jsx` → estas funciones → `backendApi.cambiarEstadoPedido` o Supabase; `updateEstado` bloquea `entregado`, que solo registra `ms-pedidos` al validar QR/token.
 
 import { supabase, isSupabaseConfigured } from './supabaseClient';
+// D16 · Recorrido vigente
+// esPedidoDeVentas excluye cancelaciones del cálculo. getEstadisticas, getVentasPorHora y getTopProductos pueden usar el mismo conjunto de pedidos.
+// services/cargadorDashboard.js reúne los resultados y pages/dueno/Dashboard.jsx los muestra.
+
 import { backendApi } from './backendApi';
 import { parsearFecha, formatearHora, formatearHoraBucket } from '../utils/dateUtils';
 
@@ -290,7 +305,7 @@ export function esTransicionValida(estadoActual, estadoNuevo) {
 }
 
 export const pedidosService = {
-  async getAll({ cafeteriaId } = {}) {
+  async getAll({ cafeteriaId, soloOperativos = false } = {}) {
     if (!isSupabaseConfigured) {
       throw new Error('Supabase no está configurado en el cliente');
     }
@@ -306,12 +321,26 @@ export const pedidosService = {
     if (!Number.isSafeInteger(cid) || cid <= 0) {
       throw new Error('No se pudo determinar la cafetería autorizada del empleado. Sin asociación válida.');
     }
-    let query = supabase
+    const consultar = () => supabase
       .from('pedidos')
       .select('*, usuarios(nombre, apellido), cafeterias(*), detalles_pedido(*, productos(*))')
       .eq('cafeteria_id', cid);
 
-    const { data, error } = await query.order('creado_en', { ascending: false });
+    if (soloOperativos) {
+      const filas = [];
+      let cursor;
+      while (true) {
+        let pagina = consultar().in('estado', ['pendiente', 'preparando', 'en_preparacion', 'listo']);
+        if (cursor !== undefined) pagina = pagina.lt('id', cursor);
+        const { data, error } = await pagina.order('id', { ascending: false }).limit(200);
+        if (error) throw error;
+        if (!data?.length) return filas.map(normalizarPedido);
+        filas.push(...data);
+        cursor = data.at(-1).id;
+      }
+    }
+
+    const { data, error } = await consultar().order('creado_en', { ascending: false });
 
     if (error) {
       console.error('Error al obtener pedidos desde Supabase:', error);

@@ -2,10 +2,11 @@
 
 ## Reglas comunes
 
-- **Un descuento por comprador y código.** Un estudiante puede usar cada código válido una vez, incluso si ya compró en la cafetería o usó otro código de la misma campaña. Varias personas pueden usar el mismo código. La regla reemplaza el límite de primera compra de V07 cuando se aplica la [migración de elegibilidad por código](../database/fixes/limitar_beneficio_por_comprador_y_codigo.sql), que requiere V08 y V09.
+- **Descuento por comprador y código.** Cada estudiante tiene su propio cupo de usos para cada código válido, incluso si ya compró en la cafetería o usó otro código de la misma campaña. Varias personas pueden usar el mismo código. Se aplica un solo código por pedido. La [migración de límites](../database/fixes/limites_campanas_afiliados.sql) amplía la [regla de elegibilidad por código](../database/fixes/limitar_beneficio_por_comprador_y_codigo.sql).
 - **Descuento.** El dueño fija un porcentaje para productos a precio normal y uno menor para productos en oferta. Este último se aplica sobre el precio en oferta. En un carrito mixto se aplica el porcentaje correspondiente a cada grupo. El beneficio debe estar disponible y el código debe corresponder a una campaña vigente y activa para esa cafetería al confirmar el pago.
 - **Comisión.** El dueño de cada cafetería aprueba quién puede gestionar sus campañas y fija la comisión de cada campaña. El afiliado gana la comisión cuando el pedido que usó su código se marca como entregado. Se calcula sobre el subtotal de productos después del descuento.
-- **Compra con código propio.** El afiliado puede usar su código y consumir su beneficio como cualquier cliente. Si es el comprador, la comisión de ese pedido es $0.
+- **Compra con código propio.** El afiliado puede comprar sin aplicar su código. La cotización y la confirmación rechazan el código propio.
+- **Límites de la campaña.** El dueño puede fijar un tope en CLP por afiliado y configurar los usos de cada código por comprador. El valor inicial es un uso, siempre en pedidos de la cafetería que creó el código. Un reembolso total libera el uso. El tope cuenta las comisiones pendientes y disponibles, incluidas las ya retiradas. Si queda menos que la comisión calculada, se acredita solo la diferencia y la cafetería conserva el excedente. El descuento del comprador sigue las reglas del código.
 - **Porcentajes de campaña.** Los dos descuentos y la comisión quedan fijos desde el inicio. Si el dueño cambia alguno antes de esa fecha, se avisa a los afiliados aprobados y conservan sus códigos.
 - **Redondeo.** Se redondea al peso chileno más cercano, con $0,50 hacia arriba. Se calcula y redondea el descuento sobre el subtotal de cada grupo de productos (normal y en oferta). Se restan ambos descuentos y se calcula y redondea la comisión sobre el resultado.
 - **Cancelación.** Si se cancela un pedido con descuento antes de la entrega y se reembolsa por completo, el comprador puede volver a usar ese mismo código si continúa activo y vigente. La Wallet recibe el importe pagado y la comisión queda en $0. Las devoluciones después de la entrega quedan fuera del piloto.
@@ -28,7 +29,7 @@ Los ejemplos están en pesos chilenos y usan pedidos sin cargos adicionales. El 
 | Cancelación antes de la entrega | Un reembolso total recupera el beneficio y deja la comisión en $0. | Si el usuario pagó $8.500, recibe $8.500 en su Wallet y puede volver a usar un código válido. | Cancelar, reembolsar y recuperar el beneficio |
 | Pausa entre pago y entrega | Se respetan las condiciones del pedido pagado. Las compras nuevas quedan sin el descuento de la campaña mientras siga pausada. | Si el usuario ya pagó $8.500, el afiliado gana $850 al entregar. Si se cancela con reembolso total antes de entregar, gana $0. | Pausar campañas y registrar comisiones de pedidos pendientes |
 | Carrito mixto | El descuento de afiliado se calcula sobre el precio normal o en oferta, según el producto. | Sobre $10.000 a precio normal y $8.000 en oferta, el ahorro adicional es $1.900. El cliente paga $16.100. | Cotizar carritos con promociones por producto |
-| Compra con código propio | Se aplica el descuento y se consume el beneficio. La comisión es $0. | Diego paga $8.500 por su pedido de $10.000. Al entregar, su comisión es $0. | Calcular la comisión al entregar |
+| Compra con código propio | El código se rechaza antes del cobro. | Diego puede quitar su código y confirmar a precio regular. | `codigo_propio` |
 
 ## Relación con el flujo actual
 

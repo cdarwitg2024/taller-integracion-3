@@ -46,6 +46,34 @@ const mui = {
   CircularProgress: props => React.createElement('circularprogress', props),
 };
 
+test('KDS muestra la espera desde la creación del pedido con unidades explícitas', t => {
+  t.mock.timers.enable({ apis: ['Date'], now: new Date('2026-11-28T19:35:00Z') });
+  const dateUtils = cargar('utils/dateUtils.js', {}, 'js');
+  const TimeAgo = cargar('components/TimeAgo.jsx', {
+    '@mui/material': mui,
+    '../utils/dateUtils': dateUtils,
+    '../design/tokens': { COLORS: { textPrimary: '#000' } },
+  }).default;
+  const hora = (creado_en, extra = {}) => React.createElement(TimeAgo, {
+    key: `${creado_en}-${extra.hora}`,
+    pedido: { creado_en, ...extra },
+  });
+  let tree;
+  act(() => { tree = create(hora('2026-11-28T15:00:00-03:00')); });
+  t.after(() => act(() => tree.unmount()));
+  assert.match(textoRenderizado(tree.toJSON()), /1 h 35 min/);
+  act(() => tree.update(hora('2026-11-28T19:27:55Z')));
+  assert.match(textoRenderizado(tree.toJSON()), /7 min 5 s/);
+  act(() => tree.update(hora('2026-11-28T19:34:55Z')));
+  assert.match(textoRenderizado(tree.toJSON()), /5 s/);
+  // El campo legado hora representa la hora local del equipo.
+  t.mock.timers.setTime(new Date(2026, 10, 28, 19, 35).getTime());
+  act(() => tree.update(hora(undefined, { hora: '19:27' })));
+  assert.match(textoRenderizado(tree.toJSON()), /8 min 0 s/);
+  act(() => tree.update(hora(null, { hora: '25:99' })));
+  assert.match(textoRenderizado(tree.toJSON()), /Sin fecha/);
+});
+
 const KdsTopBar = props => React.createElement('kdstopbar', { 'data-conexion': props.conexion },
   React.createElement('button', { onClick: props.onEscanear }, 'escanear'));
 const KanbanColumn = ({ titulo, count, children }) => React.createElement('columna', { 'data-titulo': titulo, 'data-count': count }, children);
@@ -124,6 +152,7 @@ function dependencias(servicios) {
     },
     '../../theme/theme': { kdsColors: { onDarkSoft: '#555', textSecondary: '#777' } },
     '../../design/tokens': { COLORS: { surfaceAlt: '#111', warningBg: '#222', infoBg: '#333' } },
+    '../../utils/dateUtils': cargar('utils/dateUtils.js', {}, 'js'),
   };
 }
 
@@ -146,6 +175,7 @@ function cargarDetallePedidoDialog(servicios, impresion = {}, generarBoletaBlob 
   });
   Object.assign(dependenciasDetalle, {
     './EstadoChip': nodo('estadochip'),
+    './TimeAgo': nodo('timeago'),
     '../utils/dateUtils': { origenRetiroPedido: () => ({ tipo: 'sin' }) },
     '../services/boletaPdfService': { generarBoletaBlob },
     '../services/impresionService': {
@@ -198,11 +228,41 @@ function pedido(id, cafeteria, estado = 'pendiente') {
     cafeteria_id: cafeteria,
     codigo_pedido: `#${cafeteria}-${id}`,
     estado,
-    creado_en: '2026-11-17T10:00:00.000Z',
+    creado_en: new Date().toISOString(),
     detalles_pedido: [],
     productos: [],
   };
 }
+
+test('KDS abre en Hoy y filtra las tres columnas por fecha de Santiago', async t => {
+  t.mock.timers.enable({ apis: ['Date'], now: new Date('2026-11-29T01:00:00Z') });
+  const servicios = crearServicios();
+  const h = crearMontaje(t, servicios);
+  await h.montar(7);
+  const estados = ['pendiente', 'en_preparacion', 'listo'];
+  const deHoy = estados.map((estado, i) => ({ ...pedido(i + 1, 7, estado), creado_en: '2026-11-28T03:01:00Z' }));
+  const pasadas = estados.map((estado, i) => ({ ...pedido(i + 4, 7, estado), creado_en: '2026-11-28T02:59:00Z' }));
+  const sinFecha = { ...pedido(7, 7, 'listo'), creado_en: null };
+  const snapshot = [...deHoy, ...pasadas, sinFecha];
+  await h.completar(() => servicios.solicitudes[0].resolve(snapshot));
+  const conteos = () => h.tree.root.findAllByType('columna').map(c => c.props['data-count']);
+  assert.equal(h.boton('Hoy').props['aria-pressed'], true);
+  assert.deepEqual(conteos(), [1, 1, 1]);
+  for (const { id } of deHoy) assert.ok(h.tarjeta(id));
+  for (const { id } of [...pasadas, sinFecha]) assert.equal(h.tarjeta(id), undefined);
+
+  await h.completar(() => h.boton('Comandas pasadas').props.onClick());
+  assert.deepEqual(conteos(), [1, 1, 2]);
+  for (const { id } of [...pasadas, sinFecha]) assert.ok(h.tarjeta(id));
+  for (const { id } of deHoy) assert.equal(h.tarjeta(id), undefined);
+
+  const recarga = crearMontaje(t, servicios);
+  await recarga.montar(7);
+  await recarga.completar(() => servicios.solicitudes[1].resolve(snapshot));
+  assert.equal(recarga.boton('Hoy').props['aria-pressed'], true);
+  assert.ok(recarga.tarjeta(1));
+  assert.equal(recarga.tarjeta(4), undefined);
+});
 
 // Compara cada aviso tardío con y sin cambio de pedido para probar el guard correspondiente.
 async function verificarSinFugaDeAviso(t, { nombre, crear, disparar, mensaje }) {
@@ -842,7 +902,7 @@ test('Escáner: tras cambiar de cafetería envía una sola validación al servic
   await completar(() => validar.props.onClick());
 
   assert.equal(llamadas.length, 1);
-  assert.deepEqual(llamadas[0], ['QR-TST-1']);
+  assert.deepEqual(llamadas[0], ['QR-TST-1', 'token']);
 });
 
 test('Escáner: una validación atrasada no publica resultado, no suena ni usa fallback al cerrar, cambiar de cafetería o desmontar', async t => {

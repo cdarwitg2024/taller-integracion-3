@@ -1,3 +1,14 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
+ * Pruebas con respuestas controladas; no acreditan un APK, una operación Cloud ni la implementación del servidor.
+ * texto: recoge el texto visible.
+ * boton: localiza el control a probar.
+ * pulsar: ejecuta la acción accesible bajo act.
+ * montar: monta la pantalla real con dependencias controladas.
+ * diferida: retiene y resuelve una respuesta para comprobar carreras.
+ * Continúa: app-mobile/src/screens/MisAfiliacionesScreen.js::MisAfiliacionesScreen; el recorrido termina en las aserciones test/test.each del mismo archivo.
+ * Evidencia: a7789d3, 0e9b02f, cf27ea0, 8afd8b7. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
 import React from 'react';
 import { ActivityIndicator, AppState, Text, TextInput, TouchableOpacity } from 'react-native';
 import { act, create } from 'react-test-renderer';
@@ -96,7 +107,7 @@ test('A10 reúne comisiones, reversión y un solo historial de retiros de la cue
   expect(texto()).toContain('$850 · revertida');
   expect(texto()).toContain('Reversión · Pedido #501');
   expect(texto()).toContain('-$850 · revertida');
-  expect(tree.root.findAllByType(Text).filter(n => n.props.children === 'Retiro simulado')).toHaveLength(1);
+  expect(tree.root.findAllByType(Text).filter(n => n.props.children === 'Retiro de comisiones')).toHaveLength(1);
   expect(texto()).toContain('-$300 · confirmado');
   expect(texto()).toContain(new Date('2026-11-23T12:00:00Z').toLocaleString('es-CL'));
   const buscador = tree.root.findAllByType(TextInput).find(n => n.props.accessibilityLabel === 'Buscar retiro por referencia de comprobante');

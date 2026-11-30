@@ -1,9 +1,18 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
+ * Coordinación de pruebas S3; no atribuye la implementación de Auth/RLS o las RPC al autor del escenario.
+ * main: ampliación parcial para iniciar los escenarios móviles A06/A09/A10 a través del gateway y pasarles recursos efímeros.
+ * Continúa: .github/scripts/test-solicitudes-afiliacion-c05.cjs y test-mobile-afiliacion-a06.cjs::module.exports; los demás escenarios y la infraestructura base tienen otros autores.
+ * Evidencia: a7789d3, cf27ea0, 8afd8b7. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
+// C03/C05/C15: gateway nginx -> backend-node (rutas de afiliados migradas)
+// -> Auth/GoTrue y PostgREST reales -> RLS/RPC.
+
 // CAM-306 · Funciones vigentes en este archivo.
 // - Absorbidas de sasi372: `docker`, `sql`, `waitFor`, `portOf`, `main`; levantan los contenedores y ejecutan los escenarios.
-// - Aportes de Elias: `cargarServicioCampanasEscritorio`: carga servicios reales de escritorio con JWT; C03/E06/E07 corren por defecto, `--c05` añade C05/E08 y `--a06` los incluye y añade A06.
-// Flujo: servicios de escritorio → gateway nginx → microservicios cargados con `require` → PostgreSQL/Auth/PostgREST en contenedores; termina en `process.exitCode` y limpieza de contenedores.
+// - Aportes de Elias: `cargarServicioCampanasEscritorio`: carga servicios reales de escritorio con JWT; C03/E06/E07 corren por defecto. `--c05` y `--a06` ejecutan C05/E08, y `--a06` añade A06; `--c10` ejecuta solo C10 y `--c13` solo C13.
+// Flujo: servicios de escritorio → gateway nginx → backend-node por defecto; `ms-pedidos` con `require` solo con `--a06`/`--c13` y `ms-cafeterias` solo con `--a06` → PostgreSQL/Auth/PostgREST en contenedores; termina en `process.exitCode` y limpieza de contenedores.
 
-// C03: gateway nginx -> Express real -> Auth/GoTrue y PostgREST reales -> RLS/RPC.
 // Todos los recursos y cuentas se crean en contenedores desechables. Sin .env ni Cloud.
 'use strict';
 const fs = require('node:fs');
@@ -16,15 +25,20 @@ const { pathToFileURL } = require('node:url');
 
 const root = path.resolve(__dirname, '../..');
 const probarA06 = process.argv.includes('--a06');
-const probarC05 = process.argv.includes('--c05') || probarA06;
+const probarC10 = process.argv.includes('--c10');
+const probarC13 = process.argv.includes('--c13');
+const probarC05 = process.argv.includes('--c05') || probarA06 || probarC10 || probarC13;
 const id = `cf-c03-auth-${process.pid}-${Date.now()}`;
 const names = { pg: `${id}-db`, auth: `${id}-auth`, rest: `${id}-rest`, gateway: `${id}-gateway` };
 const secret = crypto.randomBytes(40).toString('hex');
 const password = crypto.randomBytes(24).toString('hex');
 const encode = value => Buffer.from(JSON.stringify(value)).toString('base64url');
-// Solo la API key anónima es generada aquí. Cada JWT de usuario lo emite Auth.
-const payload = `${encode({ alg: 'HS256', typ: 'JWT' })}.${encode({ role: 'anon', exp: Math.floor(Date.now() / 1000) + 3600 })}`;
-const anon = `${payload}.${crypto.createHmac('sha256', secret).update(payload).digest('base64url')}`;
+// Las claves del entorno son efímeras. Cada JWT de usuario lo emite Auth.
+function claveApi(role) {
+  const payload = `${encode({ alg: 'HS256', typ: 'JWT' })}.${encode({ role, exp: Math.floor(Date.now() / 1000) + 3600 })}`;
+  return `${payload}.${crypto.createHmac('sha256', secret).update(payload).digest('base64url')}`;
+}
+const anon = claveApi('anon');
 function docker(args, input) {
   try {
     return execFileSync('docker', args, { input, encoding: 'utf8', timeout: 180000, stdio: ['pipe', 'pipe', 'pipe'] }).trim();
@@ -133,14 +147,17 @@ async function main() {
         sql(fs.readFileSync(path.join(migrations, files[0]), 'utf8'));
       }
       sql(fs.readFileSync(path.join(root, 'database/fixes/exponer_solicitudes_afiliacion.sql'), 'utf8'));
+      sql(fs.readFileSync(path.join(root, 'database/fixes/exponer_fecha_solicitudes_afiliacion.sql'), 'utf8'));
       if (probarA06) {
         sql(`ALTER TABLE public.cafeterias ADD COLUMN campus_id bigint, ADD COLUMN descripcion text,
         ADD COLUMN hora_apertura time, ADD COLUMN hora_cierre time, ADD COLUMN telefono text, ADD COLUMN imagen_url text;
         UPDATE public.cafeterias SET nombre = CASE id WHEN 7 THEN 'Norte A06' ELSE 'Sur A06' END;
         ALTER TABLE public.cafeterias ENABLE ROW LEVEL SECURITY;
         GRANT SELECT ON public.cafeterias TO anon, authenticated;
-        CREATE POLICY cafeteria_publica ON public.cafeterias FOR SELECT TO anon, authenticated USING (activa);
-        ALTER TABLE public.pedidos ADD COLUMN estado text NOT NULL DEFAULT 'listo';`);
+        CREATE POLICY cafeteria_publica ON public.cafeterias FOR SELECT TO anon, authenticated USING (activa);`);
+      }
+      if (probarA06 || probarC10 || probarC13) {
+        sql("ALTER TABLE public.pedidos ADD COLUMN estado text NOT NULL DEFAULT 'listo';");
         const v12Path = path.join(migrations, '20261118211348_consulta_saldo_afiliado.sql');
         sql(fs.readFileSync(v12Path, 'utf8'));
         // Única dependencia de V06 utilizada por V13/V14 en este fixture mínimo.
@@ -151,6 +168,26 @@ async function main() {
         for (const file of ['20261123014935_registrar_retiro_simulado.sql', '20261123020643_comprobante_retiro_simulado.sql']) {
           sql(fs.readFileSync(path.join(migrations, file), 'utf8'));
         }
+      }
+      if (probarC13) {
+        sql(`ALTER TABLE public.usuarios ADD FOREIGN KEY (rol_id) REFERENCES public.roles(id);
+          ALTER TABLE public.cafeteria_usuarios ADD COLUMN id bigint GENERATED ALWAYS AS IDENTITY;
+          ALTER TABLE public.pedidos ADD COLUMN usuario_id bigint REFERENCES public.usuarios(id),
+            ADD COLUMN qr_token text, ADD COLUMN codigo_retiro_diario text;
+          GRANT SELECT ON public.usuarios, public.roles, public.pedidos, public.cafeteria_usuarios TO service_role;`);
+      }
+      if (probarA06) {
+        sql(`CREATE TABLE public.wallets (
+          id bigserial PRIMARY KEY, usuario_id bigint UNIQUE NOT NULL REFERENCES public.usuarios(id),
+          saldo_actual integer NOT NULL DEFAULT 0 CHECK (saldo_actual >= 0),
+          moneda varchar(10) NOT NULL DEFAULT 'CLP', actualizado_en timestamptz DEFAULT now());
+          CREATE TABLE public.movimientos_wallet (
+            id bigserial PRIMARY KEY, wallet_id bigint NOT NULL REFERENCES public.wallets(id),
+            tipo varchar(50) NOT NULL CONSTRAINT tipos_wallet_fixture CHECK (tipo IN ('recarga','compra','reembolso')),
+            monto integer NOT NULL, descripcion text NOT NULL);`);
+        const migracionWallet = fs.readFileSync(path.join(root, 'database/fixes/traspasar_comisiones_a_wallet.sql'), 'utf8');
+        sql(migracionWallet);
+        sql(migracionWallet);
       }
     }
 
@@ -182,7 +219,7 @@ async function main() {
     const restUrl = `http://127.0.0.1:${portOf(names.rest, 3000)}`;
     await waitFor('PostgREST', async () => (await fetch(`${restUrl}/`, { signal: AbortSignal.timeout(2000) })).ok);
 
-    // La app real corre con la publishable/anon key: nunca service_role.
+    // Afiliados usa la clave pública y los JWT de sus usuarios.
     const http = require('node:http');
     const supabaseProxy = http.createServer((req, res) => {
       const isAuth = req.url.startsWith('/auth/v1/');
@@ -196,19 +233,25 @@ async function main() {
     server = { proxy: supabaseProxy };
     process.env.SUPABASE_URL = `http://127.0.0.1:${supabaseProxy.address().port}`;
     process.env.SUPABASE_PUBLISHABLE_KEY = anon;
-    delete process.env.SUPABASE_SERVICE_KEY; delete process.env.SUPABASE_KEY; delete process.env.SUPABASE_ANON_KEY;
-    const afiliadosApp = require(path.join(root, 'Microservices/ms-afiliados/src/app'));
-    const pedidosApp = probarA06 ? require(path.join(root, 'Microservices/ms-pedidos/src/app')) : null;
+    // Vaciar en lugar de borrar: backend-node carga .env con dotenv y no debe
+    // reemplazar estas claves por las de un entorno real durante la prueba.
+    process.env.SUPABASE_SERVICE_KEY = '';
+    process.env.SUPABASE_KEY = '';
+    process.env.SUPABASE_ANON_KEY = '';
+    const afiliadosApp = require(path.join(root, 'backend-node/src/app'));
+    if (probarC13) process.env.SUPABASE_SERVICE_KEY = claveApi('service_role');
+    const pedidosApp = probarA06 || probarC13 ? require(path.join(root, 'Microservices/ms-pedidos/src/app')) : null;
     const cafeteriasApp = probarA06 ? require(path.join(root, 'Microservices/ms-cafeterias/src/app')) : null;
-    const app = probarA06 ? http.createServer((req, res) => {
-      if (req.url.startsWith('/api/cafeterias')) return cafeteriasApp(req, res);
+    const app = pedidosApp ? http.createServer((req, res) => {
+      if (cafeteriasApp && req.url.startsWith('/api/cafeterias')) return cafeteriasApp(req, res);
       if (req.url.startsWith('/api/pedidos')) return pedidosApp(req, res);
       return afiliadosApp(req, res);
     }) : afiliadosApp;
     server.app = await new Promise(resolve => { const listener = app.listen(0, '0.0.0.0', () => resolve(listener)); });
     // Usa las reglas reales del gateway; solo sustituye los destinos para aislar la prueba.
     let nginx = fs.readFileSync(path.join(root, 'Microservices/gateway/nginx.conf'), 'utf8')
-      .replace(/http:\/\/ms-(afiliados|pedidos|menus|cafeterias):\d+/g, `http://host.docker.internal:${server.app.address().port}`);
+      .replace(/http:\/\/(?:backend-node|ms-(?:pedidos|menus|cafeterias)):\d+/g,
+        `http://host.docker.internal:${server.app.address().port}`);
     nginx = nginx.replace('  location / {', `  location /auth/v1/ { proxy_pass http://${names.auth}:9999/; }
       location /rest/v1/ { proxy_pass http://${names.rest}:3000/; }
       location / {`);
@@ -218,7 +261,7 @@ async function main() {
       process.env.TEST_GATEWAY_IMAGE || 'nginx:1.27-alpine']);
     const base = `http://127.0.0.1:${portOf(names.gateway, 80)}`;
     await waitFor('Gateway', async () => (await fetch(`${base}/gateway/health`, { signal: AbortSignal.timeout(2000) })).ok);
-    console.log('PREPARADO: gateway nginx y ms-afiliados reales');
+    console.log('PREPARADO: gateway nginx y backend-node reales');
 
     async function call(url, token, method = 'GET', body) {
       const response = await fetch(base + url, { method, headers: {
@@ -231,6 +274,7 @@ async function main() {
     const tokens = {};
     const identities = [['dueno',1,1,true,7], ['otro',2,1,true,8], ['empleado',3,2,true,7],
       ['inactivo',4,1,false,7], ['rol_inactivo',5,3,true,7], ['estudiante',6,4,true,7]];
+    if (probarC13) identities.push(['estudianteAjeno',7,4,true,8]);
     for (const [name, userId, rolId, active, cafe] of identities) {
       const credentials = { email: `${name}-${id}@example.test`, password };
       const signup = await call('/auth/v1/signup', null, 'POST', credentials);
@@ -240,7 +284,16 @@ async function main() {
       assert.ok(login.body.access_token && login.body.user.id, `JWT real ${name}`);
       tokens[name] = login.body.access_token;
       sql(`INSERT INTO public.usuarios VALUES (${userId},${rolId},${active},${quote(login.body.user.id)});
-        INSERT INTO public.cafeteria_usuarios VALUES (${userId},${cafe});`);
+        INSERT INTO public.cafeteria_usuarios(usuario_id, cafeteria_id) VALUES (${userId},${cafe});`);
+    }
+    if (probarC10) {
+      await check('C10: retiros concurrentes con saldo compartido', () =>
+        require('./test-retiros-concurrentes-c10.cjs')({ call, sql, tokens }));
+      return;
+    }
+    if (probarC13) {
+      await require('./test-aislamiento-credenciales-c13.cjs')({ call, sql, tokens, check });
+      return;
     }
     if (probarC05) {
       await require('./test-solicitudes-afiliacion-c05.cjs')({ check, call, sql, tokens });

@@ -1,6 +1,12 @@
 # Freeze de main, evidencia y ensayo HPA
 
-Plan revisado el 1 de noviembre de 2026; no ejecuta cambios. La presentación está confirmada para el miércoles 4 de noviembre, con hora pendiente. El límite de 48 horas será el lunes 2 a esa hora; confirmar con el profesor. No interpretar el martes como 48 horas antes del miércoles.
+Plan revisado el **29 de noviembre de 2026** (America/Santiago). El freeze aún no se ha iniciado. Al iniciarlo, registrar la fecha y hora de inicio, la hora de término 48 horas después y el SHA completo de `main`.
+
+## Estado previo al cierre
+
+- Las referencias locales `main` y `origin/main` apuntaban a `7ebf5aa0803afa3d0a630e669a6ac99139829bd4`. `develop` y `origin/develop` apuntaban a `14bf9d32fd35823a65cc324aa500f4954f086305`. La comparación local encontró 4 commits exclusivos de `main` y 304 de `develop`. Confirmar las referencias remotas al preparar el PR.
+- La corrección de auditoría QR/token está en `develop` desde `14bf9d3`. El operador aplicó la migración en Supabase Cloud y confirmó la existencia de la nueva función. El parche aislado de `ms-pedidos` (`983d2ee45d7059719e55ce795bd2dd0019e3454d`) pasó 156 pruebas y tiene una imagen construida localmente. La imagen no fue publicada y la prueba de una entrega real queda pendiente.
+- El clúster tiene una réplica lista de `ms-pedidos` con su digest anterior. `ms-afiliados` tiene cero réplicas y no se observó un Deployment de `backend-node` en el namespace. Eso impide pasar el preflight de `CD Kubernetes` en el estado observado. [Inventario del clúster](estado-actual.md) · [Procedimiento de corte de afiliaciones](operacion/DESPLIEGUE.md)
 
 ## Secuencia de cierre
 
@@ -13,7 +19,7 @@ Plan revisado el 1 de noviembre de 2026; no ejecuta cambios. La presentación es
 - [ ] Verificar también RPC/RLS, voz y las configuraciones externas que use la demostración.
 - [ ] Guardar evidencia, ensayar y no depender de cambios posteriores al freeze.
 
-En la auditoría, main/origin/main estaban en df5742b576561781d4c7d4c03f7a09b175702383 y develop en 40d43fe1367d27e50ff0f2bc65c8a7ce5aee0b11 (164 commits por integrar). Son observaciones históricas, NO el SHA final congelado. Volver a consultar tras los merges.
+Al cerrar la versión, registrar en esta guía el SHA final, el run de publicación, el digest de cada imagen y las comprobaciones de producción que queden pendientes.
 
 ## Guion de lectura (1–2 minutos)
 

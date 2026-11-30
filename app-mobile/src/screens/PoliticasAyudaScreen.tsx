@@ -1,3 +1,5 @@
+// PoliticasAyudaScreen muestra las reglas de retiro, cancelación y reembolso. toggleFaq abre o cierra la
+// respuesta seleccionada en la misma pantalla.
 import React, { useState, useEffect } from 'react';
 import {
   View,

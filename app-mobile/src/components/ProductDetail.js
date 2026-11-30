@@ -1,3 +1,11 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
+ * Ficha y experiencia S1; no atribuye el cálculo posterior del pago o de promociones.
+ * ProductDetail: muestra la ficha del producto y controla la acción de añadir antes de comunicar la incorporación al carrito.
+ * Continúa: screens/MenuScreen.js::handleAdd -> App.tsx::addToCart; cerrar el modal termina localmente en sus callbacks.
+ * Evidencia: 8726993, b898d03. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
+
 // CAM-306 · Funciones vigentes en este archivo.
 // - Aportes de Elias: estado `adding` y guard del botón «Añadir al carrito» contra doble toque.
 // - Absorbida de Ariel2200: declaración de `ProductDetail` y presentación del producto.

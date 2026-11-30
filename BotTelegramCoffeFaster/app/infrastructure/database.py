@@ -1,3 +1,7 @@
+# guardar_alerta persiste el aviso. obtener_destinatarios_activos selecciona los chats para el envío.
+# obtener_productos_stock_bajo y obtener_productos_agotados filtran por existencias.
+# obtener_stock_general acota los productos a la cafetería vinculada al chat y devuelve las filas
+# ordenadas por stock a app/bot/handlers.py (responder_stock_general).
 import logging
 from typing import List, Dict, Any, Optional
 try:

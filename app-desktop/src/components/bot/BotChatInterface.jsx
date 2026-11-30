@@ -1,3 +1,5 @@
+// verificarConexion consulta ../../services/botService.js (checkHealth). handleEnviarConsulta llama a
+// procesarConsulta del mismo servicio y agrega la respuesta al chat.
 import { useState, useEffect, useRef } from 'react';
 import {
   Box,

@@ -1,3 +1,10 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
+ * Layout S2; la carga, autorización y transición se ejecutan fuera de esta columna.
+ * KanbanColumn: organiza el estado, contador, apariencia y tarjetas de una columna del KDS.
+ * Continúa: pages/empleado/Comandas.jsx entrega las comandas; components/PedidoCard.jsx::PedidoCard recibe los controles de cada pedido.
+ * Evidencia: 8e898fd. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
 import { Box, Chip, Typography } from '@mui/material';
 import { kdsColors } from '../theme/theme';
 

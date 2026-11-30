@@ -1,3 +1,12 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
+ * Implementación y ajustes conservados; el archivo puede tener aportes posteriores de otros integrantes.
+ * KdsTopBar: cabecera inicial y buscador local por código/ID; comunica cambios de búsqueda sin escribir pedidos.
+ * BotonVoz: aportes visuales en el control ya integrado; no implementa el servicio de voz.
+ * Continúa: pages/empleado/Comandas.jsx recibe onBusquedaChange y deriva pedidosFiltrados; los otros controles usan callbacks existentes.
+ * Evidencia: 57f3a5e, 8e898fd, 4741c1e. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
+
 // CAM-306 · Funciones vigentes en este archivo.
 // - Aportes de Elias: `BotonVoz`: expone activar/silenciar y el estado accesible del aviso de voz.
 // - Absorbida de Ariel2200: `KdsTopBar`: añade búsqueda local, escaneo QR y badge de conexión.

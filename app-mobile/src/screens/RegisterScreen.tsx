@@ -1,3 +1,13 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
+ * Base S1; no atribuye a Ariel los cambios posteriores de confirmación de correo o los triggers de identidad.
+ * RegisterScreen/validateInputs: valida datos, correo institucional, contraseña y confirmación.
+ * handleRegister: solicita el alta con los metadatos del estudiante; la vista informa el resultado y permite volver a LoginScreen.
+ * Continúa: app-mobile/src/lib/supabase.ts::supabase.auth.signUp; App.tsx::AppContent coordina la navegación. La creación de perfil/Wallet depende del SQL del servidor.
+ * Evidencia: 4136326, 51b8351. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
+/* handleRegister registra la cuenta con Supabase Auth y muestra la confirmación por correo cuando
+ * corresponde. handleResendConfirmation permite reenviar el mensaje desde esta pantalla. */
 import React, { useState } from 'react';
 import {
   Alert,

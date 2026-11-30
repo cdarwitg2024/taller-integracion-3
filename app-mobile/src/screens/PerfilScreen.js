@@ -1,3 +1,17 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
+ * Perfil/actividad S1 y acceso S3; Wallet, políticas de edición y conciliación posteriores son compartidas.
+ * formatearRol/formatFecha/getIconoActividad: presentan rol, fechas e iconos del historial.
+ * PerfilScreen/cargarPerfil: estructura del perfil y lectura de actividad; onRefresh renueva la vista.
+ * abrirModalEdicion/guardarEdicion: formulario inicial de perfil; el control y la persistencia actuales incluyen correcciones posteriores.
+ * PerfilScreen: entrada y retorno de MisAfiliacionesScreen con el usuario activo (A01/A02).
+ * Continúa: lib/supabase.ts::supabase.from(usuarios/logs_auditoria); screens/MovimientoItem.tsx::MovimientoItem y screens/MisAfiliacionesScreen.js::MisAfiliacionesScreen.
+ * Evidencia: fcd13e5, 54e4273, 2ef7006, c368593. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
+// validarNombre, validarApellido y validarTelefono comprueban cada campo antes de guardar. cargarWallet
+// y cargarActividad reúnen saldo, movimientos y pedidos para el perfil.
+/* cargarPerfil reúne los datos del usuario. guardarEdicion valida los campos editables, comprueba
+ * la persistencia en usuarios y comunica en la pantalla si el guardado fue parcial. */
 import React, { useEffect, useState, useCallback } from 'react';
 import {
   View,
@@ -206,10 +220,10 @@ const PerfilScreen = ({ session, isGuest, onLogout, onNavigateTab }) => {
             items.push({
               id: `wallet-${m.id}`,
               tipo: m.tipo || 'movimiento',
-              titulo: m.tipo === 'recarga' ? 'Recarga de Saldo' : m.tipo === 'reembolso' ? 'Reembolso a Wallet' : 'Pago de Pedido',
+              titulo: m.tipo === 'comision_afiliado' ? 'Comisión de afiliado' : m.tipo === 'recarga' ? 'Recarga de Saldo' : m.tipo === 'reembolso' ? 'Reembolso a Wallet' : 'Pago de Pedido',
               descripcion: m.descripcion || (m.tipo === 'recarga' ? 'Abono en cuenta' : 'Consumo en cafetería'),
               monto: m.monto,
-              esIngreso: m.tipo === 'recarga' || m.tipo === 'reembolso',
+              esIngreso: ['recarga', 'reembolso', 'comision_afiliado'].includes(m.tipo),
               fecha: m.creado_en,
               pedido_id: m.pedido_id || null,
             });
@@ -652,7 +666,7 @@ const PerfilScreen = ({ session, isGuest, onLogout, onNavigateTab }) => {
 
   // Secciones internas: al volver se conserva el estado del perfil.
   if (puedeVerAfiliaciones && afiliacionesUsuario === authUserId) {
-    return <MisAfiliacionesScreen key={authUserId} nombreUsuario={usuarioData.nombre}
+    return <MisAfiliacionesScreen key={authUserId} usuarioId={authUserId} nombreUsuario={usuarioData.nombre}
       onBack={() => setAfiliacionesUsuario(null)} />;
   }
 

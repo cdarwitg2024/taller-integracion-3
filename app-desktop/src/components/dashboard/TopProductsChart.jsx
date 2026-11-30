@@ -1,3 +1,4 @@
+// TopProductsChart representa los productos destacados con los datos que recibe del dashboard.
 import { Paper, Typography, Box } from '@mui/material';
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
 

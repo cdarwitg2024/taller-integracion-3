@@ -1,3 +1,4 @@
+// Clock actualiza la hora visible del tablero. formatHora la presenta en formato de 24 horas.
 import { useEffect, useState } from 'react';
 import { Typography } from '@mui/material';
 
