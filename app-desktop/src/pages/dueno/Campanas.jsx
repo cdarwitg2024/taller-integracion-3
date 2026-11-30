@@ -1,3 +1,7 @@
+// CAM-306 · Aportes de Elias Caranza (ecaranza2024) vigentes en este archivo.
+// - `cafeteriaAutorizada`, `Campanas`, `Listado`, `Formulario`, `Resumen`, `BotonEstado`: toman la cafetería del perfil y navegan entre alta, edición, pausa y resumen.
+// Flujo: `app.jsx` → `/dueno/afiliados/campanas/*` → `Campanas` → `services/campanasAfiliados.js` → gateway `/api/afiliados/.../campanas`.
+
 // Vista principal de campañas de afiliados del dueño (E03 / CAM-290).
 // Navega entre listado, formulario y resumen reutilizando el layout y PageHeader.
 // El contexto de cafetería proviene siempre del perfil autorizado, nunca de la URL.

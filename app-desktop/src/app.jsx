@@ -8,6 +8,12 @@
  */
 // AuthenticatedLayout sincroniza el perfil y ProtectedRoute controla el acceso a la vista solicitada. La
 // ruta de afiliados abre ./pages/dueno/Afiliados.jsx (Afiliados).
+
+// CAM-306 · Funciones vigentes en este archivo.
+// - Absorbidas: `AuthenticatedLayout` y `ProtectedRoute` (Diego Vasquez) construyen el layout y exigen rol; `App` (noseprogra) registra las rutas.
+// - Aportes de Elias: entradas `/dueno/logs`, `/empleado/stock` y `/dueno/afiliados/campanas/*`.
+// Flujo: sesión → rutas protegidas → cada página (`LogsValidacion`, `Stock`, `Campanas`).
+
 import { useState, useMemo, useEffect } from 'react';
 // D16 · Recorrido vigente
 // App declara las rutas del dueño y conecta Dashboard, Productos, ConfiguracionCafeteria,

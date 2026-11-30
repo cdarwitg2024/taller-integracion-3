@@ -5,6 +5,12 @@
  * Continúa: screens/MenuScreen.js::handleAdd -> App.tsx::addToCart; ProductDetail.js::ProductDetail se abre mediante el callback de detalle.
  * Evidencia: 8726993, b898d03, 9d1fd2f, fa10c1c. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
  */
+
+// CAM-306 · Funciones vigentes en este archivo.
+// - Aportes de Elias: prop `adding` y guard que bloquea un segundo toque antes de `onAdd`.
+// - Absorbida de Ariel2200: `ProductCard` refleja la disponibilidad del producto en la tarjeta del catálogo.
+// Flujo: `MenuScreen.js` → `ProductCard` → `onPress` / `onAdd` en el propio `MenuScreen`.
+
 import React, { useEffect, useState } from 'react';
 import {
   View,

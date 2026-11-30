@@ -1,6 +1,11 @@
+// CAM-306 · Aportes de Elias Caranza (ecaranza2024) vigentes en este archivo.
+// - `LogsValidacion`: consulta `logs_validacion_qr`, colorea el resultado por tipo, recarga y muestra errores de acceso.
+// Flujo: `app.jsx` → `/dueno/logs` → `LogsValidacion` → `services/logs_validacion_qr.js:getAll` → Supabase `logs_validacion_qr` → tabla en este archivo.
+
 // LogsValidacion carga los registros mediante ../../services/logs_validacion_qr.js (getAll) y presenta
 // su resultado en la pantalla.
 import { useState, useEffect } from 'react';
+
 import {
   Box,
   Paper,

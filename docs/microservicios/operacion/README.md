@@ -50,7 +50,9 @@ la configuración actualizada.
 
 Compose y Kubernetes versionan `backend-node` como destino de afiliados.
 Consulta el [procedimiento de despliegue](../../kubernetes/operacion/DESPLIEGUE.md)
-para activar la configuración del clúster.
+para activar la configuración del clúster. En el clúster consultado el corte
+sigue pendiente: [estado actual de Kubernetes](../../kubernetes/estado-actual.md)
+registra la ruta activa a `ms-afiliados:3006`.
 
 ```bash
 cd Microservices

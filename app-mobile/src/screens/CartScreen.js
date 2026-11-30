@@ -1,3 +1,8 @@
+// CAM-306 · Funciones vigentes en este archivo.
+// - Absorbida de Diego777omg: `CartScreen` muestra el carrito y exige elegir una franja del horario de la cafetería.
+// - Aportes de Elias: `getReferenciaHoraria` refresca la referencia para mostrar y revalidar franjas; la franja enviada sale de `franjasRetiroDisponibles`.
+// Flujo: `src/utils/franjas.js:franjasDelHorario`/`franjasRetiroDisponibles` + `src/services/horarioRetiro.js:consultarHorarioRetiro` → `CartScreen` → `App.tsx` → gateway `POST /api/pedidos`.
+
 /**
  * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
  * Cambio parcial S1 de navegación y presentación; el selector, las cotizaciones y el pago posteriores no se atribuyen a Ariel.
@@ -11,6 +16,7 @@
 // Con la selección vigente, envía franja, código y total aceptado a app-mobile/App.tsx (handleCheckout).
 
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+
 import {
   View,
   Text,

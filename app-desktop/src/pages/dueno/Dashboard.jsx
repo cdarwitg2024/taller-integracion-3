@@ -1,5 +1,10 @@
 // Dashboard conecta la cafetería activa con ../../services/cargadorDashboard.js
 // (crearCargadorDashboard). VistaDashboard presenta los indicadores, la carga y el reintento.
+
+// CAM-306 · Funciones vigentes en este archivo.
+// - Absorbidas: `Dashboard` (Diego777omg) crea el cargador con la cafetería de la sesión; `VistaDashboard` (Diego24Vas) muestra indicadores y monta `ResumenComisiones`.
+// Flujo: `app.jsx` → `Dashboard` → `services/cargadorDashboard.js:crearCargadorDashboard` → `services/resumenComisiones.js` → `components/dashboard/ResumenComisiones.jsx`.
+
 import { useState, useEffect, useRef } from 'react';
 // D16 · Recorrido vigente
 // Dashboard obtiene el contexto de la cafetería y activa services/cargadorDashboard.js (crearCargadorDashboard).

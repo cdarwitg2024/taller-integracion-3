@@ -1,3 +1,7 @@
+// CAM-306 · Aportes de Elias Caranza (ecaranza2024) vigentes en este archivo.
+// - `resumenVacio`, `construirResumen`, `obtenerResumenComisiones`, `resumenComisiones`: leen `movimientos_comision` con join a `pedidos!inner` y calculan ventas, cobro y comisiones por estado.
+// Flujo: `pages/dueno/Dashboard.jsx` → `obtenerResumenComisiones` → Supabase con RLS → `components/dashboard/ResumenComisiones.jsx`; la paginación termina en este servicio.
+
 // Resumen de ventas referidas y comisiones del dueño, leído con RLS desde Supabase.
 import { supabase as supabaseOriginal } from './supabaseClient';
 import { esPedidoDeVentas } from './pedidosService';

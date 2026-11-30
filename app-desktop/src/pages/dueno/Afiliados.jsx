@@ -1,5 +1,11 @@
 // Afiliados recibe el usuario de la ruta del dueño en ../../app.jsx. La pantalla usa la cafetería del
 // perfil para presentar las campañas y solicitudes disponibles.
+
+// CAM-306 · Funciones vigentes en este archivo.
+// - Absorbida de Diego24Vas: `Afiliados`: pantalla de solicitudes y códigos del dueño.
+// - Aportes de Elias: `cafeteriaAutorizada` y el estado por cafetería al listar, aprobar y rechazar solicitudes.
+// Flujo: `app.jsx` → `/dueno/afiliados` → `Afiliados` → `services/campanasAfiliados.js:listarSolicitudes` / `resolverSolicitud` → gateway C05.
+
 // Pantalla de afiliados del dueño: solicitudes por campaña y gestión de códigos (E10 / CAM-232).
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';

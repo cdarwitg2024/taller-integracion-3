@@ -4,6 +4,9 @@ Revisado el 29 de noviembre de 2026 contra los workflows del repositorio. CI com
 
 La consulta del clúster del 29 de noviembre no encontró el Deployment `backend-node`, requerido por el preflight de CD Kubernetes. Las verificaciones de la auditoría de entregas corresponden al entorno local. [Estado del clúster](../../kubernetes/estado-actual.md) · [Validación local](../validacion/revision-pruebas.md)
 
+> [!NOTE]
+> Actualizado el 30 de noviembre de 2026: el registro histórico siguiente describe el corte con tres servicios. `backend-node` sustituyó a `ms-afiliados` para las rutas `/api/afiliados`: la matriz de `ci-microservices.yml` sigue con tres servicios, `backend-node` se valida en `ci-functional.yml`, y `cd-docker.yml` publica y `cd-kubernetes.yml` despliega cuatro imágenes validadas por `validate-release.cjs`. Ver [CAM-306](../validacion/CAM-306-Documentar-funciones-y-flujos-implementados.md) para los puntos de entrada vigentes.
+
 La publicación y el despliegue se inician manualmente en `main` y requieren sus respectivas variables de habilitación. El estado real de esas variables y de los Environments se verifica en GitHub.
 
 ## Auditoría y conservación de la versión congelada

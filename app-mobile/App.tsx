@@ -11,6 +11,12 @@
 // handleDeepLink procesa la URL inicial y los enlaces recibidos con la app abierta. Canjea el código
 // PKCE con auth.exchangeCodeForSession o restaura los tokens con auth.setSession. Al obtener una sesión,
 // actualiza el estado de App.
+
+// CAM-306 · Funciones vigentes en este archivo.
+// - Absorbida de Diego777omg: `AppContent` coordina sesión, carrito, navegación y checkout.
+// - Aportes de Elias: ramas de `clasificarResultadoPago`/`clasificarPagoCotizado`, avisos de rechazo y saldo insuficiente y guard `navigating`; el aviso incierto y el `Alert` de datos incompletos son de Diego777omg.
+// Flujo: `AppContent` → `src/services/verificarDisponibilidadCheckout.ts` → `src/services/crearPedidoDesdeCarrito.ts` → gateway `POST /api/pedidos` → RPC `procesar_pago`; el veredicto vuelve a `src/utils/resultadoPago.ts` y termina en `Alert` aquí.
+
 import React, { useEffect, useRef, useState } from 'react';
 // D16 · Recorrido vigente
 // AppContent coordina la sesión y el carrito. handleCheckout revalida el stock y llama a src/services/crearPedidoDesdeCarrito.ts (crearPedidoDesdeCarrito).

@@ -1,3 +1,8 @@
+// CAM-306 · Aportes de Elias Caranza (ecaranza2024) vigentes en este archivo.
+// - `ruta`, `explicarErrorC05`, `validarFormularioCampana`, `parsearFecha`, `prepararCampana`: construyen la URL, validan tasas y vigencia y traducen errores C05.
+// - `campanasAfiliados.listar`, `crear`, `actualizar`, `listarSolicitudes`, `resolverSolicitud`, `cambiarEstado`: implementan el contrato de campañas del dueño.
+// Flujo: `pages/dueno/Campanas.jsx` y `Afiliados.jsx` → este servicio → `services/backendApi.js:request` → gateway `/api/afiliados/cafeterias/:id/campanas...` → `backend-node`.
+
 // Servicio de campañas de afiliados del dueño. Implementa el contrato C02
 // (/api/afiliados/cafeterias/:id/campanas) reutilizando el cliente del gateway.
 import { BASE_BACKEND, request } from './backendApi';

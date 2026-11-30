@@ -7,6 +7,12 @@
  */
 // C03/C05/C15: gateway nginx -> backend-node (rutas de afiliados migradas)
 // -> Auth/GoTrue y PostgREST reales -> RLS/RPC.
+
+// CAM-306 · Funciones vigentes en este archivo.
+// - Absorbidas de sasi372: `docker`, `sql`, `waitFor`, `portOf`, `main`; levantan los contenedores y ejecutan los escenarios.
+// - Aportes de Elias: `cargarServicioCampanasEscritorio`: carga servicios reales de escritorio con JWT; C03/E06/E07 corren por defecto. `--c05` y `--a06` ejecutan C05/E08, y `--a06` añade A06; `--c10` ejecuta solo C10 y `--c13` solo C13.
+// Flujo: servicios de escritorio → gateway nginx → backend-node por defecto; `ms-pedidos` con `require` solo con `--a06`/`--c13` y `ms-cafeterias` solo con `--a06` → PostgreSQL/Auth/PostgREST en contenedores; termina en `process.exitCode` y limpieza de contenedores.
+
 // Todos los recursos y cuentas se crean en contenedores desechables. Sin .env ni Cloud.
 'use strict';
 const fs = require('node:fs');

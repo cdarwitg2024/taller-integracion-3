@@ -1,3 +1,7 @@
+// CAM-306 · Aportes de Elias Caranza (ecaranza2024) vigentes en este archivo.
+// - `ResumenComisiones`: presenta ventas referidas, total cobrado y comisiones pendiente/disponible/revertida del resumen calculado en el servicio.
+// Flujo: `pages/dueno/Dashboard.jsx:VistaDashboard` → `services/resumenComisiones.js` → `ResumenComisiones`; termina en la tabla de este componente.
+
 // Resumen de ventas referidas, cobro y comisiones por estado del panel del dueño.
 import { Grid, Typography } from '@mui/material';
 

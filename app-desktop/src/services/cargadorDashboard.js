@@ -2,6 +2,11 @@
 // los indicadores. refrescar repite la consulta y desmontar invalida resultados pendientes.
 /* crearCargadorDashboard coordina la carga de los datos del panel y descarta respuestas antiguas
  * al cambiar de cafetería. El resultado vigente se publica en el estado del dashboard. */
+
+// CAM-306 · Funciones vigentes en este archivo.
+// - Absorbidas de Diego24Vas: `normalizarCafeteriaId`, `crearEstadoInicialDashboard`, `crearCargadorDashboard`; fijan la clave, el estado inicial y descartan respuestas tardías sin perder datos buenos.
+// Flujo: `pages/dueno/Dashboard.jsx` → `crearCargadorDashboard` → `pedidosService` y `resumenComisiones` → estado del propio Dashboard.
+
 import { pedidosService as pedidosServiceOriginal } from './pedidosService';
 import { resumenComisiones as resumenComisionesOriginal } from './resumenComisiones';
 

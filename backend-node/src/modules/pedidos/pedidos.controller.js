@@ -1,3 +1,8 @@
+// CAM-306 · Funciones vigentes en este archivo.
+// - Absorbidas de sasi372: exports de `crearPedido`, `getPedidos`, `getPedidoById`, `getPedidosByCafeteria`, `getPedidosByUsuario`, `updateEstado`, `obtenerQR`, `obtenerTokenContingencia` y `validarQR`; la lógica actual es de otros autores.
+// - Sin aportes vigentes de Elias en este archivo: solo se conserva el contrato de exports.
+// Flujo: `pedidos.routes.js` → este archivo → `pedidos/pedidos.service.js`; el comportamiento detallado se documenta en `docs/backend-node/guias/README.md`.
+
 const PedidosService = require('./pedidos.service');
 
 /**

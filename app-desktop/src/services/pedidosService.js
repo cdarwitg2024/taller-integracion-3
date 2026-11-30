@@ -8,6 +8,12 @@
  */
 // getById recupera el detalle del pedido que solicita ../components/DetallePedidoDialog.jsx para mostrar
 // e imprimir la comanda.
+
+// CAM-306 · Funciones vigentes en este archivo.
+// - Aportes de Elias: `esPedidoDeVentas`, `ordenarPedidos`, `normalizarPedido`, `esTransicionValida`: filtran ventas, ordenan prioridades, normalizan filas y validan transiciones.
+// - Absorbidas de sasi372: `extraerCredenciales`, `normalizarTokenQR`, `updateEstado`; con tramos de Diego Vasquez en la normalización. `updateEstado` bloquea `entregado`.
+// Flujo: `pages/empleado/Comandas.jsx` y `pages/dueno/Dashboard.jsx` → estas funciones → `backendApi.cambiarEstadoPedido` o Supabase; `updateEstado` bloquea `entregado`, que solo registra `ms-pedidos` al validar QR/token.
+
 import { supabase, isSupabaseConfigured } from './supabaseClient';
 // D16 · Recorrido vigente
 // esPedidoDeVentas excluye cancelaciones del cálculo. getEstadisticas, getVentasPorHora y getTopProductos pueden usar el mismo conjunto de pedidos.

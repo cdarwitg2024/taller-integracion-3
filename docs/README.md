@@ -163,6 +163,7 @@ Las guías de operación, investigaciones y evidencias de validación se agrupan
 
 - [D16 · Aportes y recorridos de Diego Córdova](calidad/D16-aportes-diego-cordova.md)
 - [Revisión de pruebas para CI/CD](calidad/validacion/revision-pruebas.md)
+- [CAM-306 · Documentar funciones y flujos implementados](calidad/validacion/CAM-306-Documentar-funciones-y-flujos-implementados.md)
 
 - [A16 — Inventario de aportes de Ariel, commits y contraste con el código](calidad/validacion/A16-Aportes-Ariel-Diaz.md)
 
@@ -178,9 +179,6 @@ Las guías de operación, investigaciones y evidencias de validación se agrupan
 - [V06 / CAM-288 — Cotización del carrito completo](base-datos/validacion/V06-CAM-288-Cotizacion-carrito.md)
 - [C11 — Compras concurrentes con claves distintas](base-datos/validacion/C11-Compras-concurrentes.md)
 - [S3-T6 / CAM-228 — Grupos equivalentes](base-datos/grupos-equivalentes.md)
-
-- [C02 — Contratos de integración de afiliados](contratos-integracion-afiliados.md)
-- [C01 — Reglas del piloto de afiliados](reglas-piloto-afiliados.md)
 - [D.2.1 — Cancelación de pedido con reembolso a Wallet (traspaso a Base de Datos)](base-datos/D2.1_cancelacion_reembolso.md)
 - [V09 / CAM-177 — Reversión de comisión en cancelación](base-datos/validacion/V09-CAM-177-Reversion-cancelacion.md)
 - [D.4 — Validación QR y entrega de pedido (traspaso a Base de Datos)](base-datos/D4_validacion_qr_entrega.md)

@@ -8,6 +8,11 @@
 // handleImprimirComanda y handleImprimirBoleta envían el pedido a ../services/impresionService.js
 // (imprimirComanda e imprimirBoleta). handleDescargarBoleta solicita el PDF a
 // ../services/boletaPdfService.jsx (generarBoletaBlob) y lo entrega a guardarArchivoConUbicacion.
+
+// CAM-306 · Aportes de Elias Caranza (ecaranza2024) vigentes en este archivo.
+// - `DetallePedidoDialog`: muestra productos, estado y acciones del pedido seleccionado y delega el cambio de estado.
+// Flujo: `pages/empleado/Comandas.jsx` → `DetallePedidoDialog` → `onChangeEstado` → `services/pedidosService.js:updateEstado`.
+
 import { useState, useEffect, useRef } from 'react';
 import {
   Alert,

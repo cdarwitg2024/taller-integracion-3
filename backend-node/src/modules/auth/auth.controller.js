@@ -1,3 +1,8 @@
+// CAM-306 · Funciones vigentes en este archivo.
+// - Aportes de Elias: `register`, `login`: alta e inicio de sesión con bcrypt y JWT contra el servicio de usuarios.
+// - Absorbidas de sasi372: `rolNombre`, `usuarioPublico`, `me`: normalizan el rol, ocultan `password_hash` y leen al usuario autenticado.
+// Flujo: `auth.routes.js` → estas funciones → `auth/usuarios.service.js` → respuesta HTTP de `/auth/register`, `/auth/login` o `/auth/me`.
+
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const UsuariosService = require('./usuarios.service');

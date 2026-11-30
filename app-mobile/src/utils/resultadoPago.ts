@@ -2,6 +2,11 @@
 // clasificarResultadoPago y clasificarPagoCotizado comprueban si hay un pedido confirmado y conservan sus importes. clasificarRechazoPagoCotizado distingue los rechazos definitivos.
 // App.tsx usa la clasificación para limpiar el carrito, mostrar el comprobante o pedir otro paso al comprador.
 
+// CAM-306 · Funciones vigentes en este archivo.
+// - Aportes de Elias: `PagoResult`, `ClasificacionPago` y `clasificarResultadoPago`; exigen `pedido_id` y montos completos antes de confirmar.
+// - Absorbidas: `clasificarRechazoPagoCotizado` (Diego Vasquez) y `clasificarPagoCotizado` (Diego777omg).
+// Flujo: `App.tsx` → estas funciones → decisión de conservar o limpiar el carrito en el propio `App.tsx`.
+
 import type { ApiError } from '../services/backendClient';
 
 /**

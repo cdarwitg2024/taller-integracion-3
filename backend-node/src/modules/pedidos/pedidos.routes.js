@@ -1,3 +1,7 @@
+// CAM-306 · Funciones vigentes en este archivo.
+// - Absorbidas de sasi372: registro de rutas de pedidos, contingencia y QR; Elias conservó únicamente `GET /`.
+// Flujo: `backend-node/src/app.js` → este router → `pedidos.controller.js` → `pedidos.service.js` → respuesta HTTP.
+
 const express = require('express');
 const router = express.Router();
 const {
