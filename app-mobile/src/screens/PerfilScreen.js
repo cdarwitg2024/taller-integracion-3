@@ -210,10 +210,10 @@ const PerfilScreen = ({ session, isGuest, onLogout, onNavigateTab }) => {
             items.push({
               id: `wallet-${m.id}`,
               tipo: m.tipo || 'movimiento',
-              titulo: m.tipo === 'recarga' ? 'Recarga de Saldo' : m.tipo === 'reembolso' ? 'Reembolso a Wallet' : 'Pago de Pedido',
+              titulo: m.tipo === 'comision_afiliado' ? 'Comisión de afiliado' : m.tipo === 'recarga' ? 'Recarga de Saldo' : m.tipo === 'reembolso' ? 'Reembolso a Wallet' : 'Pago de Pedido',
               descripcion: m.descripcion || (m.tipo === 'recarga' ? 'Abono en cuenta' : 'Consumo en cafetería'),
               monto: m.monto,
-              esIngreso: m.tipo === 'recarga' || m.tipo === 'reembolso',
+              esIngreso: ['recarga', 'reembolso', 'comision_afiliado'].includes(m.tipo),
               fecha: m.creado_en,
               pedido_id: m.pedido_id || null,
             });

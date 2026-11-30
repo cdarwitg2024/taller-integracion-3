@@ -42,7 +42,7 @@ export default function CondicionesCampana({ campana }) {
       <View style={styles.bloque}>
         <Text accessibilityRole="header" style={styles.subtitulo}>Cuándo corresponde el beneficio</Text>
         <Text style={styles.texto}>El código debe corresponder a esta cafetería y la campaña debe estar activa y vigente al confirmar el pago.</Text>
-        <Text style={styles.texto}>Puedes comprar con tu propio código si tienes el beneficio disponible; en esa compra tu comisión es $0.</Text>
+        <Text style={styles.texto}>Tu código está disponible para otros compradores de esta cafetería. Para tus compras, continúa sin tu código.</Text>
         <Text style={styles.texto}>Si se cancela antes de la entrega y se reembolsa todo, el comprador recupera su beneficio y la comisión queda en $0.</Text>
         <Text style={styles.texto}>Una pausa impide aplicar el descuento a compras nuevas. Los pedidos ya pagados conservan sus condiciones hasta la entrega.</Text>
       </View>

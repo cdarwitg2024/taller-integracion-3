@@ -50,6 +50,15 @@ export function parsearFecha(valor) {
   return null;
 }
 
+const calendarioSantiago = new Intl.DateTimeFormat('sv-SE', {
+  timeZone: 'America/Santiago', year: 'numeric', month: '2-digit', day: '2-digit',
+});
+
+export function diaEnSantiago(valor) {
+  const fecha = parsearFecha(valor);
+  return fecha ? calendarioSantiago.format(fecha) : null;
+}
+
 /**
  * Formatea una fecha u hora a formato estándar de 24 horas "HH:mm" en la zona horaria local.
  * Convierte de forma transparente strings en formato 12 horas (AM/PM) o timestamps UTC a formato 24 horas.

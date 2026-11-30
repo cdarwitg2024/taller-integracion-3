@@ -9,12 +9,13 @@
  */
 
 const router = require('express').Router();
-const { auth, HttpError } = require('@coffeefaster/shared');
-const crearClienteAutenticado = require('@coffeefaster/shared/src/cliente-autenticado');
+const { HttpError } = require('../../utils/httpError');
+const { crearClienteAutenticado } = require('../../lib/supabaseSesion');
+const { exigirSesion } = require('./sesion.middleware');
 
 const CAMPOS_PORCENTAJE = ['descuento_normal_pct', 'descuento_oferta_pct', 'comision_pct'];
 const CAMPOS_FECHA = ['inicio', 'fin'];
-const CAMPOS_EDITABLES = ['nombre', 'descripcion', ...CAMPOS_PORCENTAJE, ...CAMPOS_FECHA];
+const CAMPOS_EDITABLES = ['nombre', 'descripcion', ...CAMPOS_PORCENTAJE, ...CAMPOS_FECHA, 'tope_comision_clp', 'usos_maximos_por_comprador'];
 const CAMPOS_OBLIGATORIOS_ALTA = ['nombre', ...CAMPOS_PORCENTAJE, ...CAMPOS_FECHA];
 const PATRON_FECHA = /^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$/;
 
@@ -100,6 +101,14 @@ function validarCuerpo(body, alta) {
 
   for (const campo of CAMPOS_FECHA) {
     if (Object.hasOwn(body, campo)) validarFecha(body[campo]);
+  }
+  if (Object.hasOwn(body, 'tope_comision_clp') && body.tope_comision_clp !== null &&
+      (!Number.isSafeInteger(body.tope_comision_clp) || body.tope_comision_clp < 0)) {
+    throw new HttpError(422, 'campana_invalida');
+  }
+  if (Object.hasOwn(body, 'usos_maximos_por_comprador') && (!Number.isSafeInteger(body.usos_maximos_por_comprador) ||
+      body.usos_maximos_por_comprador < 1 || body.usos_maximos_por_comprador > 2147483647)) {
+    throw new HttpError(422, 'campana_invalida');
   }
 
   if (Object.hasOwn(body, 'descuento_normal_pct') &&
@@ -209,7 +218,7 @@ function administrar(alta) {
   };
 }
 
-router.get('/cafeterias/:cafeteriaId/campanas/administracion', auth.exigirAuth, async (req, res, next) => {
+router.get('/cafeterias/:cafeteriaId/campanas/administracion', exigirSesion, async (req, res, next) => {
   try {
     const cafeteriaId = validarId(req.params.cafeteriaId);
     const { data, error } = await clienteAutenticado(req).rpc('listar_campanas_afiliados', {
@@ -232,7 +241,7 @@ router.get('/cafeterias/:cafeteriaId/campanas/administracion', auth.exigirAuth, 
 });
 
 // La RPC oficial (BD 0023 + 0024) resuelve identidad, rol y vigencia.
-router.get('/cafeterias/:cafeteriaId/campanas', auth.exigirAuth, async (req, res, next) => {
+router.get('/cafeterias/:cafeteriaId/campanas', exigirSesion, async (req, res, next) => {
   try {
     const cafeteriaId = validarId(req.params.cafeteriaId);
     if (Object.keys(req.query).length) {
@@ -258,10 +267,10 @@ router.get('/cafeterias/:cafeteriaId/campanas', auth.exigirAuth, async (req, res
   }
 });
 
-router.post('/cafeterias/:cafeteriaId/campanas', auth.exigirAuth, administrar(true));
-router.patch('/cafeterias/:cafeteriaId/campanas/:campanaId', auth.exigirAuth, administrar(false));
+router.post('/cafeterias/:cafeteriaId/campanas', exigirSesion, administrar(true));
+router.patch('/cafeterias/:cafeteriaId/campanas/:campanaId', exigirSesion, administrar(false));
 
-router.get('/saldo', auth.exigirAuth, async (req, res, next) => {
+router.get('/saldo', exigirSesion, async (req, res, next) => {
   try {
     res.set('Cache-Control', 'no-store');
     if (Object.keys(req.query).length) {
@@ -289,11 +298,12 @@ router.get('/saldo', auth.exigirAuth, async (req, res, next) => {
   }
 });
 
-router.post('/retiros', auth.exigirAuth, async (req, res, next) => {
+router.post('/retiros', exigirSesion, async (req, res, next) => {
   try {
     res.set('Cache-Control', 'no-store');
     if (Object.keys(req.query).length || !esObjeto(req.body) ||
-        Object.keys(req.body).some(campo => !['monto_clp', 'clave_idempotencia'].includes(campo))) {
+        Object.keys(req.body).some(campo => !['monto_clp', 'clave_idempotencia', 'destino'].includes(campo)) ||
+        (Object.hasOwn(req.body, 'destino') && req.body.destino !== 'wallet')) {
       throw new HttpError(400, 'parametros_no_admitidos');
     }
 
@@ -306,7 +316,9 @@ router.post('/retiros', auth.exigirAuth, async (req, res, next) => {
       throw new HttpError(422, 'clave_idempotencia_invalida');
     }
 
-    const { data, error, status } = await clienteAutenticado(req).rpc('registrar_retiro_simulado', {
+    const aWallet = req.body.destino === 'wallet';
+    const rpc = aWallet ? 'traspasar_comisiones_a_wallet' : 'registrar_retiro_simulado';
+    const { data, error, status } = await clienteAutenticado(req).rpc(rpc, {
       p_monto_clp: monto_clp,
       p_clave_idempotencia: clave_idempotencia,
     });
@@ -314,6 +326,7 @@ router.post('/retiros', auth.exigirAuth, async (req, res, next) => {
       throw new HttpError(401, 'sesion_invalida');
     }
     if (status === 403 || error?.code === '42501') throw new HttpError(403, 'estudiante_requerido');
+    if (aWallet && error?.code === '22003') throw new HttpError(422, 'limite_wallet');
     if (error || status >= 400) throw new HttpError(503, 'No se pudo registrar el retiro');
 
     if (data?.ok === false) {
@@ -324,7 +337,7 @@ router.post('/retiros', auth.exigirAuth, async (req, res, next) => {
     }
     if (data?.ok !== true || data.estado !== 'confirmado' || data.monto_clp !== monto_clp ||
         typeof data.referencia !== 'string' || !data.referencia ||
-        typeof data.destino !== 'string' || !data.destino ||
+        typeof data.destino !== 'string' || !data.destino || (aWallet && data.destino !== 'Wallet de compras') ||
         !Number.isFinite(data.disponible_clp) || data.disponible_clp < 0) {
       throw new HttpError(503, 'Respuesta de retiro inválida');
     }
@@ -338,5 +351,8 @@ router.post('/retiros', auth.exigirAuth, async (req, res, next) => {
 
 router.use(require('./solicitudes.routes')({ validarId, esObjeto }));
 router.use(require('./cotizaciones.routes'));
+router.use((error, _req, _res, next) => {
+  next(error instanceof HttpError ? error : new HttpError(503, 'Servicio no disponible'));
+});
 
 module.exports = router;

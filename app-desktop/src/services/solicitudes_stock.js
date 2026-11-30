@@ -11,12 +11,14 @@ export const solicitudesStock = {
       throw new Error('Se requiere solicitud, cafetería y usuario válidos.');
     }
     if (!['aprobado', 'rechazado'].includes(estado)) throw new Error('Resolución inválida.');
-    const { data, error } = await supabase.from('solicitudes_stock')
-      .update({ estado, fecha_respuesta: new Date().toISOString(), usuario_responde_id: Number(usuarioId) })
-      .eq('id', id).eq('cafeteria_id', cafeteriaId).eq('estado', 'pendiente')
-      .select().maybeSingle();
+    const noDisponible = 'La solicitud ya fue resuelta o no tienes permiso para resolverla.';
+    const { data, error } = await supabase.rpc('resolver_reposicion_stock', {
+      p_solicitud_id: Number(id),
+      p_cafeteria_id: Number(cafeteriaId),
+      p_estado: estado,
+    }).maybeSingle();
     if (error) throw error;
-    if (!data) throw new Error('La solicitud ya fue resuelta o no tienes permiso para resolverla.');
+    if (!data) throw new Error(noDisponible);
     return data;
   },
   /**

@@ -1,17 +1,17 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: ms-afiliados
+  name: backend-node
   namespace: student-cdarwitg
   labels:
-    app: ms-afiliados
+    app: backend-node
     ms: afiliados
 spec:
   # El HPA administra las réplicas tras el arranque.
   replicas: 1
   selector:
     matchLabels:
-      app: ms-afiliados
+      app: backend-node
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -20,25 +20,30 @@ spec:
   template:
     metadata:
       labels:
-        app: ms-afiliados
+        app: backend-node
         ms: afiliados
     spec:
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
       containers:
-        - name: ms-afiliados
+        - name: backend-node
           # Sustituir por el digest de la publicación antes de aplicar.
-          image: cdarwitg2024/ms-afiliados:release
+          image: cdarwitg2024/backend-node:release
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
-              containerPort: 3006
+              containerPort: 3000
           env:
             - name: PORT
-              value: '3006'
+              value: '3000'
             - name: NODE_ENV
               value: 'production'
+            - name: HABILITAR_CONFIRMACION_AFILIADA
+              valueFrom:
+                configMapKeyRef:
+                  name: coffeefaster-afiliaciones
+                  key: HABILITAR_CONFIRMACION_AFILIADA
             - name: SUPABASE_URL
               valueFrom:
                 secretKeyRef:
@@ -49,6 +54,12 @@ spec:
                 secretKeyRef:
                   name: coffeesecret-supabase
                   key: SUPABASE_PUBLISHABLE_KEY
+            - name: SUPABASE_SERVICE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: coffeesecret-supabase
+                  key: SUPABASE_SERVICE_KEY
+                  optional: true
           resources:
             requests:
               cpu: 50m

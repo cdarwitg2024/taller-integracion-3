@@ -56,7 +56,7 @@ npm test --prefix app-mobile -- --ci --runInBand --runTestsByPath src/screens/Co
 ```
 
 Para comprobarlo en Android, apuntar la app a un gateway local con
-`HABILITAR_CONFIRMACION_AFILIADA=true` en `ms-afiliados`, V06 disponible,
+`HABILITAR_CONFIRMACION_AFILIADA=true` en `backend-node`, V06 disponible,
 una sesión de comprador y un código elegible de la misma cafetería. Abrir
 el carrito, aplicar el código y quitarlo. Comparar los tres importes con cada
 respuesta. El flag viene apagado por defecto y devuelve HTTP 503.

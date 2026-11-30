@@ -114,7 +114,7 @@ integracion('A15: solicitud, aprobación, compartir, ganancia, retiro y desactiv
     expect(texto()).toContain('Comisiones pendientes: $300'); expect(texto()).toContain('Comisiones retiradas: $0');
     act(() => campo('Monto del retiro simulado en pesos chilenos').props.onChangeText('500'));
     await pulsar('Revisar solicitud de retiro simulado'); await pulsar('Confirmar retiro simulado');
-    await esperar(() => texto().includes('Retiro simulado confirmado') && texto().includes('Saldo disponible para retirar: $700'));
+    await esperar(() => texto().includes('Traspaso a Wallet confirmado') && texto().includes('Saldo disponible para retirar: $700'));
     expect(enviosRetiro).toHaveLength(1); expect(texto()).toContain('Comisiones retiradas: $500');
     const retiro = JSON.parse(sql('SELECT row_to_json(r) FROM public.retiros_afiliado r WHERE estudiante_id=902'));
     expect(retiro.monto_clp).toBe(500); expect(texto()).toContain(`Referencia del comprobante: ${retiro.referencia}`);

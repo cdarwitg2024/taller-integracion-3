@@ -270,6 +270,87 @@ temporal('v07', async ({ sql, sqlAsync }) => {
     'APROBADO: compra previa sin código, dos códigos por comprador, ' +
     'concurrencia con un solo débito y recompra tras reembolso total.'
   );
+
+  sql(fs.readFileSync(path.join(__dirname, '../fixes/administrar_campanas_afiliados.sql'), 'utf8'));
+  sql(fs.readFileSync(path.join(__dirname, '../fixes/limites_campanas_afiliados.sql'), 'utf8'));
+  assert.equal(sql('SELECT usos_maximos_por_comprador IS NULL FROM campanas WHERE id=1'), 't');
+  const configurar = (usuario, cambios) => JSON.parse(sql(sesion(usuario) +
+    `SELECT public.administrar_campana_afiliados(1, 1, '${JSON.stringify(cambios)}'::jsonb);`));
+  const deComprador = (usuario, codigo = "'CAFE-11'") => JSON.parse(sql(sesion(usuario) + cotizar(codigo)));
+  const totalComision = () => Number(sql(`SELECT sum(monto_clp) FROM movimientos_comision
+    WHERE afiliacion_id=104 AND tipo='comision' AND estado<>'revertida'`));
+
+  assert.equal(deComprador(10).motivo, 'beneficio_usado');
+  assert.equal(deComprador(11).motivo, 'codigo_propio');
+  const propia = compra(11, 'limite-codigo-propio', "'CAFE-11'", 1000);
+  assert.equal(propia.motivo, 'codigo_propio');
+  assert.equal(propia.cobrado, false);
+  const tope = totalComision() + 30;
+  assert.throws(() => configurar(10, { tope_comision_clp: tope }), /sin_acceso_cafeteria/);
+  const configurada = configurar(1, { tope_comision_clp: tope, usos_maximos_por_comprador: 2 });
+  assert.equal(configurada.tope_comision_clp, tope);
+  assert.equal(configurada.usos_maximos_por_comprador, 2);
+  assert.equal(deComprador(10).comision, 30);
+  sql("INSERT INTO public.productos(id, cafeteria_id, nombre, precio, stock) VALUES(402, 1, 'Otro producto de prueba', 1000, 100);");
+  const dosCompras = await Promise.all([10, 13].map(async usuario =>
+    JSON.parse(await sqlAsync(sesion(usuario) + pagar(`limite-concurrente-${usuario}`, 850, "'CAFE-11'",
+      usuario === 10 ? items : '[{"producto_id":402,"cantidad":1}]')))));
+  assert.ok(dosCompras.every(resultado => resultado.ok && resultado.total_pagado === 850));
+  assert.deepEqual(dosCompras.map(resultado => resultado.comision).sort((a, b) => a - b), [0, 30]);
+  assert.equal(totalComision(), tope);
+  assert.equal(deComprador(10).motivo, 'beneficio_usado');
+  const reembolso = JSON.parse(sql(sesion(10) + `SELECT public.cancelar_pedido(${dosCompras[0].pedido_id});`));
+  assert.equal(reembolso.ok, true);
+  assert.equal(deComprador(10).motivo, null);
+  const ultimo = compra(10, 'limite-tras-reembolso', "'CAFE-11'");
+  assert.equal(ultimo.total_pagado, 850);
+  assert.equal(totalComision(), tope);
+  sql(fs.readFileSync(path.join(__dirname, '../fixes/limites_campanas_afiliados.sql'), 'utf8'));
+  assert.equal(sql('SELECT usos_maximos_por_comprador FROM campanas WHERE id=1'), '2');
+  console.log('APROBADO: tope concurrente por afiliado, dos usos por comprador, reembolso y rechazo del código propio.');
+
+  sql('ALTER TABLE public.cafeterias ADD COLUMN IF NOT EXISTS hora_apertura time, ADD COLUMN IF NOT EXISTS hora_cierre time');
+  sql(fs.readFileSync(path.join(__dirname, '../fixes/validar_franja_retiro_en_pago.sql'), 'utf8'));
+  sql("UPDATE public.cafeterias SET hora_apertura='08:00', hora_cierre='08:00' WHERE id=1");
+  const saldoAntes = sql('SELECT saldo_actual FROM wallets WHERE usuario_id=10');
+  const stockAntes = sql('SELECT stock FROM productos WHERE id=401');
+  assert.throws(() => compra(10, 'horario-cafeteria-cerrada', 'NULL', 1000), /franja_retiro_no_disponible/);
+  assert.equal(sql('SELECT saldo_actual FROM wallets WHERE usuario_id=10'), saldoAntes);
+  assert.equal(sql('SELECT stock FROM productos WHERE id=401'), stockAntes);
+  assert.equal(compra(10, 'limite-tras-reembolso', "'CAFE-11'").pedido_id, ultimo.pedido_id);
+  assert.throws(() => sql(`BEGIN;
+    UPDATE pedidos SET pago_estado='pendiente' WHERE id=${ultimo.pedido_id};
+    UPDATE pedidos SET pago_estado='pagado' WHERE id=${ultimo.pedido_id};
+    COMMIT;`), /franja_retiro_no_disponible/);
+
+  // El cliente anterior redondea al cuarto de hora actual, aunque la apertura
+  // de la cafetería no esté alineada con ese cuarto de hora.
+  const cuartoActual = "date_trunc('hour', clock_timestamp() AT TIME ZONE 'America/Santiago') + floor(extract(minute FROM clock_timestamp() AT TIME ZONE 'America/Santiago') / 15) * interval '15 minutes'";
+  const franjaLegacy = sql(`WITH horario AS (SELECT ${cuartoActual} AS inicio),
+    cambio AS (UPDATE cafeterias SET hora_apertura=(inicio - interval '6 minutes')::time,
+      hora_cierre=(inicio + interval '30 minutes')::time FROM horario WHERE id=1)
+    SELECT to_char(inicio, 'HH24:MI') || '-' || to_char(inicio + interval '15 minutes', 'HH24:MI') FROM horario;`);
+  const legacy = JSON.parse(sql(sesion(10) +
+    `SELECT public.procesar_pago(1,'${items}'::jsonb,'${franjaLegacy}');`));
+  assert.ok(legacy.pedido_id || legacy.id);
+
+  sql('ALTER TABLE roles ADD COLUMN IF NOT EXISTS activo boolean NOT NULL DEFAULT true');
+  for (const archivo of ['crear_solicitudes_stock.sql', 'resolver_reposicion_atomica.sql']) {
+    sql(fs.readFileSync(path.join(__dirname, '../fixes', archivo), 'utf8'));
+  }
+  sql('INSERT INTO solicitudes_stock(producto_id,cafeteria_id,cantidad_solicitada) VALUES(401,1,3)');
+  const stockReposicion = sql('SELECT stock FROM productos WHERE id=401');
+  const aprobar = () => sql(sesion(1) + "SELECT estado FROM public.resolver_reposicion_stock(1,1,'aprobado')");
+  for (const tabla of ['usuarios', 'roles']) {
+    const id = tabla === 'usuarios' ? 1 : 3;
+    sql(`UPDATE ${tabla} SET activo=false WHERE id=${id}`);
+    assert.throws(aprobar, /no tienes permiso/);
+    assert.equal(sql('SELECT estado FROM solicitudes_stock WHERE id=1'), 'pendiente');
+    assert.equal(sql('SELECT stock FROM productos WHERE id=401'), stockReposicion);
+    sql(`UPDATE ${tabla} SET activo=true WHERE id=${id}`);
+  }
+  assert.equal(aprobar(), 'aprobado');
+  console.log('APROBADO: franja inválida revierte el cobro y un reintento conserva el comprobante existente.');
 }).catch((error) => {
   console.error(error);
   process.exitCode = 1;

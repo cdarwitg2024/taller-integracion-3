@@ -6,6 +6,8 @@ export type SolicitudAfiliacion = {
   id: number; cafeteria_id: number; campana_id: number;
   estado: 'pendiente' | 'rechazada' | 'aprobada';
   codigo?: string; codigo_activo?: boolean;
+  // Fecha persistida de la solicitud. Puede faltar durante un despliegue gradual.
+  creado_en?: string;
 };
 export type MovimientoComision = {
   id: number; afiliacion_id: number; pedido_id: number;
@@ -24,6 +26,12 @@ function solicitud(fila: any): SolicitudAfiliacion {
   const resultado: SolicitudAfiliacion = {
     id: id(fila.id), cafeteria_id: id(fila.cafeteria_id), campana_id: id(fila.campana_id), estado: fila.estado,
   };
+  if (fila.creado_en !== undefined) {
+    if (typeof fila.creado_en !== 'string' || !Number.isFinite(Date.parse(fila.creado_en))) {
+      throw new Error('La respuesta de afiliación no es válida.');
+    }
+    resultado.creado_en = fila.creado_en;
+  }
   if (fila.estado === 'aprobada') {
     if (typeof fila.codigo !== 'string' || !fila.codigo.trim() || typeof fila.codigo_activo !== 'boolean') {
       throw new Error('La aprobación no incluye un código y estado válidos.');

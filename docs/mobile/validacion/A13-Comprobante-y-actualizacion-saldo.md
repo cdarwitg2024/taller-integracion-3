@@ -65,7 +65,7 @@ prueba con la RPC y la tabla reales.
 
 El runner existente de C15/A12 prepara una afiliación aprobada, una comisión
 **desechable** disponible de $600 y sesiones reales de Auth. La pantalla usa
-Nginx → ms-afiliados → PostgREST → V14, y V12 para consultar saldo. No usa Cloud.
+Nginx → servicio de afiliaciones de esa versión → PostgREST → V14, y V12 para consultar saldo. No usa Cloud.
 
 ```powershell
 $env:COFFEEFAST_DB_MIGRATIONS = 'RUTA_ABSOLUTA/db_CoffeeFaster/supabase/migrations'

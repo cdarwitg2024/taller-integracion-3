@@ -12,6 +12,8 @@ module.exports = async ({ check, call, sql, tokens }) => {
   const base = '/api/afiliados/cafeterias/7/campanas';
   const ruta = campana => `${base}/${campana}/solicitudes`;
   const perfil = '/api/afiliados/mi-perfil';
+  const sinFecha = ({ creado_en, ...resto }) => resto;
+  const comprobarFecha = solicitud => assert.match(solicitud.creado_en, /^\d{4}-\d{2}-\d{2}T/);
   const plan = { plan_promocion: 'Compartiré un video' };
 
   async function esperar(status, url, sesion, method, body) {
@@ -32,8 +34,11 @@ module.exports = async ({ check, call, sql, tokens }) => {
     assert.ok(pendiente.id > 0);
     assert.deepEqual(pendiente, { id: pendiente.id, estado: 'pendiente' });
     for (const respuesta of respuestas) assert.deepEqual(respuesta.body, pendiente);
-    assert.deepEqual(await esperar(200, perfil, 'estudiante'), {
-      solicitudes: [{ ...pendiente, cafeteria_id: 7, campana_id: campana }],
+    const propio = await esperar(200, perfil, 'estudiante');
+    assert.equal(propio.solicitudes.length, 1);
+    comprobarFecha(propio.solicitudes[0]);
+    assert.deepEqual(sinFecha(propio.solicitudes[0]), {
+      ...pendiente, cafeteria_id: 7, campana_id: campana,
     });
     otra = await esperar(201, ruta(paraRechazar), 'estudiante', 'POST', plan);
     await esperar(409, ruta(pausada), 'estudiante', 'POST', plan);
@@ -63,8 +68,9 @@ module.exports = async ({ check, call, sql, tokens }) => {
     assert.match(aprobada.codigo, /^CF-[0-9A-F]{32}$/);
     assert.deepEqual(await esperar(200, url, 'dueno', 'PATCH', { decision: 'aprobar' }), aprobada);
     const actual = await esperar(200, perfil, 'estudiante');
-    assert.deepEqual(actual.solicitudes.find(s => s.id === pendiente.id),
-      { ...aprobada, cafeteria_id: 7, campana_id: campana });
+    const fila = actual.solicitudes.find(s => s.id === pendiente.id);
+    comprobarFecha(fila);
+    assert.deepEqual(sinFecha(fila), { ...aprobada, cafeteria_id: 7, campana_id: campana });
   });
 
   await check('desactivación idempotente conserva el código y el rechazo no genera uno', async () => {
@@ -103,8 +109,10 @@ module.exports = async ({ check, call, sql, tokens }) => {
       const primera = await esperar(200, url, sesion);
       assert.deepEqual(primera.solicitudes.map(s => s.id), idsEsperados.slice(0, 2));
       assert.equal(primera.siguiente_antes_de, idsEsperados[1]);
+      if (url === perfil) primera.solicitudes.forEach(comprobarFecha);
       const segunda = await esperar(200, `${url}?antes_de=${primera.siguiente_antes_de}`, sesion);
       assert.deepEqual(segunda.solicitudes.map(s => s.id), [idAntiguo]);
+      if (url === perfil) segunda.solicitudes.forEach(comprobarFecha);
       assert.equal(segunda.siguiente_antes_de, undefined);
       assert.deepEqual(await esperar(200, `${url}?antes_de=${idAntiguo}`, sesion), { solicitudes: [] });
       for (const query of ['antes_de=0', 'antes_de=2&antes_de=3', 'otro=1']) {

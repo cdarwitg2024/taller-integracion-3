@@ -1,7 +1,7 @@
 name: CI Mobile
 on:
   push:
-    branches: [develop]
+    branches: [develop, main, 'S3-*']
     paths: ['app-mobile/**', 'package*.json', '.npmrc', '.github/**']
   pull_request:
     branches: [develop, main]

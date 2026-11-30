@@ -105,13 +105,16 @@ async function main() {
     await new Promise(resolve => proxy.listen(0, '127.0.0.1', resolve));
     process.env.SUPABASE_URL = `http://127.0.0.1:${proxy.address().port}`;
     process.env.SUPABASE_PUBLISHABLE_KEY = anon;
-    delete process.env.SUPABASE_SERVICE_KEY; delete process.env.SUPABASE_KEY; delete process.env.SUPABASE_ANON_KEY;
-    const afiliados = require(path.join(root, 'Microservices/ms-afiliados/src/app'));
+    process.env.SUPABASE_SERVICE_KEY = '';
+    process.env.SUPABASE_KEY = '';
+    process.env.SUPABASE_ANON_KEY = '';
+    const afiliados = require(path.join(root, 'backend-node/src/app'));
     const cafeterias = require(path.join(root, 'Microservices/ms-cafeterias/src/app'));
     server = http.createServer((req, res) => (req.url.startsWith('/api/cafeterias') ? cafeterias : afiliados)(req, res));
     await new Promise(resolve => server.listen(0, '0.0.0.0', resolve));
     let nginx = fs.readFileSync(path.join(root, 'Microservices/gateway/nginx.conf'), 'utf8')
-      .replace(/http:\/\/ms-(afiliados|pedidos|menus|cafeterias):\d+/g, `http://host.docker.internal:${server.address().port}`);
+      .replace(/http:\/\/(?:backend-node|ms-(?:pedidos|menus|cafeterias)):\d+/g,
+        `http://host.docker.internal:${server.address().port}`);
     nginx = nginx.replace('  location / {', `  location /auth/v1/ { proxy_pass http://${names.auth}:9999/; }\n  location / {`);
     fs.writeFileSync(path.join(temp, 'nginx.conf'), nginx);
     docker(['run', '-d', '--name', names.gateway, '--network', id, '--add-host', 'host.docker.internal:host-gateway',

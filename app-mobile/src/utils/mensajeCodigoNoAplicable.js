@@ -12,6 +12,8 @@ export function mensajeCodigoNoAplicable(motivo) {
       return 'El código está inactivo o su campaña no está disponible.';
     case 'beneficio_usado':
       return 'Este descuento de afiliado ya no está disponible para tu cuenta.';
+    case 'codigo_propio':
+      return 'No puedes aplicar tu propio código de afiliado.';
     default:
       return 'Este código no se puede aplicar a tu carrito.';
   }

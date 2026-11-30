@@ -1,10 +1,11 @@
 'use strict';
 
 const router = require('express').Router();
-const { auth, HttpError } = require('@coffeefaster/shared');
-const crearClienteAutenticado = require('@coffeefaster/shared/src/cliente-autenticado');
+const { HttpError } = require('../../utils/httpError');
+const { crearClienteAutenticado } = require('../../lib/supabaseSesion');
+const { exigirSesion } = require('./sesion.middleware');
 
-router.post('/cotizaciones', auth.exigirAuth, async (req, res, next) => {
+router.post('/cotizaciones', exigirSesion, async (req, res, next) => {
   if (process.env.HABILITAR_CONFIRMACION_AFILIADA !== 'true') {
     return res.status(503).json({ error: 'cotizacion_afiliada_no_disponible' });
   }

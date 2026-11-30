@@ -4,7 +4,7 @@
 
 `POST /api/pedidos` selecciona la confirmación cuando el cuerpo incluye `total_aceptado`. Una petición con solo `Idempotency-Key` conserva el flujo anterior, que todavía usa la RPC de tres parámetros sin aplicar esa clave. La confirmación está deshabilitada por defecto y responde `503 confirmacion_afiliada_no_disponible`. La compra móvil vigente, que puede enviar solo el código, conserva la firma de tres parámetros, el cobro sin descuento afiliado y la respuesta `{ok, pedido}`.
 
-La cotización también está deshabilitada por defecto y devuelve `503 cotizacion_afiliada_no_disponible`. El Compose desechable habilita ambos endpoints con `HABILITAR_CONFIRMACION_AFILIADA=true` en `ms-afiliados` y `ms-pedidos`. Al confirmar, el servicio comprueba la cuenta activa y la pertenencia de los productos a la cafetería. La clave identifica el mismo intento con el mismo cuerpo. Para aceptar un total actualizado, el cliente envía una clave nueva. La RPC recibe el JWT del comprador y resuelve la revalidación y los reintentos.
+La cotización también está deshabilitada por defecto y devuelve `503 cotizacion_afiliada_no_disponible`. El Compose desechable habilita ambos endpoints con `HABILITAR_CONFIRMACION_AFILIADA=true` en `backend-node` y `ms-pedidos`. Al confirmar, el servicio comprueba la cuenta activa y la pertenencia de los productos a la cafetería. La clave identifica el mismo intento con el mismo cuerpo. Para aceptar un total actualizado, el cliente envía una clave nueva. La RPC recibe el JWT del comprador y resuelve la revalidación y los reintentos.
 
 ## Contrato provisional de Supabase
 
@@ -29,14 +29,14 @@ El escenario usa Node 22 y el Nginx del repositorio. Las solicitudes entran por 
 - El fallo de V15 se simula después de preparar el pedido y el débito. El gateway devuelve `503` y el estado del doble conserva su saldo de $50.000 y sus colecciones vacías. Al quitar la falla, el siguiente intento registra el pedido y una comisión de $850.
 - Los reintentos afiliado y sin código devuelven cada uno su pedido original. Reutilizar una clave con un total distinto devuelve `409`. El escenario también comprueba que la compra legacy sigue llegando a la RPC de tres parámetros.
 
-El 20 de noviembre de 2026, Docker Compose 5.1.1 en Windows ejecutó el escenario con código de salida 0. Los reintentos devolvieron los IDs ficticios 501 y 502, respectivamente. El saldo quedó en $50.000 tras el `409` y el `503`, en $41.500 tras la compra afiliada y en $31.500 tras la compra sin código con clave. Con Node 22.23.5 en Windows también pasaron 131 pruebas de `ms-pedidos` y 49 de `ms-afiliados`.
+El 20 de noviembre de 2026, Docker Compose 5.1.1 en Windows ejecutó el escenario con código de salida 0. Los reintentos devolvieron los IDs ficticios 501 y 502, respectivamente. El saldo quedó en $50.000 tras el `409` y el `503`, en $41.500 tras la compra afiliada y en $31.500 tras la compra sin código con clave. Con Node 22.23.5 en Windows también pasaron 131 pruebas de `ms-pedidos` y 49 del servicio de afiliaciones de esa versión.
 
-Tras integrar `develop` en la rama del PR #90, el escenario de Compose volvió a terminar con código 0. La cobertura incluyó la petición móvil vigente con solo el código, la campaña futura, la cuenta inactiva, el producto de otra cafetería, el saldo insuficiente, los permisos de cotización y las respuestas RPC malformadas. Con Node 22.23.5 pasaron 133 pruebas de `ms-pedidos` y 49 de `ms-afiliados`. La confirmación y la reversión en PostgreSQL con la RPC definitiva de V08/V15 siguen pendientes.
+Tras integrar `develop` en la rama del PR #90, el escenario de Compose volvió a terminar con código 0. La cobertura incluyó la petición móvil vigente con solo el código, la campaña futura, la cuenta inactiva, el producto de otra cafetería, el saldo insuficiente, los permisos de cotización y las respuestas RPC malformadas. Con Node 22.23.5 pasaron 133 pruebas de `ms-pedidos` y 49 del servicio de afiliaciones de esa versión. La confirmación y la reversión en PostgreSQL con la RPC definitiva de V08/V15 siguen pendientes.
 
 ## Verificación de V10 con la RPC de V08
 
 El 22 de noviembre de 2026 se probó el flujo con Node 22.23.1, PostgREST 16.6
-y PostgreSQL 17.12. Se llamaron las rutas HTTP de `ms-afiliados` y
+y PostgreSQL 17.12. Se llamaron las rutas HTTP del servicio de afiliaciones de esa versión y
 `ms-pedidos` con JWT de prueba. PostgREST ejecutó las RPC de V06 y V08
 sobre una base desechable. Se usaron dobles de Auth y del catálogo de
 `ms-menus`. La CLI de Supabase no pudo iniciar el stack por un error del
