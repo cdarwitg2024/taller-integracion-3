@@ -1,3 +1,8 @@
+// CAM-306 · Funciones vigentes en este archivo.
+// - Absorbida de sasi372: declaración de `MenuScreen`, que lista y filtra el catálogo.
+// - Aportes de Elias: detalle por id con `productoDetalleId`, recarga ante producto reactivado ausente y guard `addingId` contra doble toque.
+// Flujo: `src/hooks/useDisponibilidadProductos.js` → cambios en `MenuScreen` → `fetchProducts({ silent: true })` → `ProductDetail.js` o carrito.
+
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   View,

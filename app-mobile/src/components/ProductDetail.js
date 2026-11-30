@@ -1,3 +1,8 @@
+// CAM-306 · Funciones vigentes en este archivo.
+// - Aportes de Elias: estado `adding` y guard del botón «Añadir al carrito» contra doble toque.
+// - Absorbida de Ariel2200: declaración de `ProductDetail` y presentación del producto.
+// Flujo: `MenuScreen.js` → `ProductDetail` → `onAdd` al carrito; el estado del botón termina en este componente.
+
 import React, { useEffect, useState } from 'react';
 import {
   View,

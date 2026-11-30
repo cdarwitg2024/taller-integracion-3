@@ -1,3 +1,8 @@
+// CAM-306 · Funciones vigentes en este archivo.
+// - Aportes de Elias: estados de conexión, `construirComanda` y las defensas de `suscribir` (cafetería válida, `activo` y cierre sin fugas).
+// - Absorbida de sasi372: `suscribir` publica INSERT/UPDATE de `pedidos`; el filtro de UPDATE es de Ariel2200 y el enriquecimiento con `cafeterias` es de Diego Vasquez.
+// Flujo: Supabase Realtime → `construirComanda` → `pages/empleado/Comandas.jsx`; `cerrar` termina la suscripción en el mismo objeto.
+
 import { supabase, isSupabaseConfigured } from './supabaseClient.js';
 import { normalizarPedido } from './pedidosService';
 

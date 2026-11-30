@@ -1,3 +1,8 @@
+// CAM-306 · Funciones vigentes en este archivo.
+// - Aportes de Elias: `BotonVoz`: expone activar/silenciar y el estado accesible del aviso de voz.
+// - Absorbida de Ariel2200: `KdsTopBar`: añade búsqueda local, escaneo QR y badge de conexión.
+// Flujo: `pages/empleado/Comandas.jsx` → `KdsTopBar` → `BotonVoz` → `services/vozKdsService.js`, o `onEscanear` → `EscanearQrDialog.jsx`.
+
 import { Box, Button, InputAdornment, TextField, Tooltip, Typography } from '@mui/material';
 import QrCodeScannerIcon from '@mui/icons-material/QrCodeScanner';
 import SearchIcon from '@mui/icons-material/Search';

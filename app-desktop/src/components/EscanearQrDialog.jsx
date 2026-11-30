@@ -1,3 +1,7 @@
+// CAM-306 · Funciones vigentes en este archivo.
+// - Absorbidas de Diego Vasquez: `reproducirSonidoExito`, `reproducirSonidoRechazo`, `ejecutarVibracion`, `EscanearQrDialog`; gestionan cámara o subida de imagen y muestran el resultado de la validación.
+// Flujo: `pages/empleado/Comandas.jsx` → `KdsTopBar.jsx` → `EscanearQrDialog` → `services/backendApi.js:validarQr` → `pages/dueno/LogsValidacion.jsx`.
+
 import { useEffect, useRef, useState, useCallback } from 'react';
 import {
   Alert,

@@ -1,3 +1,8 @@
+// CAM-306 · Funciones vigentes en este archivo.
+// - Aportes de Elias: `PagoResult`, `ClasificacionPago` y `clasificarResultadoPago`; exigen `pedido_id` y montos completos antes de confirmar.
+// - Absorbidas: `clasificarRechazoPagoCotizado` (Diego Vasquez) y `clasificarPagoCotizado` (Diego777omg).
+// Flujo: `App.tsx` → estas funciones → decisión de conservar o limpiar el carrito en el propio `App.tsx`.
+
 import type { ApiError } from '../services/backendClient';
 
 /**

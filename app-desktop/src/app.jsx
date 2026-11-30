@@ -1,3 +1,8 @@
+// CAM-306 · Funciones vigentes en este archivo.
+// - Absorbidas: `AuthenticatedLayout` y `ProtectedRoute` (Diego Vasquez) construyen el layout y exigen rol; `App` (noseprogra) registra las rutas.
+// - Aportes de Elias: entradas `/dueno/logs`, `/empleado/stock` y `/dueno/afiliados/campanas/*`.
+// Flujo: sesión → rutas protegidas → cada página (`LogsValidacion`, `Stock`, `Campanas`).
+
 import { useState, useMemo, useEffect } from 'react';
 import { Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom';
 import { Box, CssBaseline } from '@mui/material';

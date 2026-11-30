@@ -1,3 +1,7 @@
+-- CAM-306 · Aportes de Elias Caranza (ecaranza2024) vigentes en este archivo.
+-- - `anuncios_pedido`: control de idempotencia por `pedido_id UNIQUE`, auditoría de modelo/caracteres y RLS del aviso de voz.
+-- Flujo: `supabase/functions/voz-pedido/index.ts` → INSERT aquí → audio devuelto al KDS; un segundo intento del mismo pedido queda sin audio nuevo.
+
 -- ============================================================
 -- T16: Control de avisos de voz del KDS (ElevenLabs TTS)
 -- ============================================================

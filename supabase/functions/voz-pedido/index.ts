@@ -1,3 +1,8 @@
+// CAM-306 · Aportes de Elias Caranza (ecaranza2024) vigentes en este archivo.
+// - `json`, `pluralizar`, `armarFrase`, `velocidadConfig`, `normalizarIdioma`: construyen la respuesta, la frase y los parámetros válidos de voz.
+// - Handler `Deno.serve`: valida JWT, idioma y velocidad, llama a ElevenLabs y controla la idempotencia en `anuncios_pedido`.
+// Flujo: `app-desktop/src/services/vozKdsService.js` → esta función → ElevenLabs → audio al KDS; si falla ElevenLabs, el cliente usa Web Speech.
+
 // ============================================================
 // T16 · Edge Function: voz-pedido
 // ============================================================

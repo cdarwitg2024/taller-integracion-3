@@ -1,3 +1,7 @@
+// CAM-306 · Funciones vigentes en este archivo.
+// - Absorbida de sasi372: `franjaRetiroActual`: calcula la franja local de 15 minutos para retiro inmediato, sin consultar Supabase.
+// Flujo: `franjaRetiroActual` → `CartScreen.js` → `App.tsx` → gateway `POST /api/pedidos`.
+
 /** Franja local de 15 minutos para retiro inmediato; no consulta Supabase. */
 export const franjaRetiroActual = (referencia = new Date()) => {
   const inicio = new Date(referencia);

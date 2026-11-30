@@ -1,3 +1,8 @@
+// CAM-306 · Aportes de Elias Caranza (ecaranza2024) vigentes en este archivo.
+// - `armarFrase`, `armarFraseGrupo`: convierten comandas y códigos de retiro en frases habladas.
+// - `vozKdsService.activar`, `silenciar`, `anunciar`, `suscribir`: gestionan preferencias, cola, agrupación, idempotencia y cascade de audio.
+// Flujo: `pages/empleado/Comandas.jsx` → este servicio → `supabase/functions/voz-pedido/index.ts`; si falla, usa Web Speech y termina en audio mudo.
+
 import { supabase, isSupabaseConfigured } from './supabase';
 
 import { codigoEnPalabras } from './vozNumeros.js';

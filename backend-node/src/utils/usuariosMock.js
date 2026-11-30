@@ -1,3 +1,7 @@
+// CAM-306 · Aportes de Elias Caranza (ecaranza2024) vigentes en este archivo.
+// - `generarId`, `crearUsuario`, `buscarPorEmail`, `buscarPorId`, `actualizarUltimaConexion`, `obtenerTodos`, `limpiarMock`: respaldo en memoria de `auth/usuarios.service.js` para pruebas del backend legacy.
+// Flujo: pruebas de `backend-node/tests` → este módulo → servicio de usuarios; termina en el arreglo local, sin base de datos.
+
 let usuariosMock = [];
 let contadorId = 1;
 

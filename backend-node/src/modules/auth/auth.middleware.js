@@ -1,3 +1,7 @@
+// CAM-306 · Funciones vigentes en este archivo.
+// - Absorbida de sasi372: `autenticarToken`: valida `Bearer`, expiración y usuario activo, y arma `req.user` para las rutas protegidas.
+// Flujo: rutas autenticadas de `backend-node/src/app.js` → `autenticarToken` → `auth/usuarios.service.js` → controlador de destino.
+
 const jwt = require('jsonwebtoken');
 const UsuariosService = require('./usuarios.service');
 

@@ -1,3 +1,8 @@
+// CAM-306 · Funciones vigentes en este archivo.
+// - Aportes de Elias: `estadoInicialKds`, `cafeteriaDelUsuario`, `conservarDetallesPedido`: aíslan el estado del KDS por cafetería y conservan detalles al actualizar.
+// - Absorbida de sasi372: `Comandas`: carga pedidos, aplica Realtime y mueve `pendiente → en_preparacion → listo`.
+// Flujo: `services/kdsRealtime.js:suscribir` → `Comandas` → `services/pedidosService.js:updateEstado`; el QR pasa por `EscanearQrDialog.jsx` → `services/backendApi.js:validarQr`, y el aviso de voz, solo al llegar un INSERT nuevo, por `services/vozKdsService.js:anunciar`.
+
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { Alert, Box, Button, CircularProgress, Typography } from '@mui/material';
 

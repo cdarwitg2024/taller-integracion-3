@@ -1,3 +1,8 @@
+// CAM-306 · Funciones vigentes en este archivo.
+// - Absorbida de Diego777omg: `CartScreen` muestra el carrito y exige la franja de retiro inmediato.
+// - Aportes de Elias: `getReferenciaHoraria` y su refresco periódico alimentan la franja enviada al checkout.
+// Flujo: `src/utils/franjas.js:franjaRetiroActual` → `CartScreen` → `App.tsx` → gateway `POST /api/pedidos`.
+
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   View,

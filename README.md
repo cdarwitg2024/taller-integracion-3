@@ -8,7 +8,7 @@ Aplicación full-stack para pedidos anticipados en cafeterías universitarias. P
 |---|---|
 | App móvil | React Native + Expo |
 | App de escritorio (KDS) | React + Vite + Electron + MUI |
-| Microservicios (backend vigente) | JavaScript CommonJS, Node.js 22 y Express. Gateway Nginx para cafeterías, menús y pedidos |
+| Microservicios (backend vigente) | JavaScript CommonJS, Node.js 22 y Express. Gateway Nginx para cafeterías, menús, pedidos y afiliados |
 | Base de datos | Supabase (PostgreSQL + Auth + Edge Functions) |
 | Infraestructura | Docker Compose (local) / Kubernetes (producción) |
 
@@ -77,7 +77,7 @@ cd Microservices
 docker compose up --build
 ```
 
-El gateway queda disponible en `http://localhost:8080`. Los microservicios individuales se exponen en los puertos 3002 (ms-cafeterias), 3003 (ms-menus) y 3005 (ms-pedidos) solo para depuración directa.
+El gateway queda disponible en `http://localhost:8080`. Los microservicios individuales se exponen en los puertos 3002 (ms-cafeterias), 3003 (ms-menus), 3005 (ms-pedidos) y 3006 (ms-afiliados) solo para depuración directa.
 
 Para detener:
 
@@ -151,6 +151,7 @@ npm test --prefix backend-node -- --ci --runInBand
 npm test --prefix Microservices/ms-cafeterias -- --ci
 npm test --prefix Microservices/ms-menus -- --ci
 npm test --prefix Microservices/ms-pedidos -- --ci
+npm test --prefix Microservices/ms-afiliados -- --ci
 ```
 
 Para resolver las dependencias de `shared` y ejecutar catálogo, PostgreSQL y Telegram, consultar [CI/CD](docs/calidad/ci-cd/CI-CD.md) y el [registro de validación](docs/calidad/validacion/revision-pruebas.md).

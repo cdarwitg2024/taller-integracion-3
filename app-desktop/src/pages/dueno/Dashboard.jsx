@@ -1,3 +1,7 @@
+// CAM-306 · Funciones vigentes en este archivo.
+// - Absorbidas: `Dashboard` (Diego777omg) crea el cargador con la cafetería de la sesión; `VistaDashboard` (Diego24Vas) muestra indicadores y monta `ResumenComisiones`.
+// Flujo: `app.jsx` → `Dashboard` → `services/cargadorDashboard.js:crearCargadorDashboard` → `services/resumenComisiones.js` → `components/dashboard/ResumenComisiones.jsx`.
+
 import { useState, useEffect, useRef } from 'react';
 import { Box, Grid, Alert, Button, LinearProgress, Typography } from '@mui/material';
 

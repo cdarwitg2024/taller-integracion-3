@@ -1,3 +1,8 @@
+// CAM-306 · Funciones vigentes en este archivo.
+// - Absorbidas de sasi372: `docker`, `sql`, `waitFor`, `portOf`, `main`; levantan los contenedores y ejecutan los escenarios.
+// - Aportes de Elias: `cargarServicioCampanasEscritorio`: carga servicios reales de escritorio con JWT; C03/E06/E07 corren por defecto, `--c05` añade C05/E08 y `--a06` los incluye y añade A06.
+// Flujo: servicios de escritorio → gateway nginx → microservicios cargados con `require` → PostgreSQL/Auth/PostgREST en contenedores; termina en `process.exitCode` y limpieza de contenedores.
+
 // C03: gateway nginx -> Express real -> Auth/GoTrue y PostgREST reales -> RLS/RPC.
 // Todos los recursos y cuentas se crean en contenedores desechables. Sin .env ni Cloud.
 'use strict';

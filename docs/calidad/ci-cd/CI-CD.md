@@ -2,6 +2,9 @@
 
 Revisado el 11 de noviembre de 2026 contra los workflows del repositorio. CI comprueba cambios antes de integrarlos. CD publica las imágenes del commit validado y despliega por digest.
 
+> [!NOTE]
+> Actualizado el 29 de noviembre de 2026: el registro histórico siguiente describe el corte con tres servicios. El estado actual de los workflows y de `.github/scripts/validate-release.cjs` incluye también `ms-afiliados`: cuatro servicios en la matriz, cuatro imágenes publicadas y cuatro Deployments. Ver [CAM-306](../validacion/CAM-306-Documentar-funciones-y-flujos-implementados.md) para los puntos de entrada vigentes.
+
 La publicación y el despliegue se inician manualmente en `main` y requieren sus respectivas variables de habilitación. El estado real de esas variables y de los Environments se verifica en GitHub.
 
 ## Auditoría y conservación de la versión congelada

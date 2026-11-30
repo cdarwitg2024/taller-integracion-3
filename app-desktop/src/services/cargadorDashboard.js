@@ -1,3 +1,7 @@
+// CAM-306 · Funciones vigentes en este archivo.
+// - Absorbidas de Diego24Vas: `normalizarCafeteriaId`, `crearEstadoInicialDashboard`, `crearCargadorDashboard`; fijan la clave, el estado inicial y descartan respuestas tardías sin perder datos buenos.
+// Flujo: `pages/dueno/Dashboard.jsx` → `crearCargadorDashboard` → `pedidosService` y `resumenComisiones` → estado del propio Dashboard.
+
 import { pedidosService as pedidosServiceOriginal } from './pedidosService';
 import { resumenComisiones as resumenComisionesOriginal } from './resumenComisiones';
 

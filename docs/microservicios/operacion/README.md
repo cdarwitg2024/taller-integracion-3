@@ -17,15 +17,15 @@ en Docker contra el Supabase local del host.
   apps ────────────▶│   gateway    │  nginx, puerto 8080
                     └──────┬───────┘
                            │  rutea por prefijo
-         ┌─────────────────┼─────────────────┐
-         ▼                 ▼                 ▼
- ┌───────────────┐  ┌─────────────┐  ┌───────────────┐
- │ ms-cafeterias │  │  ms-menus   │  │  ms-pedidos   │
- │    :3002      │  │    :3003    │  │     :3005     │
- └───────┬───────┘  └──────┬──────┘  └───────┬───────┘
-         │                 │  POST /api/menus/precios
-         │                 │  (solo desde la red interna)
-         └─────────────────┴─────────────────┘
+         ┌─────────────────┼─────────────────┬─────────────────┐
+         ▼                 ▼                 ▼                 ▼
+ ┌───────────────┐  ┌─────────────┐  ┌───────────────┐  ┌───────────────┐
+ │ ms-cafeterias │  │  ms-menus   │  │  ms-pedidos   │  │ ms-afiliados  │
+ │    :3002      │  │    :3003    │  │     :3005     │  │     :3006     │
+ └───────┬───────┘  └──────┬──────┘  └───────┬───────┘  └───────┬───────┘
+         │                 │  POST /api/menus/precios  │  /api/afiliados
+         │                 │  (solo red interna)       │
+         └─────────────────┴─────────────────┴─────────┘
                            ▼
                   Supabase (en el HOST)
 ```
@@ -124,13 +124,13 @@ Públicas, por el gateway:
 | GET | `/api/pedidos/:id` | ms-pedidos |
 | PATCH | `/api/pedidos/:id/estado` | ms-pedidos |
 | POST | `/api/pedidos/validar-qr` | ms-pedidos |
-| GET | `/api/afiliados/cafeterias/:cafeteriaId/campanas` | ms-pedidos (sesión estudiante) |
-| GET | `/api/afiliados/cafeterias/:cafeteriaId/campanas/administracion` | ms-pedidos (sesión dueño) |
-| POST | `/api/afiliados/cafeterias/:cafeteriaId/campanas` | ms-pedidos |
-| PATCH | `/api/afiliados/cafeterias/:cafeteriaId/campanas/:campanaId` | ms-pedidos |
-| POST / GET | `/api/afiliados/cafeterias/:cafeteriaId/campanas/:campanaId/solicitudes` | Crear como estudiante y listar como dueño |
-| PATCH | `/api/afiliados/cafeterias/:cafeteriaId/campanas/:campanaId/solicitudes/:solicitudId` | Resolver como dueño |
-| GET | `/api/afiliados/mi-perfil` | Consultar afiliaciones propias como estudiante |
+| GET | `/api/afiliados/cafeterias/:cafeteriaId/campanas` | ms-afiliados (sesión estudiante) |
+| GET | `/api/afiliados/cafeterias/:cafeteriaId/campanas/administracion` | ms-afiliados (sesión dueño) |
+| POST | `/api/afiliados/cafeterias/:cafeteriaId/campanas` | ms-afiliados (sesión dueño) |
+| PATCH | `/api/afiliados/cafeterias/:cafeteriaId/campanas/:campanaId` | ms-afiliados (sesión dueño) |
+| POST / GET | `/api/afiliados/cafeterias/:cafeteriaId/campanas/:campanaId/solicitudes` | ms-afiliados: crear como estudiante y listar como dueño |
+| PATCH | `/api/afiliados/cafeterias/:cafeteriaId/campanas/:campanaId/solicitudes/:solicitudId` | ms-afiliados: resolver como dueño |
+| GET | `/api/afiliados/mi-perfil` | ms-afiliados: consultar afiliaciones propias como estudiante |
 | GET | `/gateway/health` | nginx (estático) |
 
 Internas, **fuera** del gateway a propósito:
