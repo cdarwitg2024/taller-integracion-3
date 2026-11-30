@@ -56,6 +56,7 @@ const CartScreen = ({
   idCarrito,
   usuarioId,
   paying = false,
+  pedidoPagado = false,
   requiereRecotizar = false,
   onRecotizar,
 }) => {
@@ -162,7 +163,13 @@ const CartScreen = ({
         }
       />
 
-      {cart.length === 0 ? (
+      {pedidoPagado && (
+        <Card padding="lg" style={styles.emptyCard}>
+          <Text accessibilityLiveRegion="polite" style={styles.emptyTitle}>Pedido pagado</Text>
+        </Card>
+      )}
+
+      {cart.length === 0 ? !pedidoPagado && (
         <Card padding="lg" style={styles.emptyCard}>
           <AppIcon name="cart" style={styles.emptyIcon} />
 

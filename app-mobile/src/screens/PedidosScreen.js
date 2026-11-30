@@ -26,7 +26,6 @@ import {
   AccessibilityInfo,
   findNodeHandle,
   ActivityIndicator,
-  Modal,
   ScrollView,
   AppState,
   Alert,
@@ -152,7 +151,7 @@ function descuentoHistorico({ total, detalles_pedido = [] }) {
 }
 
 const PedidosScreen = ({
-  userId, onGoToCafeterias, pedidoConfirmado, onConfirmacionVista,
+  userId, onGoToCafeterias,
   onDetalleAbiertoChange, onSaldoConfirmado,
 }) => {
   const [orders, setOrders] = useState([]);
@@ -165,7 +164,7 @@ const PedidosScreen = ({
   const [tab, setTab] = useState('activos');
   const [cancelando, setCancelando] = useState(false);
   const cerrarPedido = useCallback(() => setSelected(null), []);
-  const detalleAbierto = Boolean(selected && !pedidoConfirmado);
+  const detalleAbierto = Boolean(selected);
   const botonCerrar = useRef(null);
   const pestanaActivos = useRef(null);
   const tarjetas = useRef(new Map());
@@ -645,104 +644,6 @@ const PedidosScreen = ({
 
       </View>
 
-      <Modal visible={Boolean(pedidoConfirmado)} animationType="slide" transparent
-        onRequestClose={onConfirmacionVista}>
-        {pedidoConfirmado && (
-        <View style={styles.modalBackdrop}>
-          <Card variant="elevated" padding="lg" style={styles.modalCard}>
-            <ScrollView contentContainerStyle={{ paddingBottom: 8 }}>
-            {pedidoConfirmado && (
-              <>
-                <View style={styles.confirmacionHeader}>
-                  <View style={styles.confirmacionIcono}>
-                    <AppIcon name="check" style={styles.confirmacionIconoTexto} />
-                  </View>
-                  <Text style={styles.confirmacionTitulo}>¡Pedido Confirmado!</Text>
-                  <TouchableOpacity
-                    style={styles.modalClose}
-                    accessibilityRole="button"
-                    accessibilityLabel="Cerrar confirmación"
-                    hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                    onPress={onConfirmacionVista}
-                  >
-                    <AppIcon name="close" style={styles.modalCloseText} />
-                  </TouchableOpacity>
-                </View>
-
-                <View style={styles.confirmacionInfo}>
-                  <View style={styles.confirmacionFila}>
-                    <Text style={styles.confirmacionLabel}>Pedido</Text>
-                    <Text style={styles.confirmacionValor}>
-                      #{pedidoConfirmado.pedido_id}
-                    </Text>
-                  </View>
-                  <View style={styles.confirmacionFila}>
-                    <Text style={styles.confirmacionLabel}>Total pagado</Text>
-                    <Text style={styles.confirmacionValor}>
-                      ${pedidoConfirmado.total.toLocaleString('es-CL')}
-                    </Text>
-                  </View>
-                  {typeof pedidoConfirmado.saldo_restante === 'number' && <View style={styles.confirmacionFila}>
-                    <Text style={styles.confirmacionLabel}>Saldo restante</Text>
-                    <Text style={styles.confirmacionValor}>
-                      ${pedidoConfirmado.saldo_restante.toLocaleString('es-CL')}
-                    </Text>
-                  </View>}
-                  {typeof pedidoConfirmado.descuento === 'number' && (
-                    <View style={styles.confirmacionFila}>
-                      <Text style={styles.confirmacionLabel}>Descuento aplicado</Text>
-                      <Text style={styles.confirmacionValor}>${pedidoConfirmado.descuento.toLocaleString('es-CL')}</Text>
-                    </View>
-                  )}
-                  {pedidoConfirmado.franja_retiro && (
-                    <View style={styles.confirmacionFila}>
-                      <Text style={styles.confirmacionLabel}>Franja de retiro</Text>
-                      <Text style={styles.confirmacionValor}>
-                        {pedidoConfirmado.franja_retiro}
-                      </Text>
-                    </View>
-                  )}
-                </View>
-
-                <View style={styles.confirmacionQrSection}>
-                  <Text style={styles.confirmacionQrTitulo}>Tu QR de retiro</Text>
-                  {esActivo(normalizarEstado(pedidoConfirmado.estado)) && pedidoConfirmado.qr_token ? (
-                    <>
-                      <View style={styles.confirmacionQrBox}>
-                        <QrCode value={pedidoConfirmado.qr_token} size={220} />
-                      </View>
-                      <Text style={styles.confirmacionQrHint}>
-                        Presenta este QR al llegar a la cafetería
-                      </Text>
-                    </>
-                  ) : (
-                    <Text style={styles.confirmacionQrHint}>
-                      QR no disponible. Consulta el detalle en Mis pedidos.
-                    </Text>
-                  )}
-                  {esActivo(normalizarEstado(pedidoConfirmado.estado)) && pedidoConfirmado.codigo_retiro ? (
-                    <Text style={styles.confirmacionTokenTexto}>
-                      Token de contingencia: {pedidoConfirmado.codigo_retiro}
-                    </Text>
-                  ) : (
-                    <Text style={styles.confirmacionTokenTexto}>
-                      Código de contingencia no disponible.
-                    </Text>
-                  )}
-                </View>
-
-                <Button
-                  title="Ver mis pedidos"
-                  onPress={onConfirmacionVista}
-                  size="lg"
-                />
-              </>
-            )}
-            </ScrollView>
-          </Card>
-        </View>
-        )}
-      </Modal>
       {detalleAbierto && (
         <View testID="detalle-pedido" accessibilityViewIsModal style={[styles.modalBackdrop, styles.detalleOverlay]}>
           <Card variant="elevated" padding="lg" style={styles.modalCard}>
@@ -1187,84 +1088,6 @@ const styles = StyleSheet.create({
     textAlign: 'right',
   },
 
-  // ─── Confirmación de Pedido (FR-21) ─────────────────────────
-  confirmacionHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: spacing.xl,
-  },
-  confirmacionIcono: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: colors.verdeBg,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: spacing.md,
-  },
-  confirmacionIconoTexto: {
-    fontSize: 20,
-    fontWeight: typography.pesoExtraBold,
-    color: colors.verde,
-  },
-  confirmacionTitulo: {
-    flex: 1,
-    fontSize: 18,
-    fontWeight: typography.pesoExtraBold,
-    color: colors.cafeOscuro,
-  },
-  confirmacionInfo: {
-    backgroundColor: colors.fondo,
-    borderRadius: 16,
-    padding: spacing.lg,
-    marginBottom: spacing.xl,
-  },
-  confirmacionFila: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingVertical: spacing.sm,
-  },
-  confirmacionLabel: {
-    fontSize: typography.cuerpoPequeno,
-    color: colors.textoSecundario,
-  },
-  confirmacionValor: {
-    fontSize: typography.cuerpo,
-    fontWeight: typography.pesoBold,
-    color: colors.cafeOscuro,
-  },
-  confirmacionQrSection: {
-    alignItems: 'center',
-    marginBottom: spacing.xl,
-  },
-  confirmacionQrTitulo: {
-    fontSize: typography.cuerpo,
-    fontWeight: typography.pesoBold,
-    color: colors.cafeOscuro,
-    marginBottom: spacing.xs,
-  },
-  confirmacionQrHint: {
-    fontSize: 11,
-    color: colors.textoSecundario,
-    textAlign: 'center',
-    marginBottom: spacing.md,
-  },
-  confirmacionQrBox: {
-    backgroundColor: colors.blanco,
-    marginBottom: spacing.md,
-  },
-  confirmacionQrTexto: {
-    fontSize: 24,
-    fontWeight: typography.pesoExtraBold,
-    color: colors.cafeOscuro,
-    letterSpacing: 2,
-  },
-  confirmacionTokenTexto: {
-    fontSize: typography.cuerpoPequeno,
-    color: colors.textoSecundario,
-    textAlign: 'center',
-  },
   cancelarBox: {
     marginTop: spacing.lg,
     paddingTop: spacing.md,

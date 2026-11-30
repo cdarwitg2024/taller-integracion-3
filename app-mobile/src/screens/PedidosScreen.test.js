@@ -30,17 +30,10 @@ const montar = async () => { await flush(() => { tree = TestRenderer.create(<Ped
 
 test('el historial conserva el cobro y descuento al volver a consultar tras cambiar el catálogo', async () => {
   const debitoGuardado = -5100;
-  const comprobante = { pedido_id: 52, total: 5100, descuento: 900 };
-  const consultar = precio => [{ ...pedido, total: 5100, detalles_pedido: [
-    { ...pedido.detalles_pedido[0], productos: { nombre: 'Café', precio } },
+  const clp = monto => '$' + monto.toLocaleString('es-CL');
+  rows = [{ ...pedido, total: 5100, detalles_pedido: [
+    { ...pedido.detalles_pedido[0], productos: { nombre: 'Café', precio: 9900 } },
   ] }];
-  rows = consultar(2000);
-  await flush(() => { tree = TestRenderer.create(<PedidosScreen userId="uuid-auth" pedidoConfirmado={comprobante} />); });
-  const clp = monto => `$${monto.toLocaleString('es-CL')}`;
-  expect(textos()).toContain(`Total pagado | ${clp(-debitoGuardado)}`);
-  expect(textos()).toContain(`Descuento aplicado | ${clp(900)}`);
-  await flush(() => tree.unmount());
-  rows = consultar(9900);
   await montar();
   await abrir();
   expect(textos()).toContain(`Total cobrado | ${clp(-debitoGuardado)}`);
@@ -83,13 +76,13 @@ test('abre inmediatamente QR completo y token persistidos sin consultar otro ser
 test('abre y cierra repetidamente el detalle de un pedido listo sin activar el modal nativo', async () => {
   rows = [{ ...pedido, estado: 'listo' }];
   await montar();
-  expect(tree.root.findAllByType(Modal)).toHaveLength(1);
+  expect(tree.root.findAllByType(Modal)).toHaveLength(0);
   const lista = () => tree.root.findByProps({ testID: 'lista-pedidos' });
   expect(lista().props.importantForAccessibility).toBe('auto');
   expect(lista().props.pointerEvents).toBe('auto');
   for (let i = 0; i < 5; i++) {
     await abrir();
-    expect(tree.root.findByType(Modal).props.visible).toBe(false);
+    expect(tree.root.findAllByType(Modal)).toHaveLength(0);
     expect(lista().props.importantForAccessibility).toBe('no-hide-descendants');
     expect(lista().props.accessibilityElementsHidden).toBe(true);
     // Sin esto, el FlatList sigue capturando toques aunque el detalle esté
@@ -106,21 +99,6 @@ test('abre y cierra repetidamente el detalle de un pedido listo sin activar el m
     expect(lista().props.accessibilityElementsHidden).toBe(false);
     expect(lista().props.pointerEvents).toBe('auto');
   }
-});
-
-test('cerrar confirmación permite abrir el detalle sin reactivar el modal nativo', async () => {
-  const confirmado = { pedido_id: 52, total: 6000, saldo_restante: 4000,
-    estado: 'pendiente', qr_token: pedido.qr_token, codigo_retiro: '842517' };
-  const cerrarConfirmacion = jest.fn(() => tree.update(<PedidosScreen userId="uuid-auth" />));
-  await flush(() => { tree = TestRenderer.create(<PedidosScreen userId="uuid-auth"
-    pedidoConfirmado={confirmado} onConfirmacionVista={cerrarConfirmacion} />); });
-  expect(tree.root.findAllByType(Modal)).toHaveLength(1);
-  await flush(() => tree.root.findAllByType(Button).find(n => n.props.title === 'Ver mis pedidos').props.onPress());
-  expect(cerrarConfirmacion).toHaveBeenCalledTimes(1);
-  expect(tree.root.findByType(Modal).props.visible).toBe(false);
-  await abrir();
-  expect(tree.root.findByType(Modal).props.visible).toBe(false);
-  expect(tree.root.findByType(QrCode).props.value).toBe(pedido.qr_token);
 });
 
 test('Atrás cierra el detalle, desbloquea la navegación y elimina su suscripción', async () => {

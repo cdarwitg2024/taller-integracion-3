@@ -139,19 +139,6 @@ type RespuestaCrearPedido = PagoCotizado & {
   pedido?: PagoResult | null;
 };
 
-type PedidoConfirmado = {
-  descuento?: number;
-  usuarioId: string;
-  pedido_id: number;
-  total: number;
-  saldo_restante?: number;
-  franja_retiro?: string;
-  estado?: string;
-  pago_estado?: string;
-  qr_token?: string;
-  codigo_retiro?: string;
-};
-
 const TABS: { key: AppTab; label: string }[] = [
   { key: 'cafeterias', label: 'Cafeterías' },
   { key: 'pedidos', label: 'Pedidos' },
@@ -224,7 +211,7 @@ function AppContent() {
       return false;
     }
   };
-  const [pedidoConfirmado, setPedidoConfirmado] = useState<PedidoConfirmado | null>(null);
+  const [usuarioPagoConfirmado, setUsuarioPagoConfirmado] = useState<string | null>(null);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
@@ -412,6 +399,7 @@ function AppContent() {
     // Cambiar de pestaña NO borra la cafetería seleccionada: si el usuario
     // estaba leyendo el menú de una cafetería, vuelve exactamente donde
     // estaba. Para salir del menú está el botón "‹" y el gesto de atrás.
+    if (activeTab === 'carrito') setUsuarioPagoConfirmado(null);
     setNavigating(true);
     setActiveTab(tab);
     setTimeout(() => setNavigating(false), 150);
@@ -579,8 +567,7 @@ function AppContent() {
         }
         return;
       }
-      setPedidoConfirmado({ ...pago.resultado, usuarioId });
-      setActiveTab('pedidos');
+      setUsuarioPagoConfirmado(usuarioId);
       try {
         await reiniciar();
       } catch {
@@ -733,29 +720,11 @@ function AppContent() {
         return;
       }
 
-      const resultado = clasificacion.resultado;
-
       // Solo un resultado confirmado y completo limpia el carrito:
-      if (!await clearCart(false)) return;
+      if (usuarioActual.current !== session.user.id) return;
+      if (!await clearCart(false) || usuarioActual.current !== session.user.id) return;
       setRequiereRecotizar(false);
-      setPedidoConfirmado({
-        usuarioId: session.user.id,
-        pedido_id: resultado.pedido_id,
-        total: resultado.total,
-        descuento: resultado.descuento,
-        saldo_restante: resultado.saldo_restante,
-        franja_retiro: resultado.franja_retiro,
-        estado: resultado.estado,
-        pago_estado: resultado.pago_estado,
-        qr_token: resultado.qr_token,
-        codigo_retiro: resultado.codigo_retiro,
-      });
-      Alert.alert(
-        'Pago aprobado',
-        resultado.saldo_restante === undefined
-          ? `Total pagado: ${formatCLP(resultado.total)}.`
-          : `Tu pedido fue pagado con Wallet.\nSaldo restante: ${formatCLP(resultado.saldo_restante)}.`
-      );
+      setUsuarioPagoConfirmado(session.user.id);
     } catch (e) {
       if (avisarErrorIntentoCompra(e, reiniciar, () => handleTabPress('pedidos'))) return;
       const rechazo = e instanceof ApiError &&
@@ -896,8 +865,6 @@ function AppContent() {
               onSaldoConfirmado={setSaldoWallet}
               userId={isGuest ? null : session?.user?.id}
               onGoToCafeterias={() => handleTabPress('cafeterias')}
-              pedidoConfirmado={pedidoConfirmado?.usuarioId === session?.user.id ? pedidoConfirmado : null}
-              onConfirmacionVista={() => setPedidoConfirmado(null)}
               onDetalleAbiertoChange={setDetallePedidoAbierto}
             />
           )}
@@ -916,6 +883,7 @@ function AppContent() {
               onCheckout={handleCheckout}
               onBack={() => handleTabPress('cafeterias')}
               paying={paying}
+              pedidoPagado={usuarioPagoConfirmado === session?.user.id}
               requiereRecotizar={requiereRecotizar || requiereCotizacion}
               onRecotizar={recotizar}
             />

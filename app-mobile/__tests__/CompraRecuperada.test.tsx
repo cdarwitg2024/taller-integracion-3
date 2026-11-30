@@ -1,6 +1,5 @@
 import { act, Alert, AsyncStorage, Text, cotizar, disponibilidad, pagarDesdePantalla,
   pestaña, responderNuevoTotal, transporte, tree } from '../tests/support/checkoutPrueba';
-import PedidosScreen from '../src/screens/PedidosScreen';
 import { supabase } from '../src/lib/supabase';
 import * as intentos from '../src/services/intentoCompra';
 
@@ -43,7 +42,7 @@ test.each([
   },
 );
 
-test.each([false, true])('Pedidos muestra el ID recuperado incluso si falla la limpieza (%s)', async fallaLimpieza => {
+test.each([false, true])('el carrito muestra el pago recuperado incluso si falla la limpieza (%s)', async fallaLimpieza => {
   cotizar.mockResolvedValueOnce(respuesta({ subtotal: 2500, descuento_afiliado: 0, total: 2500 }));
   await pestaña('Cafeterías');
   await pestaña('Carrito');
@@ -82,8 +81,7 @@ test.each([false, true])('Pedidos muestra el ID recuperado incluso si falla la l
   expect(transporte).toHaveBeenCalledTimes(2);
   expect(pedidos.size).toBe(1);
   expect(saldo).toBe(7500);
-  expect(tree.root.findByType(PedidosScreen).props.pedidoConfirmado.pedido_id).toBe(501);
-  expect(tree.root.findAllByType(Text).flatMap(nodo => nodo.props.children).join('')).toContain('#501');
+  expect(tree.root.findAllByType(Text).flatMap(nodo => nodo.props.children).join('')).toContain('Pedido pagado');
   const guardado = await AsyncStorage.getItem('@coffeefast/intento-compra/comprador-app');
   if (fallaLimpieza) {
     expect(JSON.parse(guardado!).pendiente).toBe(true);

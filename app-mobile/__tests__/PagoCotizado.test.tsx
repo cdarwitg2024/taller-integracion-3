@@ -98,6 +98,19 @@ test.each([false, true])('D13: compra sin atribución y consulta en Pedidos (qui
     await pulsar('Quitar');
   }
   expect(textos()).toContain(importe(11000));
+  const fila = { id: idPedido, estado: 'pendiente', total: 11000,
+    qr_token: 'qr-persistido', codigo_retiro_diario: '842517',
+    codigo_pedido: `D13-${idPedido}`, creado_en: '2026-11-23T12:00:00Z',
+    detalles_pedido: [{ cantidad: 1, subtotal: 11000, precio_unitario: 11000 }] };
+  const canal = { on: jest.fn().mockReturnThis(), subscribe: jest.fn().mockReturnThis() };
+  Object.assign(supabase, { channel: () => canal, removeChannel: jest.fn() });
+  (supabase.from as jest.Mock).mockImplementation((tabla: string) => {
+    const consulta = { select: jest.fn().mockReturnThis(), eq: jest.fn().mockReturnThis(),
+      maybeSingle: async () => ({ data: { id: 17 }, error: null }),
+      order: async () => ({ data: [fila], error: null }) };
+    if (tabla === 'productos') return { select: () => ({ in: disponibilidad }) };
+    return consulta;
+  });
   transporte.mockResolvedValueOnce(json(201, {
     pedido_id: idPedido, estado: 'pagado', total_pagado: 11000, descuento_afiliado: 0,
   }));
@@ -110,24 +123,15 @@ test.each([false, true])('D13: compra sin atribución y consulta en Pedidos (qui
     franja_retiro: '12:00-12:15', total_aceptado: 11000,
   });
   expect(opciones.headers['Idempotency-Key']).toBeTruthy();
+  expect(Alert.alert).not.toHaveBeenCalled();
+  expect(textos()).toContain('Pedido pagado');
   expect(tree.root.findByType(CartScreen).props.cart).toHaveLength(0);
-  expect(Alert.alert).toHaveBeenCalledWith('Pago aprobado', `Total pagado: ${importe(11000)}.`);
-  const fila = { id: idPedido, estado: 'pendiente', total: 11000,
-    codigo_pedido: `D13-${idPedido}`, creado_en: '2026-11-23T12:00:00Z',
-    detalles_pedido: [{ cantidad: 1, subtotal: 11000, precio_unitario: 11000 }] };
-  const canal = { on: jest.fn().mockReturnThis(), subscribe: jest.fn().mockReturnThis() };
-  Object.assign(supabase, { channel: () => canal, removeChannel: jest.fn() });
-  (supabase.from as jest.Mock).mockImplementation(() => {
-    const consulta = { select: jest.fn().mockReturnThis(), eq: jest.fn().mockReturnThis(),
-      maybeSingle: async () => ({ data: { id: 17 }, error: null }),
-      order: async () => ({ data: [fila], error: null }) };
-    return consulta;
-  });
   await pestaña('Pedidos');
-  await pulsar('Ver mis pedidos');
+  expect(textos()).not.toContain('Pedido pagado');
   await act(async () => tree.root.findAllByType(TouchableOpacity)
     .find(n => n.props.accessibilityLabel?.startsWith('Ver pedido '))!.props.onPress());
   expect(textos()).toContain(`D13-${idPedido}`);
+  expect(textos()).toContain('842517');
   expect(textos()).toContain(`Total cobrado | ${importe(11000)}`);
   expect(textos()).toContain(`Descuento aplicado | ${importe(0)}`);
 });

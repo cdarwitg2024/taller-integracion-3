@@ -31,7 +31,7 @@ test('401 definitivo permite otra confirmación con sesión recuperada y clave n
   expect(segundo.body).toBe(primero.body);
   expect(disponibilidad).toHaveBeenCalledTimes(2);
   expect(tree.root.findByType(CartScreen).props.cart).toHaveLength(0);
-  expect(ultimoAviso()[0]).toBe('Pago aprobado');
+  expect(tree.root.findByType(CartScreen).props.pedidoPagado).toBe(true);
 });
 
 test('última unidad consumida con respuesta perdida: recuperar no consulta stock ni reenvía el pago', async () => {
@@ -98,7 +98,7 @@ test('si falla el marcador tras un pago confirmado, no limpia ni anuncia éxito 
     await act(async () => { await confirmar(); });
     expect(tree.root.findByType(CartScreen).props.cart).toHaveLength(1);
     expect(ultimoAviso()[0]).toBe('Revisar intento de compra');
-    expect((Alert.alert as jest.Mock).mock.calls.some(([titulo]) => titulo === 'Pago aprobado')).toBe(false);
+    expect(tree.root.findByType(CartScreen).props.pedidoPagado).toBe(false);
     await act(async () => { await confirmar(); });
     expect(transporte).toHaveBeenCalledTimes(1);
   } finally { guardar.mockImplementation(original); }
