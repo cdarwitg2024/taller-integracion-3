@@ -552,6 +552,7 @@ const PedidosScreen = ({
       <View
         testID="lista-pedidos"
         style={styles.contenido}
+        pointerEvents={detalleAbierto ? 'none' : 'auto'}
         importantForAccessibility={detalleAbierto ? 'no-hide-descendants' : 'auto'}
         accessibilityElementsHidden={detalleAbierto}
       >
@@ -659,6 +660,9 @@ const PedidosScreen = ({
                   <Text style={styles.confirmacionTitulo}>¡Pedido Confirmado!</Text>
                   <TouchableOpacity
                     style={styles.modalClose}
+                    accessibilityRole="button"
+                    accessibilityLabel="Cerrar confirmación"
+                    hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                     onPress={onConfirmacionVista}
                   >
                     <AppIcon name="close" style={styles.modalCloseText} />
@@ -761,6 +765,7 @@ const PedidosScreen = ({
                     style={styles.modalClose}
                     accessibilityRole="button"
                     accessibilityLabel="Cerrar detalle del pedido"
+                    hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                     ref={botonCerrar}
                     onPress={cerrarPedido}
                   >
@@ -922,6 +927,14 @@ const PedidosScreen = ({
                     )}
                   </View>
                 )}
+
+                <Button
+                  title="Cerrar detalle"
+                  variant="secondary"
+                  size="md"
+                  onPress={cerrarPedido}
+                  style={styles.cerrarDetalleBoton}
+                />
               </>
             )}
             </ScrollView>
@@ -1032,11 +1045,17 @@ const styles = StyleSheet.create({
   },
   detalleOverlay: {
     ...StyleSheet.absoluteFillObject,
-    zIndex: 1,
+    // Elevación explícita para que el detalle quede sobre las tarjetas del
+    // FlatList en Android y pueda recibir el toque del botón de cierre.
+    zIndex: 20,
+    elevation: 20,
   },
   modalCard: {
     maxHeight: '90%',
     borderRadius: 24,
+  },
+  cerrarDetalleBoton: {
+    marginTop: spacing.lg,
   },
   modalHeader: {
     flexDirection: 'row',
