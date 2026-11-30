@@ -1,3 +1,6 @@
+// simularCompra genera un pedido para la cafetería. getUltimosPedidos y getEstadisticas alimentan la
+// vista. avanzarPasoProceso actualiza la etapa simulada. reponerInventario y reponerProductoIndividual
+// restauran existencias para la siguiente ejecución.
 import path from 'path';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';

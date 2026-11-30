@@ -1,3 +1,12 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
+ * Implementación y ajustes conservados; el archivo puede tener aportes posteriores de otros integrantes.
+ * getRedirectBase: resuelve el retorno de recuperación; handleSend solicita el correo mediante resetPasswordForEmail.
+ * limpiarCodigo/handleVerifyCode: normaliza el código e invoca verifyOtp; handleReenviar repite la solicitud y handleUsarOtroCorreo reinicia el formulario.
+ * ForgotPasswordScreen: presenta solicitud, verificación y errores sin guardar la contraseña.
+ * Continúa: app-mobile/src/lib/supabase.ts::supabase.auth; App.tsx::AppContent y screens/ResetPasswordScreen.tsx::ResetPasswordScreen continúan al recuperar la sesión.
+ * Evidencia: 925b1c6, 7e5786f. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
 import React, { useState } from 'react';
 import {
   View,

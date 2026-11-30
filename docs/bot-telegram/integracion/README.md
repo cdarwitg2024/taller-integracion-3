@@ -316,3 +316,11 @@ LIMIT 10;
 
 * Si `error_msg` contiene `Couldn't connect to server`: Revisa que la URL use `host.docker.internal` y que el servidor de Python esté activo en el puerto 8000.
 * Si `status_code` es `200`: La petición fue entregada con éxito al bot.
+
+## Consulta de inventario desde Telegram
+
+El dueño envía /stock o /inventario. El [registro de comandos](../../../BotTelegramCoffeFaster/app/main.py) dirige ambos a cmd_stock_general en los [handlers](../../../BotTelegramCoffeFaster/app/bot/handlers.py). responder_stock_general pide al [repositorio](../../../BotTelegramCoffeFaster/app/infrastructure/database.py) los productos de la cafetería vinculada al chat y envía el inventario ordenado por stock.
+
+Aportes de Diego Vásquez San Martín · 641ffc6.
+
+Para una alerta automática, `POST /webhook/stock-alerta` entra por [recibir_alerta_stock](../../../BotTelegramCoffeFaster/app/api/routes.py). [procesar_alerta](../../../BotTelegramCoffeFaster/app/services/alert_service.py) registra la alerta real y llama a [enviar_alerta](../../../BotTelegramCoffeFaster/app/infrastructure/telegram_client.py). El cliente selecciona los destinatarios activos de la cafetería y devuelve el resultado de entrega en la respuesta HTTP.

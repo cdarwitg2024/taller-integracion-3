@@ -1,3 +1,16 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
+ * Implementación y ajustes conservados; el archivo puede tener aportes posteriores de otros integrantes.
+ * useDisponibilidadProductos: suscribe cambios de productos filtrados por cafetería, expone cambios/connected y libera el canal al salir o cambiar de alcance.
+ * Continúa: lib/supabase.ts::supabase.channel; screens/MenuScreen.js::MenuScreen consume cambios para actualizar su catálogo.
+ * Evidencia: 8726993, e18ecf3. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
+
+// CAM-306 · Funciones vigentes en este archivo.
+// - Absorbida de Ariel2200: `useDisponibilidadProductos` mantiene la suscripción Realtime a `productos` por cafetería.
+// - Aportes de Elias: bloque de reactivación que fuerza recarga aunque falte `payload.old` y propagación del `precio` al catálogo.
+// Flujo: Supabase `productos` → este hook → `MenuScreen` → `fetchProducts({ silent: true })`; `aplicarCambioProducto` solo se usa en pruebas.
+
 import { useEffect, useRef, useState } from 'react';
 import { supabase } from '../lib/supabase';
 

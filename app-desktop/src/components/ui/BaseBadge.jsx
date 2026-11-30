@@ -1,3 +1,10 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
+ * Cambios parciales de presentación S2; no define la máquina de estados del servidor.
+ * getEstadoConfig/BaseBadge: ajustes de colores, iconografía y rótulos de estado para las tarjetas; shouldForwardProp evita propagar props de estilo.
+ * Continúa: components/PedidoCard.jsx::PedidoCard lo utiliza; el flujo termina en la presentación del badge.
+ * Evidencia: f3aa692. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
 // ─── Componente base: Badge / Estado ────────────────────────────────────────
 // Normaliza chips de estado en todo el panel administrativo y en el KDS.
 //

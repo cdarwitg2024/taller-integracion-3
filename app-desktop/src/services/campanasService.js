@@ -1,6 +1,10 @@
+/* obtenerCampanaVigente consulta obtener_campana_vigente. confirmarCondiciones comprueba el acceso
+ * y envía la versión a confirmar_condiciones_campana para registrar la aceptación. */
 import { supabase } from './supabase';
 import { usuarios } from './usuarios';
 import { campanaAceptada } from '../utils/condicionesCampana';
+
+const camposCampana = 'id, cafeteria_id, nombre, descripcion, estado, version_condiciones, tasa_descuento, tasa_descuento_oferta, tasa_comision, vigencia_desde, vigencia_hasta, confirmada_por_dueno, fecha_confirmacion, usuario_confirma_id, version_confirmada, creado_en, actualizado_en';
 
 async function autorizar(cafeteriaId) {
   if (cafeteriaId === null || cafeteriaId === undefined || cafeteriaId === '') {
@@ -24,23 +28,12 @@ async function autorizar(cafeteriaId) {
   return idNum;
 }
 
-function comprobarError(error, recurso = 'El esquema de campañas') {
+function comprobarError(error) {
   if (!error) return;
   if (['PGRST205', '42P01'].includes(error.code)) {
-    throw new Error(`${recurso} no está disponible en la base de datos.`);
+    throw new Error('El esquema de campañas no está disponible en la base de datos.');
   }
   throw new Error(error.message || 'Error de comunicación con Supabase.');
-}
-
-async function listarCampanasAutorizadas(cafeteriaId) {
-  const { data, error } = await supabase
-    .from('campanas')
-    .select('id, cafeteria_id, nombre, descripcion, estado, version_condiciones, tasa_descuento, tasa_comision, vigencia_desde, vigencia_hasta, confirmada_por_dueno, fecha_confirmacion, usuario_confirma_id, version_confirmada, creado_en, actualizado_en')
-    .eq('cafeteria_id', cafeteriaId)
-    .order('creado_en', { ascending: false });
-
-  comprobarError(error);
-  return data || [];
 }
 
 export const campanasService = {
@@ -62,44 +55,19 @@ export const campanasService = {
    */
   async listar(cafeteriaId) {
     const id = await autorizar(cafeteriaId);
-    return listarCampanasAutorizadas(id);
-  },
 
-  /**
-   * Carga el convenio vigente, las propuestas y el historial de comisiones V04.
-   * Las comisiones se leen de sus importes y tasas capturados, no de la campaña actual.
-   */
-  async obtenerPanelConvenios(cafeteriaId) {
-    const id = await autorizar(cafeteriaId);
-    const [campanas, vigente] = await Promise.all([
-      listarCampanasAutorizadas(id),
-      supabase.rpc('obtener_campana_vigente', { p_cafeteria_id: id }).maybeSingle(),
-    ]);
-
-    comprobarError(vigente.error);
-    const campanaIds = campanas.map(campana => campana.id);
-    if (!campanaIds.length) {
-      return { campanaVigente: vigente.data || null, campanas, movimientos: [], errorMovimientos: '' };
-    }
-
-    const { data, error } = await supabase
-      .from('movimientos_comision')
-      .select('id, pedido_id, tipo, estado, base_calculo_clp, tasa_comision, monto_clp, creado_en, afiliacion:solicitudes_afiliacion!inner(campana_id)')
-      .in('afiliacion.campana_id', campanaIds)
+    const consultar = (campos) => supabase
+      .from('campanas')
+      .select(campos)
+      .eq('cafeteria_id', id)
       .order('creado_en', { ascending: false });
-
-    if (error) {
-      return {
-        campanaVigente: vigente.data || null,
-        campanas,
-        movimientos: [],
-        errorMovimientos: ['PGRST205', '42P01'].includes(error.code)
-          ? 'El historial de comisiones V04 no está disponible en la base de datos.'
-          : error.message || 'No se pudo cargar el historial de comisiones.',
-      };
+    let { data, error } = await consultar(`${camposCampana}, usos_maximos_por_comprador, tope_comision_clp`);
+    if (error?.code === '42703' && /\b(usos_maximos_por_comprador|tope_comision_clp)\b/.test(error.message)) {
+      ({ data, error } = await consultar(camposCampana));
     }
 
-    return { campanaVigente: vigente.data || null, campanas, movimientos: data || [], errorMovimientos: '' };
+    comprobarError(error);
+    return data || [];
   },
 
   /**

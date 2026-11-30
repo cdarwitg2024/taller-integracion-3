@@ -1,52 +1,61 @@
-import { useEffect, useState } from 'react';
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
+ * Cambios parciales S2 en formato/presentación; no se atribuye el parseo posterior completo de fechas.
+ * formatTimeAgo: formato inicial de tiempo transcurrido, ampliado posteriormente por otro integrante; TimeAgo mantiene el texto mediante un intervalo que se libera al desmontar.
+ * Continúa: components/PedidoCard.jsx::PedidoCard consume TimeAgo; el contador termina en el Typography local y no altera pedidos.
+ * Evidencia: f3aa692. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
+// TimeAgo toma el instante inicial con parseInicio y muestra el tiempo transcurrido calculado por
+// formatTimeAgo.
+import { useEffect, useMemo, useState } from 'react';
 import { Typography } from '@mui/material';
 import { parsearFecha } from '../utils/dateUtils';
 import { COLORS } from '../design/tokens';
 
 function parseInicio(pedido) {
-  if (pedido.creado_en) {
-    const fecha = parsearFecha(pedido.creado_en);
-    if (fecha) return fecha.getTime();
-  }
-  if (pedido.hora) {
-    const hoy = new Date();
-    const partes = pedido.hora.match(/(\d{1,2}):(\d{2})\s*(AM|PM)?/i);
-    if (partes) {
-      let h = Number(partes[1]);
-      const m = Number(partes[2]);
-      const ampm = (partes[3] || '').toUpperCase();
-      if (ampm === 'PM' && h < 12) h += 12;
-      if (ampm === 'AM' && h === 12) h = 0;
-      const candidata = new Date(hoy);
-      candidata.setHours(h, m, 0, 0);
-      if (candidata.getTime() <= Date.now()) return candidata.getTime();
-    }
-  }
-  return Date.now();
+  const fecha = parsearFecha(pedido.creado_en);
+  if (fecha) return fecha.getTime();
+
+  const partes = typeof pedido.hora === 'string'
+    ? pedido.hora.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)?$/i)
+    : null;
+  if (!partes) return null;
+
+  let hora = Number(partes[1]);
+  const minutos = Number(partes[2]);
+  const ampm = (partes[3] || '').toUpperCase();
+  if (minutos > 59 || (ampm ? hora < 1 || hora > 12 : hora > 23)) return null;
+  if (ampm === 'PM' && hora < 12) hora += 12;
+  if (ampm === 'AM' && hora === 12) hora = 0;
+
+  const candidata = new Date();
+  candidata.setHours(hora, minutos, 0, 0);
+  return candidata.getTime() <= Date.now() ? candidata.getTime() : null;
 }
 
-/**
- * Tiempo transcurrido desde que entró el pedido.
- * Formato compacto para la tarjeta del KDS:
- *   - menos de 1 hora → "MM:SS"
- *   - 1 hora o más    → "H:MM h"
- */
-function formatTimeAgo(inicio) {
-  const segundos = Math.max(0, Math.floor((Date.now() - inicio) / 1000));
+// Duración desde que entró el pedido, con unidades explícitas para el KDS.
+function formatTimeAgo(inicio, ahora) {
+  const segundos = Math.max(0, Math.floor((ahora - inicio) / 1000));
   const horas = Math.floor(segundos / 3600);
   const minutos = Math.floor((segundos % 3600) / 60);
   const resto = segundos % 60;
 
-  if (horas > 0) return `${horas}:${String(minutos).padStart(2, '0')} h`;
-  return `${String(minutos).padStart(2, '0')}:${String(resto).padStart(2, '0')}`;
+  if (horas > 0) return `${horas} h ${minutos} min`;
+  if (minutos > 0) return `${minutos} min ${resto} s`;
+  return `${resto} s`;
 }
 
 function TimeAgo({ pedido, sx }) {
-  const [inicio] = useState(() => parseInicio(pedido));
-  const [texto, setTexto] = useState(() => formatTimeAgo(inicio));
+  const inicio = useMemo(
+    () => parseInicio(pedido),
+    [pedido.creado_en, pedido.hora],
+  );
+  const [ahora, setAhora] = useState(Date.now);
 
   useEffect(() => {
-    const interval = setInterval(() => setTexto(formatTimeAgo(inicio)), 1000);
+    if (inicio === null) return;
+    setAhora(Date.now());
+    const interval = setInterval(() => setAhora(Date.now()), 1000);
     return () => clearInterval(interval);
   }, [inicio]);
 
@@ -60,7 +69,7 @@ function TimeAgo({ pedido, sx }) {
         ...sx,
       }}
     >
-      ⏱️ {texto}
+      ⏱️ {inicio === null ? 'Sin fecha' : formatTimeAgo(inicio, ahora)}
     </Typography>
   );
 }

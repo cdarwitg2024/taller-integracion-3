@@ -1,4 +1,11 @@
 /**
+ * CAM-306 · Aportes de Elias Caranza (ecaranza2024) vigentes en este archivo.
+ * - `aplicarCambioProducto`: aplica un cambio Realtime de stock, precio o activo sin recargar el catálogo; hoy solo se usa en pruebas.
+ * - `productoPorId`: localiza el producto afectado dentro de la lista en memoria.
+ * Flujo: `productoPorId` alimenta el detalle en `MenuScreen.js`; `aplicarCambioProducto` quedó sin llamador en producción.
+ */
+
+/**
  * Aplica un cambio de Realtime (`useDisponibilidadProductos`) a la lista de
  * productos que muestra el menú, sin volver a traer todo el catálogo.
  *

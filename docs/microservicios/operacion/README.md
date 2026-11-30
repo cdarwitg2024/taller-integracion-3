@@ -4,7 +4,7 @@
 
 `ms-cafeterias`, `ms-menus`, `ms-pedidos` y `shared` usan JavaScript con CommonJS (`require` y `module.exports`) sobre Node.js 22. Los servicios HTTP usan Express. Su código ejecutable en `src/` se escribe en archivos `.js` y se ejecuta directamente con Node. CI revisa las extensiones del código fuente y valida su sintaxis.
 
-Se adopta el lenguaje que comparten los tres servicios. Esto mantiene los mismos puntos de entrada, el paquete compartido y las imágenes Docker sin introducir una etapa de compilación. El estándar se aplica a estos microservicios y a `shared`. Las aplicaciones cliente y las funciones de Supabase tienen sus propios entornos.
+El estándar conserva los puntos de entrada, el paquete compartido y las imágenes Docker sin introducir una etapa de compilación. Las aplicaciones cliente y las funciones de Supabase tienen sus propios entornos.
 
 Revisado el 11 de noviembre de 2026. Las apps utilizan el gateway para las operaciones de pedidos. La activación de compra y cancelación con stock en Cloud se registró el 1 de noviembre. Ver [estado funcional](../../estado-actual.md) y [procedimiento de entrega por digest](../../calidad/ci-cd/CI-CD.md).
 
@@ -17,12 +17,12 @@ en Docker contra el Supabase local del host.
   apps ────────────▶│   gateway    │  nginx, puerto 8080
                     └──────┬───────┘
                            │  rutea por prefijo
-         ┌─────────────────┼─────────────────┐
-         ▼                 ▼                 ▼
- ┌───────────────┐  ┌─────────────┐  ┌───────────────┐
- │ ms-cafeterias │  │  ms-menus   │  │  ms-pedidos   │
- │    :3002      │  │    :3003    │  │     :3005     │
- └───────┬───────┘  └──────┬──────┘  └───────┬───────┘
+         ┌─────────────────┼─────────────────┬─────────────────┐
+         ▼                 ▼                 ▼                 ▼
+ ┌───────────────┐  ┌─────────────┐  ┌───────────────┐  ┌───────────────┐
+ │ ms-cafeterias │  │  ms-menus   │  │  ms-pedidos   │  │ backend-node  │
+ │    :3002      │  │    :3003    │  │     :3005     │  │     :3000     │
+ └───────┬───────┘  └──────┬──────┘  └───────┬───────┘  └───────┬───────┘
          │                 │  POST /api/menus/precios
          │                 │  (solo desde la red interna)
          └─────────────────┴─────────────────┘
@@ -31,6 +31,28 @@ en Docker contra el Supabase local del host.
 ```
 
 ## Levantar
+
+`backend-node` es el destino actual de `/api/afiliados`. Usa Express y Node.js
+22, y conserva las RPC/RLS de Supabase con el JWT del usuario. Para probar su
+arranque, ejecuta desde `Microservices`:
+
+```bash
+docker compose up --build -d backend-node
+curl http://127.0.0.1:3000/health
+```
+
+Compose inicia `backend-node` como dependencia del gateway, que le reenvía
+`/api/afiliados`. El puerto local de depuración se configura con
+`BACKEND_NODE_PORT`. Configura `SUPABASE_URL` y
+`SUPABASE_PUBLISHABLE_KEY` para las rutas autenticadas. Si el gateway ya estaba
+en ejecución, reinícialo después de levantar `backend-node` para que Nginx lea
+la configuración actualizada.
+
+Compose y Kubernetes versionan `backend-node` como destino de afiliados.
+Consulta el [procedimiento de despliegue](../../kubernetes/operacion/DESPLIEGUE.md)
+para activar la configuración del clúster. En el clúster consultado el corte
+sigue pendiente: [estado actual de Kubernetes](../../kubernetes/estado-actual.md)
+registra la ruta activa a `ms-afiliados:3006`.
 
 ```bash
 cd Microservices
@@ -102,6 +124,16 @@ Públicas, por el gateway:
 | GET | `/api/pedidos/:id` | ms-pedidos |
 | PATCH | `/api/pedidos/:id/estado` | ms-pedidos |
 | POST | `/api/pedidos/validar-qr` | ms-pedidos |
+| GET | `/api/afiliados/cafeterias/:cafeteriaId/campanas` | backend-node (sesión estudiante) |
+| GET | `/api/afiliados/cafeterias/:cafeteriaId/campanas/administracion` | backend-node (sesión dueño) |
+| POST | `/api/afiliados/cafeterias/:cafeteriaId/campanas` | backend-node |
+| PATCH | `/api/afiliados/cafeterias/:cafeteriaId/campanas/:campanaId` | backend-node |
+| POST / GET | `/api/afiliados/cafeterias/:cafeteriaId/campanas/:campanaId/solicitudes` | backend-node: crear como estudiante y listar como dueño |
+| PATCH | `/api/afiliados/cafeterias/:cafeteriaId/campanas/:campanaId/solicitudes/:solicitudId` | backend-node: resolver como dueño |
+| GET | `/api/afiliados/mi-perfil` | backend-node: afiliaciones propias con `creado_en` |
+| GET | `/api/afiliados/saldo` | backend-node: saldo V12 del estudiante |
+| POST | `/api/afiliados/retiros` | backend-node: retiro simulado o traspaso a Wallet |
+| POST | `/api/afiliados/cotizaciones` | backend-node: cotización C07 con `HABILITAR_CONFIRMACION_AFILIADA` |
 | GET | `/gateway/health` | nginx (estático) |
 
 Internas, **fuera** del gateway a propósito:
@@ -125,7 +157,7 @@ otro contenedor de la red.
 ## Reglas que sigue cada servicio
 
 - **Un solo recurso.** `ms-cafeterias` expone cafeterias; `ms-menus`, productos;
-  `ms-pedidos`, pedidos. Cualquier otra ruta responde 404.
+  `ms-pedidos`, pedidos, y `backend-node`, afiliaciones. El gateway conserva las rutas públicas del resto de servicios.
 - **Sin mocks.** Si Supabase falla, la respuesta es `503` y no hay `data`. Un
   mock en el path esconde la base caída y le devuelve al cliente datos que no
   existen.
@@ -171,3 +203,15 @@ upstream como `/1`. Sin barra, el URI viaja intacto.
 gana el más corto, así que `location /api/menus` se comería
 `/api/menus/precios`. Por eso la regla de bloqueo usa un ancla de fin de palabra
 (`~ ^/api/menus/precios/?$`) y está declarada antes.
+
+## Administración de campañas de afiliados
+
+Para habilitar las solicitudes y decisiones de C05, aplicar las dependencias SQL de V04, V05 y C04 y luego [el SQL de C05](../../../database/fixes/exponer_solicitudes_afiliacion.sql). Las rutas usan el JWT de la sesión y delegan a V05 las decisiones y el estado del código. Después de C05, aplica [el SQL de fecha](../../../database/fixes/exponer_fecha_solicitudes_afiliacion.sql) para que `mi-perfil` incluya `creado_en`. Sin esa migración el perfil sigue respondiendo, pero la app ordena por ID como respaldo. [Prueba local de C05](../validacion/C05-solicitudes-afiliacion.md).
+
+`backend-node` expone el alta, la edición, el listado administrativo y los cambios de estado del [contrato C02](../../contratos-integracion-afiliados.md) en `/api/afiliados`. El dueño se identifica con su JWT: las RPC `administrar_campana_afiliados` y `listar_campanas_afiliados` usan `public.dueno_campana_id(p_cafeteria_id)`, la función de identidad de V05 que exige usuario y rol activos, y limitan la fila o el listado por cafetería. Los porcentajes y la vigencia quedan fijos desde el inicio; pausar y reanudar conserva condiciones, versión y aceptación.
+
+La migración [administrar_campanas_afiliados.sql](../../../database/fixes/administrar_campanas_afiliados.sql) requiere el esquema V05, incluida la tabla `public.campanas` y la función `public.dueno_campana_id(bigint)`. Agrega la columna nullable `tasa_descuento_oferta` y extiende el control de versiones de condiciones para incluirla. La evidencia de solicitudes, códigos HTTP y cálculo SQL está en [S3-T3 · Administración de campañas de afiliados](../validacion/S3-T3-administracion-campanas-afiliados.md).
+
+## Consulta de campañas vigentes para estudiantes
+
+`GET /api/afiliados/cafeterias/:cafeteriaId/campanas` valida la sesión y llama con su JWT a `listar_oportunidades_campana(p_cafeteria_id)`. Requiere las migraciones `0023` y `0024` del repositorio de BD. La RPC comprueba estudiante activo y filtra cafetería activa, estado `activa` e inicio <= hora de consulta < fin. Devuelve `{"campanas":[]}` cuando no encuentra oportunidades; una RPC ausente o fallida devuelve `503`. No admite parámetros de consulta. El contrato y la evidencia están en [C04](../validacion/S3-T4-consulta-campanas-vigentes.md).

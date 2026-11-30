@@ -1,4 +1,11 @@
-import { useState, useEffect, useCallback } from 'react';
+// CAM-306 · Aportes de Elias Caranza (ecaranza2024) vigentes en este archivo.
+// - `LogsValidacion`: consulta `logs_validacion_qr`, colorea el resultado por tipo, recarga y muestra errores de acceso.
+// Flujo: `app.jsx` → `/dueno/logs` → `LogsValidacion` → `services/logs_validacion_qr.js:getAll` → Supabase `logs_validacion_qr` → tabla en este archivo.
+
+// LogsValidacion carga los registros mediante ../../services/logs_validacion_qr.js (getAll) y presenta
+// su resultado en la pantalla.
+import { useState, useEffect } from 'react';
+
 import {
   Box,
   Paper,
@@ -19,7 +26,12 @@ import {
 import RefreshIcon from '@mui/icons-material/Refresh';
 
 import logsValidacionQr from '../../services/logs_validacion_qr';
-import { formatearHora } from '../../utils/dateUtils';
+import { parsearFecha } from '../../utils/dateUtils';
+
+const metodoLabel = { qr: 'QR', token: 'Token' };
+const formatoFecha = new Intl.DateTimeFormat('es-CL', {
+  timeZone: 'America/Santiago', dateStyle: 'short', timeStyle: 'short',
+});
 
 const resultadoColor = {
   entregado: '#2E7D32',
@@ -32,30 +44,44 @@ function LogsValidacion() {
   const [logs, setLogs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-
-  const cargarLogs = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const datos = await logsValidacionQr.getAll();
-      setLogs(datos || []);
-    } catch (err) {
-      console.error('Error cargando logs de validación:', err);
-      setError(
-        'Sin conexión con la base de datos Supabase. Verifique que el servicio de base de datos se encuentre iniciado.'
-      );
-      setLogs([]);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const [recarga, setRecarga] = useState(0);
 
   useEffect(() => {
+    let activa = true;
+    let siguiente;
+    async function cargarLogs() {
+      try {
+        const datos = await logsValidacionQr.getAll();
+        if (!activa) return;
+        setLogs(datos);
+        setError(null);
+      } catch (err) {
+        if (!activa) return;
+        console.error('Error cargando logs de validación:', err);
+        setError('No se pudieron cargar los registros de validación.');
+      } finally {
+        if (activa) {
+          setLoading(false);
+          siguiente = setTimeout(cargarLogs, 10000);
+        }
+      }
+    }
     cargarLogs();
-  }, [cargarLogs]);
+    return () => {
+      activa = false;
+      clearTimeout(siguiente);
+    };
+  }, [recarga]);
 
   return (
     <Box>
+      <Stack direction="row" justifyContent="flex-end" sx={{ mb: 1 }}>
+        <Tooltip title="Actualizar registros">
+          <IconButton aria-label="Actualizar registros" onClick={() => setRecarga(n => n + 1)}>
+            <RefreshIcon />
+          </IconButton>
+        </Tooltip>
+      </Stack>
       {error && (
         <Alert severity="error" sx={{ mb: 2 }}>
           {error}
@@ -66,7 +92,7 @@ function LogsValidacion() {
         <Box sx={{ display: 'flex', justifyContent: 'center', py: 6 }}>
           <CircularProgress />
         </Box>
-      ) : logs.length === 0 ? (
+      ) : error && logs.length === 0 ? null : logs.length === 0 ? (
         <Paper elevation={3} sx={{ borderRadius: 3, p: 4, textAlign: 'center', color: '#8C7A6F' }}>
           <Typography fontWeight={700}>Aún no hay validaciones registradas.</Typography>
           <Typography variant="body2" sx={{ mt: 0.5 }}>
@@ -80,7 +106,7 @@ function LogsValidacion() {
               <TableRow sx={{ backgroundColor: '#F2ECE7' }}>
                 <TableCell sx={{ fontWeight: 800, color: '#4A3B32' }}>Fecha</TableCell>
                 <TableCell sx={{ fontWeight: 800, color: '#4A3B32' }}>Pedido</TableCell>
-                <TableCell sx={{ fontWeight: 800, color: '#4A3B32' }}>Token / QR</TableCell>
+                <TableCell sx={{ fontWeight: 800, color: '#4A3B32' }}>Método</TableCell>
                 <TableCell sx={{ fontWeight: 800, color: '#4A3B32' }}>Usuario / Empleado</TableCell>
                 <TableCell sx={{ fontWeight: 800, color: '#4A3B32' }}>Resultado</TableCell>
                 <TableCell sx={{ fontWeight: 800, color: '#4A3B32' }}>Detalle / Motivo</TableCell>
@@ -93,22 +119,19 @@ function LogsValidacion() {
                   ? `${userObj.nombre || ''} ${userObj.apellido || ''}`.trim() || userObj.nombre
                   : null;
                 const usuario = nombreCompleto || (log.usuario_id ? `Usuario #${log.usuario_id}` : '—');
-                const fechaRaw = log.validado_en || log.creado_en;
-                const fechaStr = fechaRaw ? formatearHora(new Date(fechaRaw)) : '—';
-                const tokenStr = log.qr_token_leido || log.qr_token || '—';
+                const fecha = parsearFecha(log.validado_en);
+                const fechaStr = fecha ? formatoFecha.format(fecha) : '—';
                 const resultadoStr = String(log.resultado || '—').toLowerCase();
                 const esExito = resultadoStr === 'entregado' || resultadoStr === 'aprobado';
-                const detalleStr = log.motivo_rechazo || log.detalle || (esExito ? 'Entrega validada' : '—');
+                const detalleStr = log.detalle || (esExito ? 'Entrega validada' : '—');
 
                 return (
                   <TableRow key={log.id} hover>
                     <TableCell sx={{ whiteSpace: 'nowrap' }}>
                       {fechaStr}
                     </TableCell>
-                    <TableCell>#{log.pedido_id ?? log.pedidos?.id ?? '—'}</TableCell>
-                    <TableCell sx={{ fontFamily: 'monospace', maxWidth: 180, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                      {tokenStr}
-                    </TableCell>
+                    <TableCell>{log.pedido_id == null ? '—' : `#${log.pedido_id}`}</TableCell>
+                    <TableCell>{metodoLabel[log.metodo] ?? 'Sin registrar'}</TableCell>
                     <TableCell>{usuario}</TableCell>
                     <TableCell>
                       <Chip

@@ -1,3 +1,7 @@
+// CAM-306 · Aportes de Elias Caranza (ecaranza2024) vigentes en este archivo.
+// - `StockEmpleado`: busca productos por cafetería, muestra alertas y registra solicitudes de reposición reutilizando el diálogo de stock.
+// Flujo: `app.jsx` → ruta `/empleado/stock` → `StockEmpleado` → `services/productos.js:getAll` para listar y `services/solicitudes_stock.js` para registrar reposiciones; termina en esta pantalla.
+
 import { useState, useEffect, useMemo } from 'react';
 import {
   Box,

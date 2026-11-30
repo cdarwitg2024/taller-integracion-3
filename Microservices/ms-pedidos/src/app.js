@@ -1,3 +1,10 @@
+/**
+ * Aplicación Express de ms-pedidos.
+ *
+ * Monta los recursos de pedidos y centraliza la respuesta 404 y
+ * el manejo de errores HTTP del servicio.
+ */
+
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');

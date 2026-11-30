@@ -1,3 +1,7 @@
+// CAM-306 · Aportes de Elias Caranza (ecaranza2024) vigentes en este archivo.
+// - `numeroHasta99`, `agruparEnParejas`, `codigoEnPalabras`: leen el código de retiro como número, de dos en dos, en español.
+// Flujo: `supabase/functions/voz-pedido/index.ts:armarFrase` → `codigoEnPalabras` → frase hablada; espejo de `app-desktop/src/services/vozNumeros.js`.
+
 // ============================================================
 // T16 · Edge Function: voz-pedido
 // numeros.ts

@@ -1,3 +1,6 @@
+// D16 · Recorrido vigente
+// CartItem muestra el subtotal de la línea y comunica los cambios de cantidad o retiro por callbacks a src/screens/CartScreen.js.
+
 import React, { useState } from 'react';
 import {
   View,
@@ -13,6 +16,7 @@ const CartItem = ({
   onIncrease,
   onDecrease,
   onRemove,
+  disabled = false,
 }) => {
   const [showDeleteModal, setShowDeleteModal] = useState(false);
 
@@ -57,7 +61,7 @@ const CartItem = ({
                 isMinimumQuantity && styles.quantityButtonDisabled,
               ]}
               onPress={() => onDecrease(item.id)}
-              disabled={isMinimumQuantity}
+              disabled={isMinimumQuantity || disabled}
             >
               <Text
                 style={[
@@ -77,6 +81,7 @@ const CartItem = ({
             <TouchableOpacity
               style={styles.quantityButton}
               onPress={() => onIncrease(item.id)}
+              disabled={disabled}
             >
               <Text style={styles.quantityButtonText}>
                 +
@@ -87,6 +92,7 @@ const CartItem = ({
           <TouchableOpacity
             style={styles.removeButton}
             onPress={() => setShowDeleteModal(true)}
+            disabled={disabled}
           >
             <Text style={styles.removeButtonText}>
               Eliminar

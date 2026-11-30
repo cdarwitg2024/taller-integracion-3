@@ -1,3 +1,13 @@
+// procesarImagenSubida e iniciarCamara leen la imagen o el vídeo. validar llama a
+// ../services/backendApi.js (validarQr). reproducirSonidoExito y reproducirSonidoRechazo distinguen los
+// resultados en el lector.
+/* iniciarCamara prepara el lector. validar envía la credencial con backendApi.validarQr a POST
+ * /api/pedidos/validar-qr y presenta el resultado con feedback visual y sonoro. */
+
+// CAM-306 · Funciones vigentes en este archivo.
+// - Absorbidas de Diego Vasquez: `reproducirSonidoExito`, `reproducirSonidoRechazo`, `ejecutarVibracion`, `EscanearQrDialog`; gestionan cámara o subida de imagen y muestran el resultado de la validación.
+// Flujo: `pages/empleado/Comandas.jsx` → `KdsTopBar.jsx` → `EscanearQrDialog` → `services/backendApi.js:validarQr` → `pages/dueno/LogsValidacion.jsx`.
+
 import { useEffect, useRef, useState, useCallback } from 'react';
 import {
   Alert,
@@ -27,7 +37,7 @@ import RefreshIcon from '@mui/icons-material/Refresh';
 import jsQR from 'jsqr';
 
 import backendApi from '../services/backendApi';
-import pedidosService, { normalizarTokenQR } from '../services/pedidosService';
+import { normalizarTokenQR } from '../services/pedidosService';
 
 const FALLOS_DE_CAMARA = new Set([
   'NotAllowedError',
@@ -125,6 +135,8 @@ function EscanearQrDialog({ open, cafeteriaId, usuarioId, onClose }) {
   const animFrameRef = useRef(null);
   const fileInputRef = useRef(null);
   const usuarioIdRef = useRef(usuarioId);
+  const cafeteriaIdRef = useRef(cafeteriaId);
+  const generacionRef = useRef(0);
   const resultadoRef = useRef(null);
 
   const [modo, setModo] = useState('qr'); // 'qr' | 'token'
@@ -136,8 +148,16 @@ function EscanearQrDialog({ open, cafeteriaId, usuarioId, onClose }) {
   const [intento, setIntento] = useState(0);
 
   useEffect(() => {
+    if (usuarioIdRef.current !== usuarioId || cafeteriaIdRef.current !== cafeteriaId) {
+      generacionRef.current += 1;
+      procesando.current = false;
+      ultimoToken.current = null;
+      setResultado(null);
+      setErrorConexion('');
+    }
     usuarioIdRef.current = usuarioId;
-  }, [usuarioId]);
+    cafeteriaIdRef.current = cafeteriaId;
+  }, [usuarioId, cafeteriaId]);
 
   useEffect(() => {
     resultadoRef.current = resultado;
@@ -165,6 +185,7 @@ function EscanearQrDialog({ open, cafeteriaId, usuarioId, onClose }) {
   }, []);
 
   const resetear = useCallback(() => {
+    generacionRef.current += 1;
     setResultado(null);
     setErrorConexion('');
     procesando.current = false;
@@ -190,12 +211,13 @@ function EscanearQrDialog({ open, cafeteriaId, usuarioId, onClose }) {
       procesando.current = false;
       ultimoToken.current = null;
     } else {
+      generacionRef.current += 1;
       detenerCamara();
     }
   }, [open, detenerCamara]);
 
   // Función principal de validación contra backend / Supabase
-  const validar = useCallback(async (tokenCrudo) => {
+  const validar = useCallback(async (tokenCrudo, metodo) => {
     if (!tokenCrudo || procesando.current) return;
 
     const textoLimpio = String(tokenCrudo).trim();
@@ -204,18 +226,17 @@ function EscanearQrDialog({ open, cafeteriaId, usuarioId, onClose }) {
     // Si ya mostró resultado para este mismo texto, evitar repetición continua
     if (ultimoToken.current === textoLimpio && resultadoRef.current) return;
 
+    const activacion = generacionRef.current;
     procesando.current = true;
     ultimoToken.current = textoLimpio;
     setErrorConexion('');
 
-    console.log('[KDS Escáner] Procesando lectura de QR:', textoLimpio);
 
     // Extraer token candidato
     const token = normalizarTokenQR(textoLimpio);
 
     // Si el QR leído no contiene ningún formato de credencial reconocido
     if (!token) {
-      console.warn('[KDS Escáner] QR sin formato de credencial válido:', textoLimpio);
       setResultado({
         valido: false,
         razon: 'Código QR no reconocido. No corresponde a un pedido de CoffeeFaster.',
@@ -227,38 +248,19 @@ function EscanearQrDialog({ open, cafeteriaId, usuarioId, onClose }) {
     }
 
     try {
-      let res = null;
-      let fuePorBackend = false;
+      // El servicio es la UNICA autoridad de entrega. El KDS no escribe en
+      // Supabase ni reinterpreta un rechazo: muestra lo que responde el
+      // contrato POST /api/pedidos/validar-qr con { qr_token }.
+      const res = await backendApi.validarQr(token, metodo);
 
-      try {
-        res = await backendApi.validarQr(token);
-        fuePorBackend = true;
-      } catch (backendErr) {
-        console.warn('[KDS Escáner] MS Comercio no disponible para validar QR, fallback a Supabase:', backendErr.message);
-        res = await pedidosService.validarQrEntrega(token, usuarioIdRef.current);
+      if (!res || typeof res.valido === 'undefined') {
+        throw new Error('El servicio de pedidos devolvió una respuesta inválida al validar la entrega.');
       }
 
-      // Si el MS Comercio rechazó (ej. no tenía el token en memoria), verificar en Supabase
-      if (
-        fuePorBackend &&
-        res &&
-        res.valido === false &&
-        !res.razon?.includes('ya fue entregado') &&
-        !res.razon?.includes('no está listo')
-      ) {
-        try {
-          const porSupabase = await pedidosService.validarQrEntrega(token, usuarioIdRef.current);
-          if (porSupabase && porSupabase.valido) {
-            console.warn('[KDS Escáner] MS Comercio rechazó la credencial, Supabase sí la aceptó:', res.razon);
-            res = porSupabase;
-          }
-        } catch {
-          // Mantener el rechazo del backend
-        }
-      }
+      if (generacionRef.current !== activacion) return;
 
       // Garantizar que siempre haya una razón explicativa si es rechazo
-      if (res && res.valido === false && !res.razon) {
+      if (res.valido === false && !res.razon) {
         res.razon = 'Código QR o Token no válido para entrega.';
       }
 
@@ -271,12 +273,13 @@ function EscanearQrDialog({ open, cafeteriaId, usuarioId, onClose }) {
         reproducirSonidoRechazo();
       }
     } catch (err) {
+      if (generacionRef.current !== activacion) return;
       console.error('[KDS Escáner] Error validando QR:', err);
       setResultado(null);
       setErrorConexion(err.message || 'Error de conexión: No se pudo contactar al servidor para validar el código.');
       reproducirSonidoRechazo();
     } finally {
-      procesando.current = false;
+      if (generacionRef.current === activacion) procesando.current = false;
     }
   }, []);
 
@@ -386,7 +389,7 @@ function EscanearQrDialog({ open, cafeteriaId, usuarioId, onClose }) {
                 const qr = jsQR(imgData.data, w, h, { inversionAttempts: 'attemptBoth' });
 
                 if (qr && qr.data && qr.data.trim()) {
-                  void validar(qr.data.trim());
+                  void validar(qr.data.trim(), 'qr');
                 }
               }
             }
@@ -415,6 +418,9 @@ function EscanearQrDialog({ open, cafeteriaId, usuarioId, onClose }) {
       detenerCamara();
     };
   }, [open, modo, resultado, intento, detenerCamara, validar]);
+
+  // Invalida los callbacks en vuelo cuando el KDS abandona el escáner.
+  useEffect(() => () => { generacionRef.current += 1; }, []);
 
   const reencenderCamara = () => {
     setErrorCamara('');
@@ -446,7 +452,7 @@ function EscanearQrDialog({ open, cafeteriaId, usuarioId, onClose }) {
           jsQR(imgData.data, w, h, { inversionAttempts: 'attemptBoth' });
 
         if (qr && qr.data && qr.data.trim()) {
-          void validar(qr.data.trim());
+          void validar(qr.data.trim(), 'qr');
         } else {
           setResultado({
             valido: false,
@@ -651,7 +657,7 @@ function EscanearQrDialog({ open, cafeteriaId, usuarioId, onClose }) {
                 value={tokenInput}
                 onChange={(e) => setTokenInput(e.target.value)}
                 onKeyDown={(e) => {
-                  if (e.key === 'Enter') void validar(tokenInput);
+                  if (e.key === 'Enter') void validar(tokenInput, 'token');
                 }}
                 slotProps={{
                   input: { startAdornment: <KeyIcon sx={{ color: 'rgba(255,255,255,0.6)', mr: 1 }} /> },
@@ -667,7 +673,7 @@ function EscanearQrDialog({ open, cafeteriaId, usuarioId, onClose }) {
                 size="large"
                 sx={{ minHeight: 48 }}
                 disabled={!tokenInput.trim() || procesando.current}
-                onClick={() => void validar(tokenInput)}
+                onClick={() => void validar(tokenInput, 'token')}
               >
                 Validar Token
               </Button>
@@ -712,7 +718,7 @@ function EscanearQrDialog({ open, cafeteriaId, usuarioId, onClose }) {
                     Pedido #{resultado.pedido.id}
                   </Typography>
                   <Typography variant="caption" sx={{ color: '#A5D6A7', display: 'block' }}>
-                    Estado actual: Entregado
+                    Estado actual: {resultado.pedido.estado === 'entregado' ? 'Entregado' : resultado.pedido.estado}
                   </Typography>
                   {resultado.pedido.usuarios?.nombre && (
                     <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.7)', display: 'block' }}>
@@ -817,7 +823,7 @@ function EscanearQrDialog({ open, cafeteriaId, usuarioId, onClose }) {
           <Typography variant="caption" sx={{ color: 'text.secondary' }}>
             {modo === 'qr'
               ? 'Apunta la cámara al código QR generado por la app móvil.'
-              : 'Acepta token del QR, código de contingencia o ID del pedido.'}
+              : 'Acepta el token del QR o el código de contingencia del pedido.'}
           </Typography>
           {modo === 'qr' && !resultado && (
             <Button

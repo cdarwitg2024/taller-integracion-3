@@ -1,4 +1,11 @@
 /**
+ * CAM-306 · Aportes de Elias Caranza (ecaranza2024) vigentes en este archivo.
+ * - `evaluarDisponibilidad`: compara el carrito con el producto actual y detecta cafetería distinta, baja o sin stock.
+ * - `mensajeProblemas`: convierte esos problemas en el texto mostrado al comprador.
+ * Flujo: `App.tsx` → `src/services/verificarDisponibilidadCheckout.ts` → `evaluarDisponibilidad`; devuelve los problemas a `App.tsx` sin mutar el carrito.
+ */
+
+/**
  * Revalidación no destructiva del carrito antes de pagar.
  *
  * Compara el carrito contra el estado actual de los productos en la base.

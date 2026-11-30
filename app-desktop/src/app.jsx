@@ -1,4 +1,26 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
+ * Autenticación/enrutamiento S2 y modificaciones conservadas; las rutas de campañas y el resto de módulos son compartidos.
+ * rolNormalizado/destinoPorRol: normalizan el rol y resuelven el panel de destino; ProtectedRoute impide abrir un panel de otro rol.
+ * App/syncSession: integración de sesión Supabase y perfil; handleLogin recibe el usuario autenticado sin selector manual de rol.
+ * Continúa: pages/auth/Login.jsx::Login -> services/usuarios.js::login/getPerfilSesion; pages/empleado/Comandas.jsx::Comandas o panel del dueño según destinoPorRol.
+ * Evidencia: ea8c194, 30b04ff, 841375d. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
+// AuthenticatedLayout sincroniza el perfil y ProtectedRoute controla el acceso a la vista solicitada. La
+// ruta de afiliados abre ./pages/dueno/Afiliados.jsx (Afiliados).
+
+// CAM-306 · Funciones vigentes en este archivo.
+// - Absorbidas: `AuthenticatedLayout` y `ProtectedRoute` (Diego Vasquez) construyen el layout y exigen rol; `App` (noseprogra) registra las rutas.
+// - Aportes de Elias: entradas `/dueno/logs`, `/empleado/stock` y `/dueno/afiliados/campanas/*`.
+// Flujo: sesión → rutas protegidas → cada página (`LogsValidacion`, `Stock`, `Campanas`).
+
 import { useState, useMemo, useEffect } from 'react';
+// D16 · Recorrido vigente
+// App declara las rutas del dueño y conecta Dashboard, Productos, ConfiguracionCafeteria,
+// Promociones y SolicitudesReposicion en pages/dueno/.
+// AuthenticatedLayout conecta la vista con el menú. buildDuenoHeader prepara el encabezado según la ruta. layouts/AppLayout.jsx (AppLayout)
+// monta el menú y presenta la página seleccionada.
+
 import { Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom';
 import { Box, CssBaseline } from '@mui/material';
 
@@ -12,11 +34,14 @@ import SmartToyOutlinedIcon from '@mui/icons-material/SmartToyOutlined';
 import LocalOfferOutlinedIcon from '@mui/icons-material/LocalOfferOutlined';
 import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
 import AssignmentTurnedInOutlinedIcon from '@mui/icons-material/AssignmentTurnedInOutlined';
+import GroupOutlinedIcon from '@mui/icons-material/GroupOutlined';
 
 import PageHeader from './components/dueno/PageHeader';
 import Promociones from './pages/dueno/Promociones';
 import ConfiguracionCafeteria from './pages/dueno/ConfiguracionCafeteria';
 import CondicionesCampana from './pages/dueno/CondicionesCampana';
+import Afiliados from './pages/dueno/Afiliados';
+import Campanas from './pages/dueno/Campanas';
 import Login from './pages/auth/Login';
 import AccesoNoAutorizado from './components/AccesoNoAutorizado';
 import Dashboard from './pages/dueno/Dashboard';
@@ -74,6 +99,12 @@ function AuthenticatedLayout({ currentUser, onLogout, role, children }) {
       path: '/dueno/promociones',
       label: 'Promociones',
       icon: <LocalOfferOutlinedIcon fontSize="small" />,
+    },
+    {
+      id: 'afiliados',
+      path: '/dueno/afiliados',
+      label: 'Afiliados',
+      icon: <GroupOutlinedIcon fontSize="small" />,
     },
     {
       id: 'configuracion',
@@ -153,6 +184,10 @@ function buildDuenoHeader(pathname) {
     '/dueno/configuracion': {
       title: 'Configuración de Cafetería',
       subtitle: 'Administra los datos generales de tu cafetería.',
+    },
+    '/dueno/afiliados': {
+      title: 'Afiliados',
+      subtitle: 'Campañas y solicitudes de afiliación de tu cafetería.',
     },
   };
 
@@ -437,6 +472,28 @@ function App() {
             <ProtectedRoute currentUser={currentUser} isAuthenticated={isAuthenticated} requiredRole="dueño">
               <AuthenticatedLayout currentUser={currentUser} onLogout={handleLogout} role="dueño">
                 <CondicionesCampana currentUser={currentUser} />
+              </AuthenticatedLayout>
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/dueno/afiliados"
+          element={
+            <ProtectedRoute currentUser={currentUser} isAuthenticated={isAuthenticated} requiredRole="dueño">
+              <AuthenticatedLayout currentUser={currentUser} onLogout={handleLogout} role="dueño">
+                <Afiliados currentUser={currentUser} />
+              </AuthenticatedLayout>
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/dueno/afiliados/campanas/*"
+          element={
+            <ProtectedRoute currentUser={currentUser} isAuthenticated={isAuthenticated} requiredRole="dueño">
+              <AuthenticatedLayout currentUser={currentUser} onLogout={handleLogout} role="dueño">
+                <Campanas currentUser={currentUser} />
               </AuthenticatedLayout>
             </ProtectedRoute>
           }

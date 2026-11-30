@@ -1,3 +1,7 @@
+// CAM-306 · Aportes de Elias Caranza (ecaranza2024) vigentes en este archivo.
+// - `pedidosMock`: catálogo en memoria de pedidos usado por las pruebas de `pedidos.service` del backend legacy.
+// Flujo: pruebas de `backend-node/tests` → este arreglo → `pedidos/pedidos.service.js`; termina en memoria, sin Supabase.
+
 const pedidosMock = [
   {
     id: '1',

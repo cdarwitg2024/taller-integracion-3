@@ -1,14 +1,27 @@
+// Dashboard conecta la cafetería activa con ../../services/cargadorDashboard.js
+// (crearCargadorDashboard). VistaDashboard presenta los indicadores, la carga y el reintento.
+
+// CAM-306 · Funciones vigentes en este archivo.
+// - Absorbidas: `Dashboard` (Diego777omg) crea el cargador con la cafetería de la sesión; `VistaDashboard` (Diego24Vas) muestra indicadores y monta `ResumenComisiones`.
+// Flujo: `app.jsx` → `Dashboard` → `services/cargadorDashboard.js:crearCargadorDashboard` → `services/resumenComisiones.js` → `components/dashboard/ResumenComisiones.jsx`.
+
 import { useState, useEffect, useRef } from 'react';
+// D16 · Recorrido vigente
+// Dashboard obtiene el contexto de la cafetería y activa services/cargadorDashboard.js (crearCargadorDashboard).
+// VistaDashboard diferencia carga, error y estado listo. Los indicadores se muestran a partir del estado de la consulta vigente.
+
 import { Box, Grid, Alert, Button, LinearProgress, Typography } from '@mui/material';
 
 import { supabase, isSupabaseConfigured } from '../../services/supabaseClient';
 import pedidosService from '../../services/pedidosService';
+import resumenComisiones from '../../services/resumenComisiones';
 import {
   crearCargadorDashboard,
   crearEstadoInicialDashboard,
   normalizarCafeteriaId,
 } from '../../services/cargadorDashboard';
 import KpiCards from '../../components/dashboard/KpiCards';
+import ResumenComisiones from '../../components/dashboard/ResumenComisiones';
 import SalesChart from '../../components/dashboard/SalesChart';
 import OrdersDistributionChart from '../../components/dashboard/OrdersDistributionChart';
 import TopProductsChart from '../../components/dashboard/TopProductsChart';
@@ -26,6 +39,7 @@ function Dashboard({ currentUser }) {
   if (!cargadorRef.current) {
     cargadorRef.current = crearCargadorDashboard({
       pedidosService,
+      resumenComisiones,
       onEstadoCambiado: (nuevoEstado) => setEstado(nuevoEstado),
     });
   }
@@ -94,8 +108,10 @@ export function VistaDashboard({ cafeteriaId, estado, onReintentar }) {
     pedidos,
     salesData,
     topProducts,
+    resumenComisiones: resumen,
     loading,
     dbError,
+    comisionesError,
     ultimaActualizacionExitosa,
   } = estadoVisible;
 
@@ -134,6 +150,20 @@ export function VistaDashboard({ cafeteriaId, estado, onReintentar }) {
         </Alert>
       )}
 
+      {!loading && !dbError && comisionesError && (
+        <Alert
+          severity="warning"
+          sx={{ mb: 3, borderRadius: '12px', fontWeight: 500 }}
+          action={
+            <Button color="inherit" size="small" onClick={onReintentar}>
+              Reintentar
+            </Button>
+          }
+        >
+          {comisionesError}
+        </Alert>
+      )}
+
       {!loading && !dbError && stats?.totalPedidos === 0 && (
         <Alert severity="info" sx={{ mb: 2 }}>
           No hay pedidos registrados para esta cafetería.
@@ -142,6 +172,9 @@ export function VistaDashboard({ cafeteriaId, estado, onReintentar }) {
       {!loading && !dbError && <>
       {/* 2. Tarjetas de Indicadores Principales (KPIs) */}
       <KpiCards stats={stats} />
+
+      {/* Resumen de ventas referidas y comisiones por estado (E11) */}
+      {resumen && <ResumenComisiones resumen={resumen} />}
 
       {/* 3. Gráficos de Ventas y Distribución */}
       <Grid container spacing={3} sx={{ width: '100%', mb: 4 }}>

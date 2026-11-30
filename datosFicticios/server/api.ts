@@ -1,3 +1,5 @@
+// POST /api/simular-compra invoca ./db.ts (simularCompra). Las rutas de reposición llaman a
+// reponerInventario o reponerProductoIndividual y devuelven el resultado a la interfaz.
 import express from 'express';
 import type { Request, Response } from 'express';
 import cors from 'cors';

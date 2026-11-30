@@ -1,4 +1,19 @@
-import { useState, useEffect } from 'react';
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
+ * Cambio parcial S2-T6; impresión, descarga, seguridad y demás lógica del diálogo pertenecen a otros aportes.
+ * DetallePedidoDialog: aporte al bloque de franja/hora/estimado de retiro y al icono de tiempo.
+ * Continúa: utils/dateUtils.js::origenRetiroPedido resuelve el rótulo; la presentación termina en el diálogo.
+ * Evidencia: 172efea, 0003952. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
+// handleImprimirComanda y handleImprimirBoleta envían el pedido a ../services/impresionService.js
+// (imprimirComanda e imprimirBoleta). handleDescargarBoleta solicita el PDF a
+// ../services/boletaPdfService.jsx (generarBoletaBlob) y lo entrega a guardarArchivoConUbicacion.
+
+// CAM-306 · Aportes de Elias Caranza (ecaranza2024) vigentes en este archivo.
+// - `DetallePedidoDialog`: muestra productos, estado y acciones del pedido seleccionado y delega el cambio de estado.
+// Flujo: `pages/empleado/Comandas.jsx` → `DetallePedidoDialog` → `onChangeEstado` → `services/pedidosService.js:updateEstado`.
+
+import { useState, useEffect, useRef } from 'react';
 import {
   Alert,
   Box,
@@ -21,6 +36,7 @@ import {
 } from '@mui/material';
 
 import CloseIcon from '@mui/icons-material/Close';
+import TimeAgo from './TimeAgo';
 import PrintIcon from '@mui/icons-material/Print';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import CheckIcon from '@mui/icons-material/Check';
@@ -41,9 +57,18 @@ function DetallePedidoDialog({ pedido, onClose, onChangeEstado }) {
   const [imprimiendo, setImprimiendo] = useState(false);
   const [estadoImpresion, setEstadoImpresion] = useState({ veces: 0, esReimpresion: false });
   const [snackbar, setSnackbar] = useState({ open: false, mensaje: '', severity: 'info' });
+  const vigenteRef = useRef(0);
+  const claveRef = useRef(null);
 
   const pedidoActual = pedidoDetallado || pedido;
   const pedidoId = pedidoActual?.rawId ?? pedidoActual?.id;
+  // Cambiar de pedido invalida las respuestas pendientes; un UPDATE del mismo pedido no.
+  const clavePedido = pedido ? String(pedido.rawId ?? pedido.id) : null;
+  if (claveRef.current !== clavePedido) {
+    claveRef.current = clavePedido;
+    vigenteRef.current += 1;
+  }
+  const generacion = vigenteRef.current;
 
   useEffect(() => {
     setPedidoDetallado(pedido);
@@ -59,6 +84,7 @@ function DetallePedidoDialog({ pedido, onClose, onChangeEstado }) {
     if (!pedido.productos || pedido.productos.length === 0) {
       pedidosService.getById(id)
         .then((completo) => {
+          if (vigenteRef.current !== generacion) return;
           if (completo && completo.productos && completo.productos.length > 0) {
             setPedidoDetallado(completo);
           }
@@ -67,11 +93,15 @@ function DetallePedidoDialog({ pedido, onClose, onChangeEstado }) {
           console.warn('No se pudieron recargar detalles del pedido:', err);
         });
     }
-  }, [pedido]);
+  }, [pedido, generacion]);
+
+  // Invalidar las operaciones pendientes cuando el diálogo se desmonta.
+  useEffect(() => () => { vigenteRef.current += 1; }, []);
 
   // Manejador para imprimir comanda de cocina (80mm sin precios) vía iframe aislado
   const handleImprimirComanda = async () => {
     if (!pedidoActual) return;
+    const activacion = vigenteRef.current;
     setImprimiendo(true);
 
     try {
@@ -80,11 +110,13 @@ function DetallePedidoDialog({ pedido, onClose, onChangeEstado }) {
       if (!pedidoParaImprimir.productos || pedidoParaImprimir.productos.length === 0) {
         try {
           const completo = await pedidosService.getById(pedidoId);
+          if (vigenteRef.current !== activacion) return;
           if (completo && completo.productos && completo.productos.length > 0) {
             pedidoParaImprimir = completo;
             setPedidoDetallado(completo);
           }
         } catch (e) {
+          if (vigenteRef.current !== activacion) return;
           console.warn('No se pudo precargar detalle completo antes de imprimir:', e);
         }
       }
@@ -93,6 +125,7 @@ function DetallePedidoDialog({ pedido, onClose, onChangeEstado }) {
       setEstadoImpresion(nuevoEstado);
 
       await impresionService.imprimirComanda(pedidoParaImprimir, nuevoEstado);
+      if (vigenteRef.current !== activacion) return;
 
       setSnackbar({
         open: true,
@@ -102,6 +135,7 @@ function DetallePedidoDialog({ pedido, onClose, onChangeEstado }) {
         severity: nuevoEstado.veces > 1 ? 'warning' : 'success',
       });
     } catch (err) {
+      if (vigenteRef.current !== activacion) return;
       console.error('Error al enviar comanda a impresión:', err);
       setSnackbar({
         open: true,
@@ -116,6 +150,7 @@ function DetallePedidoDialog({ pedido, onClose, onChangeEstado }) {
   // Manejador para imprimir boleta en ticket térmico de 80mm vía iframe aislado
   const handleImprimirBoleta = async () => {
     if (!pedidoActual) return;
+    const activacion = vigenteRef.current;
     setImprimiendo(true);
 
     try {
@@ -123,16 +158,19 @@ function DetallePedidoDialog({ pedido, onClose, onChangeEstado }) {
       if (!pedidoParaImprimir.productos || pedidoParaImprimir.productos.length === 0) {
         try {
           const completo = await pedidosService.getById(pedidoId);
+          if (vigenteRef.current !== activacion) return;
           if (completo && completo.productos && completo.productos.length > 0) {
             pedidoParaImprimir = completo;
             setPedidoDetallado(completo);
           }
         } catch (e) {
+          if (vigenteRef.current !== activacion) return;
           console.warn('No se pudo precargar detalle completo antes de imprimir:', e);
         }
       }
 
       await impresionService.imprimirBoleta(pedidoParaImprimir);
+      if (vigenteRef.current !== activacion) return;
 
       setSnackbar({
         open: true,
@@ -140,6 +178,7 @@ function DetallePedidoDialog({ pedido, onClose, onChangeEstado }) {
         severity: 'success',
       });
     } catch (err) {
+      if (vigenteRef.current !== activacion) return;
       console.error('Error al imprimir boleta térmica:', err);
       setSnackbar({
         open: true,
@@ -154,13 +193,16 @@ function DetallePedidoDialog({ pedido, onClose, onChangeEstado }) {
   // Manejador para descargar la boleta en PDF permitiendo seleccionar ubicación
   const handleDescargarBoleta = async () => {
     if (!pedidoActual) return;
+    const activacion = vigenteRef.current;
     try {
       setDescargandoBoleta(true);
       const blob = await generarBoletaBlob(pedidoActual);
+      if (vigenteRef.current !== activacion) return;
       const codigoLimpio = String(pedidoActual.codigo_pedido || pedidoActual.id).replace(/[^a-zA-Z0-9_-]/g, '');
       const nombreSugerido = `boleta-pedido-${codigoLimpio}.pdf`;
 
       const resultado = await impresionService.guardarArchivoConUbicacion(blob, nombreSugerido);
+      if (vigenteRef.current !== activacion) return;
 
       if (resultado.ok) {
         setSnackbar({
@@ -178,6 +220,7 @@ function DetallePedidoDialog({ pedido, onClose, onChangeEstado }) {
         });
       }
     } catch (err) {
+      if (vigenteRef.current !== activacion) return;
       console.error('Error al generar o guardar la boleta:', err);
       setSnackbar({
         open: true,
@@ -240,17 +283,20 @@ function DetallePedidoDialog({ pedido, onClose, onChangeEstado }) {
                     />
                   )}
                 </Stack>
-                <Stack direction="row" spacing={0.75} alignItems="center">
-                  <AccessTimeIcon sx={{ fontSize: 18, color: '#4A3B32' }} />
-                  <Typography fontWeight={800} sx={{ color: '#4A3B32' }}>
-                    {(() => {
-                      const retiro = origenRetiroPedido(pedidoActual);
-                      if (retiro.tipo === 'franja') return `Franja: ${retiro.valor}`;
-                      if (retiro.tipo === 'hora') return `Retiro: ${retiro.valor}`;
-                      if (retiro.tipo === 'estimado') return `Estimado: ${retiro.valor}`;
-                      return 'Sin franja de retiro';
-                    })()}
-                  </Typography>
+                <Stack spacing={0.5} alignItems="flex-end">
+                  <TimeAgo pedido={pedidoActual} />
+                  <Stack direction="row" spacing={0.75} alignItems="center">
+                    <AccessTimeIcon sx={{ fontSize: 18, color: '#4A3B32' }} />
+                    <Typography fontWeight={800} sx={{ color: '#4A3B32' }}>
+                      {(() => {
+                        const retiro = origenRetiroPedido(pedidoActual);
+                        if (retiro.tipo === 'franja') return `Franja: ${retiro.valor}`;
+                        if (retiro.tipo === 'hora') return `Retiro: ${retiro.valor}`;
+                        if (retiro.tipo === 'estimado') return `Estimado: ${retiro.valor}`;
+                        return 'Sin franja de retiro';
+                      })()}
+                    </Typography>
+                  </Stack>
                 </Stack>
               </Stack>
 

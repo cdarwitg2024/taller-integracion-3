@@ -1,3 +1,5 @@
+/* ModalDescargaDocumento presenta los resultados de la sesión. Sus controles llaman a las
+ * funciones de ../utils/documentGenerator.ts para descargar los datos o imprimir el informe. */
 import React, { useState } from 'react';
 import type { ResumenSimulacionSesion } from '../types';
 import {

@@ -1,3 +1,17 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
+ * Perfil/actividad S1 y acceso S3; Wallet, políticas de edición y conciliación posteriores son compartidas.
+ * formatearRol/formatFecha/getIconoActividad: presentan rol, fechas e iconos del historial.
+ * PerfilScreen/cargarPerfil: estructura del perfil y lectura de actividad; onRefresh renueva la vista.
+ * abrirModalEdicion/guardarEdicion: formulario inicial de perfil; el control y la persistencia actuales incluyen correcciones posteriores.
+ * PerfilScreen: entrada y retorno de MisAfiliacionesScreen con el usuario activo (A01/A02).
+ * Continúa: lib/supabase.ts::supabase.from(usuarios/logs_auditoria); screens/MovimientoItem.tsx::MovimientoItem y screens/MisAfiliacionesScreen.js::MisAfiliacionesScreen.
+ * Evidencia: fcd13e5, 54e4273, 2ef7006, c368593. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
+// validarNombre, validarApellido y validarTelefono comprueban cada campo antes de guardar. cargarWallet
+// y cargarActividad reúnen saldo, movimientos y pedidos para el perfil.
+/* cargarPerfil reúne los datos del usuario. guardarEdicion valida los campos editables, comprueba
+ * la persistencia en usuarios y comunica en la pantalla si el guardado fue parcial. */
 import React, { useEffect, useState, useCallback } from 'react';
 import {
   View,
@@ -23,6 +37,7 @@ import Card from '../components/Card';
 import Header from '../components/Header';
 import Input from '../components/Input';
 import PoliticasAyudaScreen from './PoliticasAyudaScreen';
+import MisAfiliacionesScreen from './MisAfiliacionesScreen';
 
 /**
  * Formatea un rol interno a un nombre legible en la interfaz
@@ -94,6 +109,15 @@ const PerfilScreen = ({ session, isGuest, onLogout, onNavigateTab }) => {
   const [refreshing, setRefreshing] = useState(false);
   const [errorCarga, setErrorCarga] = useState(null);
   const [imgError, setImgError] = useState(false);
+  const [afiliacionesUsuario, setAfiliacionesUsuario] = useState(null);
+  const puedeVerAfiliaciones = Boolean(
+    !isGuest && authUserId && usuarioData?.auth_user_id === authUserId &&
+    usuarioData?.esEstudiante
+  );
+
+  useEffect(() => {
+    setAfiliacionesUsuario(null);
+  }, [authUserId, isGuest]);
 
   // Estados de Wallet
   const [wallet, setWallet] = useState(null);
@@ -196,10 +220,10 @@ const PerfilScreen = ({ session, isGuest, onLogout, onNavigateTab }) => {
             items.push({
               id: `wallet-${m.id}`,
               tipo: m.tipo || 'movimiento',
-              titulo: m.tipo === 'recarga' ? 'Recarga de Saldo' : m.tipo === 'reembolso' ? 'Reembolso a Wallet' : 'Pago de Pedido',
+              titulo: m.tipo === 'comision_afiliado' ? 'Comisión de afiliado' : m.tipo === 'recarga' ? 'Recarga de Saldo' : m.tipo === 'reembolso' ? 'Reembolso a Wallet' : 'Pago de Pedido',
               descripcion: m.descripcion || (m.tipo === 'recarga' ? 'Abono en cuenta' : 'Consumo en cafetería'),
               monto: m.monto,
-              esIngreso: m.tipo === 'recarga' || m.tipo === 'reembolso',
+              esIngreso: ['recarga', 'reembolso', 'comision_afiliado'].includes(m.tipo),
               fecha: m.creado_en,
               pedido_id: m.pedido_id || null,
             });
@@ -313,6 +337,8 @@ const PerfilScreen = ({ session, isGuest, onLogout, onNavigateTab }) => {
           foto: data.foto || data.foto_url || user?.user_metadata?.avatar_url || null,
           creado_en: data.creado_en || data.created_at || user?.created_at,
           rol: rolExtraido,
+          esEstudiante: data.auth_user_id === authUserId &&
+            (data.roles?.nombre === 'estudiante' || Number(data.rol_id) === 1),
         };
       } else {
         const parts = (user?.user_metadata?.full_name || '').trim().split(' ');
@@ -638,7 +664,12 @@ const PerfilScreen = ({ session, isGuest, onLogout, onNavigateTab }) => {
     abrirPantallaPoliticas(tipo === 'contacto' ? 'contacto' : 'faq');
   };
 
-  // ─── Render: Pantalla Completa Políticas y Ayuda (S2-T16) ──────────
+  // Secciones internas: al volver se conserva el estado del perfil.
+  if (puedeVerAfiliaciones && afiliacionesUsuario === authUserId) {
+    return <MisAfiliacionesScreen key={authUserId} usuarioId={authUserId} nombreUsuario={usuarioData.nombre}
+      onBack={() => setAfiliacionesUsuario(null)} />;
+  }
+
   if (pantallaPoliticasVisible) {
     return (
       <PoliticasAyudaScreen
@@ -991,6 +1022,24 @@ const PerfilScreen = ({ session, isGuest, onLogout, onNavigateTab }) => {
             </View>
           </TouchableOpacity>
         </Card>
+
+        {puedeVerAfiliaciones && (
+          <Card variant="outlined" style={styles.sectionCard}>
+            <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel="Mis afiliaciones"
+              accessibilityHint="Abre tu sección de afiliaciones"
+              style={styles.menuRow}
+              onPress={() => setAfiliacionesUsuario(authUserId)}
+            >
+              <View style={styles.menuRowLeft}>
+                <AppIcon name="student" style={styles.menuRowIcon} />
+                <Text style={styles.menuRowText}>Mis afiliaciones</Text>
+              </View>
+              <Text style={styles.menuRowChevron}>›</Text>
+            </TouchableOpacity>
+          </Card>
+        )}
 
         {/* ─── 2. SECCIÓN WALLET: SALDO Y ACCESO RÁPIDO ─────────────── */}
         <Card variant="elevated" style={styles.walletCard}>

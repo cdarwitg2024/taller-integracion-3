@@ -1,3 +1,5 @@
+# procesar_alerta persiste la alerta real con app/infrastructure/database.py (guardar_alerta), solicita
+# el envío a app/infrastructure/telegram_client.py (enviar_alerta) y devuelve AlertaResponse.
 import logging
 from typing import Optional
 from telegram import Bot

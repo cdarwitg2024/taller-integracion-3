@@ -1,3 +1,7 @@
+// CAM-306 · Aportes de Elias Caranza (ecaranza2024) vigentes en este archivo.
+// - `numeroHasta99`, `agruparEnParejas`, `codigoEnPalabras`: leen códigos de retiro de 3 a 5 dígitos en español, de dos en dos.
+// Flujo: `services/vozKdsService.js:armarFraseGrupo` → estas funciones → frase hablada; espejo de `supabase/functions/voz-pedido/numeros.ts`.
+
 // ------------------------------------------------------------
 // Códigos de retiro leídos por parejas.
 // ------------------------------------------------------------

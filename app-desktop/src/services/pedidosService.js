@@ -1,16 +1,31 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
+ * Aportes parciales S2; normalización restante, validación QR y modificaciones actuales de otros autores se conservan.
+ * normalizarPedido: conserva franja/hora de retiro para presentación; aInstanteRetiro/comparadorPrioridad ordenan por franja, hora o estimado.
+ * pedidosService.getAll: aporte al filtro estricto por cafetería; updateEstado respeta el rechazo del backend sin UPDATE alternativo en Supabase.
+ * Continúa: services/backendApi.js::cambiarEstadoPedido -> PATCH /api/pedidos/:id/estado; getAll lee pedidos con detalles en Supabase y Comandas consume el resultado.
+ * Evidencia: 0003952, a893cd3, 82e9314, d4933f2. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
+// getById recupera el detalle del pedido que solicita ../components/DetallePedidoDialog.jsx para mostrar
+// e imprimir la comanda.
+
+// CAM-306 · Funciones vigentes en este archivo.
+// - Aportes de Elias: `esPedidoDeVentas`, `ordenarPedidos`, `normalizarPedido`, `esTransicionValida`: filtran ventas, ordenan prioridades, normalizan filas y validan transiciones.
+// - Absorbidas de sasi372: `extraerCredenciales`, `normalizarTokenQR`, `updateEstado`; con tramos de Diego Vasquez en la normalización. `updateEstado` bloquea `entregado`.
+// Flujo: `pages/empleado/Comandas.jsx` y `pages/dueno/Dashboard.jsx` → estas funciones → `backendApi.cambiarEstadoPedido` o Supabase; `updateEstado` bloquea `entregado`, que solo registra `ms-pedidos` al validar QR/token.
+
 import { supabase, isSupabaseConfigured } from './supabaseClient';
-import { backendApi, CAFETERIA_ID } from './backendApi';
+// D16 · Recorrido vigente
+// esPedidoDeVentas excluye cancelaciones del cálculo. getEstadisticas, getVentasPorHora y getTopProductos pueden usar el mismo conjunto de pedidos.
+// services/cargadorDashboard.js reúne los resultados y pages/dueno/Dashboard.jsx los muestra.
+
+import { backendApi } from './backendApi';
 import { parsearFecha, formatearHora, formatearHoraBucket } from '../utils/dateUtils';
 
 // Claves que el QR / el backend pueden usar para identificar un pedido. El QR y
 // el token de contingencia son credenciales distintas del MISMO pedido, asi que
 // todas son candidatas validas para el mismo fin.
 const CLAVES_CREDENCIAL = ['qr_token', 'token', 'codigo_retiro_diario', 'codigo_pedido', 'pedido_id', 'id'];
-
-// Caracteres que rompen el filtro `.or()` de PostgREST (coma abre/cierra grupo,
-// parentesis y espacio separan condiciones). Una credencial que los traiga no es
-// un token nuestro, asi que se descarta antes de armar la consulta.
-const CREDENCIAL_SEGURA = /^[A-Za-z0-9_-]+$/;
 
 // ─── Criterio comun de ventas para indicadores administrativos (S2-T11) ───
 // Periodo operativo compartido por los indicadores que representan ventas.
@@ -24,7 +39,7 @@ const ESTADOS_VENTAS = ['entregado', 'listo', 'preparando', 'en_preparacion'];
  * Indica si un pedido forma parte del criterio de ventas: no esta cancelado y
  * tiene un estado de venta. Punto unico de verdad para tarjetas y graficos.
  */
-function esPedidoDeVentas(pedido) {
+export function esPedidoDeVentas(pedido) {
   const estado = String(pedido?.estado || '').toLowerCase();
   if (estado === 'cancelado' || ['rechazado', 'reembolsado'].includes(pedido?.pago_estado)) return false;
   if (estado === 'pendiente' || estado === 'pagado') return pedido?.pago_estado === 'pagado';
@@ -290,7 +305,7 @@ export function esTransicionValida(estadoActual, estadoNuevo) {
 }
 
 export const pedidosService = {
-  async getAll({ cafeteriaId } = {}) {
+  async getAll({ cafeteriaId, soloOperativos = false } = {}) {
     if (!isSupabaseConfigured) {
       throw new Error('Supabase no está configurado en el cliente');
     }
@@ -299,16 +314,33 @@ export const pedidosService = {
     if (cafeteriaId === null || cafeteriaId === undefined || cafeteriaId === '') {
       throw new Error('No se pudo determinar la cafetería autorizada del empleado. Sin asociación válida.');
     }
-    const cid = Number(cafeteriaId);
-    if (!Number.isFinite(cid)) {
+    if (typeof cafeteriaId !== 'number' && typeof cafeteriaId !== 'string') {
       throw new Error('No se pudo determinar la cafetería autorizada del empleado. Sin asociación válida.');
     }
-    let query = supabase
+    const cid = Number(cafeteriaId);
+    if (!Number.isSafeInteger(cid) || cid <= 0) {
+      throw new Error('No se pudo determinar la cafetería autorizada del empleado. Sin asociación válida.');
+    }
+    const consultar = () => supabase
       .from('pedidos')
       .select('*, usuarios(nombre, apellido), cafeterias(*), detalles_pedido(*, productos(*))')
       .eq('cafeteria_id', cid);
 
-    const { data, error } = await query.order('creado_en', { ascending: false });
+    if (soloOperativos) {
+      const filas = [];
+      let cursor;
+      while (true) {
+        let pagina = consultar().in('estado', ['pendiente', 'preparando', 'en_preparacion', 'listo']);
+        if (cursor !== undefined) pagina = pagina.lt('id', cursor);
+        const { data, error } = await pagina.order('id', { ascending: false }).limit(200);
+        if (error) throw error;
+        if (!data?.length) return filas.map(normalizarPedido);
+        filas.push(...data);
+        cursor = data.at(-1).id;
+      }
+    }
+
+    const { data, error } = await consultar().order('creado_en', { ascending: false });
 
     if (error) {
       console.error('Error al obtener pedidos desde Supabase:', error);
@@ -334,41 +366,15 @@ export const pedidosService = {
     return data ? normalizarPedido(data) : null;
   },
 
-  async getByQrToken(qrToken) {
-    if (!qrToken) return null;
-    const cleanToken = String(qrToken).trim();
-
-    if (!isSupabaseConfigured) {
-      throw new Error('Supabase no está configurado en el cliente');
-    }
-    // Una credencial con caracteres de filtro se descarta: no es un token nuestro
-    // y ensuciaria el `.or()` con una condicion invalida.
-    if (!CREDENCIAL_SEGURA.test(cleanToken)) return null;
-
-    // El QR y el token de contingencia apuntan al mismo pedido, asi que se buscan
-    // las dos columnas mas el codigo legible. Cualquiera de las tres resuelve.
-    // `ilike` en vez de `eq`: el token se escribe a mano en el KDS con teclado
-    // fisico y en mayusculas/minusculas indistinto no deberia importar.
-    const orClauses = [
-      `qr_token.ilike.${cleanToken}`,
-      `codigo_retiro_diario.ilike.${cleanToken}`,
-      `codigo_pedido.ilike.${cleanToken}`,
-    ];
-    if (/^\d+$/.test(cleanToken)) orClauses.push(`id.eq.${cleanToken}`);
-    const { data, error } = await supabase
-      .from('pedidos')
-      .select('*, usuarios(nombre, apellido), cafeterias(*), detalles_pedido(*, productos(*))')
-      .or(orClauses.join(','))
-      .maybeSingle();
-
-    if (error) {
-      console.error('Error al obtener pedido por QR token desde Supabase:', error);
-      throw error;
-    }
-    return data ? normalizarPedido(data) : null;
-  },
-
   async updateEstado(id, nuevoEstado) {
+    // La entrega NO se escribe desde el cliente. La unica operacion valida es
+    // POST /api/pedidos/validar-qr en ms-pedidos, que ejecuta la transicion
+    // atomica y consume la credencial. Este guard impide que un llamador
+    // reutilice el Kanban o el fallback para marcar un pedido como entregado.
+    if (nuevoEstado === 'entregado') {
+      throw new Error('La entrega del pedido solo se registra validando el QR o token en el servicio de pedidos.');
+    }
+
     // 0. Regla de flujo: no se puede saltar estados
     //    (pendiente -> en_preparacion -> listo -> entregado).
     const actual = await this.getById(id);
@@ -410,9 +416,6 @@ export const pedidosService = {
     const now = new Date().toISOString();
     if (nuevoEstado === 'en_preparacion' || nuevoEstado === 'preparando') updates.inicio_preparacion_en = now;
     if (nuevoEstado === 'listo') updates.listo_en = now;
-    if (nuevoEstado === 'entregado') {
-      updates.entregado_en = now;
-    }
     if (nuevoEstado === 'cancelado') updates.cancelado_en = now;
 
     const { data, error } = await supabase
@@ -427,113 +430,6 @@ export const pedidosService = {
       throw error;
     }
     return normalizarPedido(data);
-  },
-
-  /**
-   * Valida la entrega de un pedido con cualquier credencial valida: el QR
-   * escaneado o el token de contingencia tipeado a mano.
-   *
-   * Ambas son credenciales del mismo pedido, asi que no son alternativas
-   * excluyentes: se prueban TODAS las que se puedan extraer de la entrada y
-   * gana la primera que resuelva el pedido. Si el QR esta danado, ilegible o su
-   * token no coincide, el token de contingencia del mismo pedido lo entrega; y
-   * al reves, si el token fue borrado o mal tipeado, el QR lo entrega.
-   */
-  async validarQrEntrega(textoQr, idUsuario = null, cafeteriaIdValidacion = null) {
-    const candidatas = extraerCredenciales(textoQr);
-    if (candidatas.length === 0) {
-      return { valido: false, razon: 'QR vacío o ilegible, intenta nuevamente.' };
-    }
-
-    try {
-      let pedido = null;
-      let credencialUsada = candidatas[0];
-
-      for (const credencial of candidatas) {
-        const encontrado = await this.getByQrToken(credencial);
-        if (encontrado) {
-          pedido = encontrado;
-          credencialUsada = credencial;
-          break;
-        }
-      }
-
-      if (!pedido) {
-        await this._registrarLogValidacion({ qrToken: candidatas[0], resultado: 'rechazado', detalle: 'QR no reconocido.', usuarioId: idUsuario });
-        return { valido: false, razon: 'QR no reconocido. Verifica que corresponda a un pedido de CoffeFaster.' };
-      }
-      const cidVal = cafeteriaIdValidacion !== null && cafeteriaIdValidacion !== undefined ? Number(cafeteriaIdValidacion) : (CAFETERIA_ID !== null && CAFETERIA_ID !== undefined ? Number(CAFETERIA_ID) : null);
-      if (Number.isFinite(cidVal) && Number(pedido.cafeteria_id) !== cidVal) {
-        const razon = `El pedido #${pedido.id} no pertenece a esta cafetería.`;
-        await this._registrarLogValidacion({ pedidoId: pedido.rawId ?? pedido.id, qrToken: credencialUsada, resultado: 'rechazado', detalle: razon, usuarioId: idUsuario });
-        return { valido: false, razon };
-      }
-      if (pedido.estado === 'entregado') {
-        const razon = `El pedido #${pedido.id} ya fue entregado.`;
-        await this._registrarLogValidacion({ pedidoId: pedido.rawId ?? pedido.id, qrToken: credencialUsada, resultado: 'rechazado', detalle: razon, usuarioId: idUsuario });
-        return { valido: false, razon };
-      }
-      if (pedido.estado !== 'listo') {
-        const razon = `El pedido #${pedido.id} aún no está listo para retiro (estado: ${pedido.estado}).`;
-        await this._registrarLogValidacion({ pedidoId: pedido.rawId ?? pedido.id, qrToken: credencialUsada, resultado: 'rechazado', detalle: razon, usuarioId: idUsuario });
-        return { valido: false, razon };
-      }
-
-      const entregado = await this.updateEstado(pedido.rawId ?? pedido.id, 'entregado');
-      if (!entregado || entregado.estado !== 'entregado') {
-        const razon = `El pedido #${pedido.id} no pudo marcarse como entregado.`;
-        await this._registrarLogValidacion({ pedidoId: pedido.rawId ?? pedido.id, qrToken: credencialUsada, resultado: 'rechazado', detalle: razon, usuarioId: idUsuario });
-        return { valido: false, razon };
-      }
-      await this._registrarLogValidacion({
-        pedidoId: pedido.rawId ?? pedido.id,
-        qrToken: credencialUsada,
-        resultado: 'entregado',
-        detalle: `Pedido #${pedido.id} marcado como entregado por QR/Token.`,
-        usuarioId: idUsuario,
-      });
-      return {
-        valido: true,
-        mensaje: 'Entrega validada exitosamente. ¡Qué disfrute su pedido!',
-        pedido: entregado,
-        credencialUsada,
-      };
-    } catch (err) {
-      console.warn('validarQrEntrega:', err);
-      await this._registrarLogValidacion({ qrToken: candidatas[0], resultado: 'error', detalle: 'No se pudo validar el QR en este momento.', usuarioId: idUsuario });
-      return { valido: false, razon: 'No se pudo validar el QR en este momento.' };
-    }
-  },
-
-  async _registrarLogValidacion({ pedidoId = null, qrToken = null, resultado, detalle, usuarioId = null }) {
-    if (!isSupabaseConfigured) return;
-    try {
-      let finalUsuarioId = usuarioId && !isNaN(Number(usuarioId)) ? Number(usuarioId) : null;
-      if (!finalUsuarioId) {
-        const { data: { user } } = await supabase.auth.getUser();
-        if (user?.id) {
-          const { data: usuario } = await supabase
-            .from('usuarios')
-            .select('id')
-            .eq('auth_user_id', user.id)
-            .maybeSingle();
-          finalUsuarioId = usuario?.id ?? null;
-        }
-      }
-      const { error } = await supabase
-        .from('logs_validacion_qr')
-        .insert({
-          pedido_id: pedidoId,
-          cafeteria_id: CAFETERIA_ID,
-          usuario_id: finalUsuarioId,
-          qr_token_leido: qrToken,
-          resultado,
-          motivo_rechazo: resultado === 'rechazado' ? detalle : null,
-        });
-      if (error) console.warn('_registrarLogValidacion:', error?.message);
-    } catch (err) {
-      console.warn('_registrarLogValidacion:', err?.message || err);
-    }
   },
 
   async getEstadisticas(pedidos = null) {
