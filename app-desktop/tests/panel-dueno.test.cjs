@@ -1,3 +1,5 @@
+// Los dobles de consulta y RPC reproducen las lecturas del panel para comprobar en aislamiento las
+// condiciones y los datos visibles al dueño.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');

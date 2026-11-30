@@ -1,4 +1,12 @@
+// apiGet realiza la lectura HTTP y devuelve los datos al llamador. tokenActual obtiene la credencial de
+// sesión para las rutas autenticadas.
+/* apiPatch envía el cambio de estado con la sesión del comprador y devuelve la respuesta del
+ * gateway a la pantalla que inició la operación. */
 import { supabase } from '../lib/supabase';
+
+// D16 · Recorrido vigente
+// tokenActual valida la cuenta esperada. apiPost prepara la sesión antes del callback previo al envío y traduce los rechazos y resultados inciertos a ApiError.
+// crearPedidoDesdeCarrito.ts y recuperarCompraCotizada.ts consumen el resultado del POST a /api/pedidos.
 
 /**
  * Cliente HTTP del backend de CoffeeFast.

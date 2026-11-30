@@ -6,6 +6,8 @@
  * Continúa: utils/dateUtils.js::origenRetiroPedido/minutosHastaRetiro; onCambiarEstado vuelve a pages/empleado/Comandas.jsx::handleCambiarEstado.
  * Evidencia: f3aa692, ac2dc17, 97271a1, 97e2d91. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
  */
+// PedidoCard resume el pedido y delega la apertura del detalle y la transición de estado a los callbacks
+// del tablero ../../src/pages/empleado/Comandas.jsx (handleCambiarEstado).
 // ─── Componente: Tarjeta de Pedido (KDS / Panel Dueño) ──────────────────────
 // Tarjeta de pedido normalizada para la cocina y panel administrativo.
 //

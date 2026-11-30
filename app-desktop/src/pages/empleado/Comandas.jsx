@@ -7,6 +7,8 @@
  * Continúa: services/pedidosService.js::getAll/updateEstado/ordenarPedidos y services/kdsRealtime.js::suscribir; KanbanColumn -> PedidoCard presenta el resultado.
  * Evidencia: 542dd97, 8e898fd, f3aa692, 57f3a5e. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
  */
+// handleCambiarEstado envía la transición a ../../services/pedidosService.js (updateEstado) y aplica el
+// pedido devuelto al tablero.
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { Alert, Box, Button, CircularProgress, Typography } from '@mui/material';
 

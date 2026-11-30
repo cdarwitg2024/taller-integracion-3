@@ -8,6 +8,10 @@
  * Continúa: lib/supabase.ts::supabase.from(usuarios/logs_auditoria); screens/MovimientoItem.tsx::MovimientoItem y screens/MisAfiliacionesScreen.js::MisAfiliacionesScreen.
  * Evidencia: fcd13e5, 54e4273, 2ef7006, c368593. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
  */
+// validarNombre, validarApellido y validarTelefono comprueban cada campo antes de guardar. cargarWallet
+// y cargarActividad reúnen saldo, movimientos y pedidos para el perfil.
+/* cargarPerfil reúne los datos del usuario. guardarEdicion valida los campos editables, comprueba
+ * la persistencia en usuarios y comunica en la pantalla si el guardado fue parcial. */
 import React, { useEffect, useState, useCallback } from 'react';
 import {
   View,

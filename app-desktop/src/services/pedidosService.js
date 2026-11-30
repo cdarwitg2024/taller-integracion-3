@@ -6,7 +6,13 @@
  * Continúa: services/backendApi.js::cambiarEstadoPedido -> PATCH /api/pedidos/:id/estado; getAll lee pedidos con detalles en Supabase y Comandas consume el resultado.
  * Evidencia: 0003952, a893cd3, 82e9314, d4933f2. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
  */
+// getById recupera el detalle del pedido que solicita ../components/DetallePedidoDialog.jsx para mostrar
+// e imprimir la comanda.
 import { supabase, isSupabaseConfigured } from './supabaseClient';
+// D16 · Recorrido vigente
+// esPedidoDeVentas excluye cancelaciones del cálculo. getEstadisticas, getVentasPorHora y getTopProductos pueden usar el mismo conjunto de pedidos.
+// services/cargadorDashboard.js reúne los resultados y pages/dueno/Dashboard.jsx los muestra.
+
 import { backendApi } from './backendApi';
 import { parsearFecha, formatearHora, formatearHoraBucket } from '../utils/dateUtils';
 

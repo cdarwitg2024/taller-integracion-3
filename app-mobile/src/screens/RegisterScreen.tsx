@@ -6,6 +6,8 @@
  * Continúa: app-mobile/src/lib/supabase.ts::supabase.auth.signUp; App.tsx::AppContent coordina la navegación. La creación de perfil/Wallet depende del SQL del servidor.
  * Evidencia: 4136326, 51b8351. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
  */
+/* handleRegister registra la cuenta con Supabase Auth y muestra la confirmación por correo cuando
+ * corresponde. handleResendConfirmation permite reenviar el mensaje desde esta pantalla. */
 import React, { useState } from 'react';
 import {
   Alert,

@@ -6,6 +6,8 @@
  * Continúa: components/PedidoCard.jsx::PedidoCard y components/DetallePedidoDialog.jsx::DetallePedidoDialog muestran el retiro; services/pedidosService.js ordena por su propio aInstanteRetiro.
  * Evidencia: f3aa692, 0003952, 97e2d91. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
  */
+// parsearFecha interpreta la fecha recibida. formatearHora y formatearHoraBucket devuelven la hora de
+// presentación para las vistas y los gráficos.
 /**
  * Utilidades para manejo robusto de fechas y horas en CoffeeFaster.
  * Corrige el desfase de 3 horas (UTC vs Hora local de Chile / navegador),

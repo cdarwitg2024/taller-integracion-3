@@ -6,6 +6,8 @@
  * Continúa: services/supabase.js::supabase.channel; pages/empleado/Comandas.jsx recibe onComanda/onActualizar y actualiza la vista.
  * Evidencia: d4933f2. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
  */
+// construirComanda consulta los detalles del pedido entrante y reintenta si todavía no están
+// disponibles. Devuelve el resultado de ./pedidosService.js (normalizarPedido) al tablero.
 import { supabase, isSupabaseConfigured } from './supabaseClient.js';
 import { normalizarPedido } from './pedidosService';
 

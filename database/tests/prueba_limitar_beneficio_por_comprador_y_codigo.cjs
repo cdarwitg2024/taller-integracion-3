@@ -1,5 +1,8 @@
 'use strict';
 
+// D16 · Recorrido vigente
+// Los casos D14 y D15 ejercitan procesar_pago y cancelar_pedido con las migraciones del entorno desechable. El runner coteja pedidos, débitos y reembolsos y termina imprimiendo los IDs y resultados para la ficha de D15.
+
 /**
  * Prueba reproducible de database/fixes/limitar_beneficio_por_comprador_y_codigo.sql
  * sobre las migraciones reales V07, V08 y V09 de db_CoffeeFaster.

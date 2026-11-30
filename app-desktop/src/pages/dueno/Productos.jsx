@@ -1,4 +1,11 @@
+// handleSaveCreate, handleSaveEdit y handleConfirmDelete delegan el alta, edición y baja en
+// ../../services/productos.js (create, update y delete). handleOpenPrecio y handleOpenStock abren los
+// diálogos del producto seleccionado.
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+// D16 · Recorrido vigente
+// CatalogoProductos coordina el catálogo. handleSaveCreate y handleSaveEdit validan stock y mínimo y delegan en services/productos.js (create y update).
+// handleConfirmDelete aplica la baja lógica mediante productos.delete y sincroniza la lista de esta vista.
+
 import {
   Box,
   Typography,

@@ -1,3 +1,5 @@
+// handleStockChange y handleMinimoChange editan las cantidades. ajustarStockRapido modifica el borrador.
+// handleGuardar persiste el ajuste con ../../services/productos.js (updateStock).
 import { useState, useEffect, useMemo } from 'react';
 import {
   Dialog,

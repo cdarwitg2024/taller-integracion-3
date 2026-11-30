@@ -5,6 +5,7 @@
  * Continúa: El render termina en components/dashboard/KpiCards.jsx dentro del panel que lo invoca.
  * Evidencia: 2019eb0. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
  */
+// KpiCards transforma las estadísticas recibidas en los indicadores visibles del panel.
 // ─── Componente: Tarjetas KPI (Panel Dueño) ─────────────────────────────────
 // Tarjetas de indicadores principales con diseño normalizado.
 

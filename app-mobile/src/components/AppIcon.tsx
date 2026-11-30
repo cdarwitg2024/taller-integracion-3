@@ -1,3 +1,5 @@
+// AppIcon resuelve el nombre solicitado en el catálogo de iconos y devuelve el icono que renderiza la
+// pantalla.
 import React from 'react';
 import { StyleSheet } from 'react-native';
 import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';

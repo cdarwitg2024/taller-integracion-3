@@ -1,3 +1,5 @@
+/* construirResumenSesion agrupa los datos simulados. descargarArchivoCsv y descargarArchivoJson
+ * descargan el resumen en el navegador. abrirVentanaImpresionPdf abre la vista de impresión. */
 import type { Cafeteria, Pedido, ResumenSimulacionSesion, ProductoVendidoResumen } from '../types';
 
 /**

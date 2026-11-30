@@ -5,6 +5,11 @@
  * Continúa: App.tsx pasa cafeteriaName y onBack; el pago actual continúa por onCheckout hacia App.tsx::handleCheckout.
  * Evidencia: b898d03. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
  */
+// D16 · Recorrido vigente
+// CartScreen integra CodigoAfiliadoCarrito y useCotizacionCarrito para mostrar los importes vigentes.
+// handleCheckout revalida la franja con src/services/horarioRetiro.js (consultarHorarioRetiro).
+// Con la selección vigente, envía franja, código y total aceptado a app-mobile/App.tsx (handleCheckout).
+
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   View,

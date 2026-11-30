@@ -1,3 +1,5 @@
+# get_all y exists consultan los destinatarios y su vínculo en app/infrastructure/database.py. add y
+# remove actualizan la suscripción y devuelven el resultado al comando.
 import logging
 from typing import Set
 from app.infrastructure.database import db_repo

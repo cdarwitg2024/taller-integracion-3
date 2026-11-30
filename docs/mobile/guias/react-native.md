@@ -50,6 +50,15 @@ El [inventario A16](../../calidad/validacion/A16-Aportes-Ariel-Diaz.md) enlaza c
 archivo con sus commits y registra las comprobaciones; no sustituye la evidencia
 histórica de pruebas manuales o despliegues.
 
+## Carrito, confirmación y recuperación
+
+1. Desde Menú, `handleAdd` entrega el producto a `addToCart` en [App.tsx](../../../app-mobile/App.tsx). [CartContext](../../../app-mobile/src/context/CartContext.js) hidrata el carrito desde AsyncStorage y desvincula el código si cambia la cafetería.
+2. En [CartScreen](../../../app-mobile/src/screens/CartScreen.js), el comprador aplica o retira el código. [useCotizacionCarrito](../../../app-mobile/src/hooks/useCotizacionCarrito.js) consulta `POST /api/afiliados/cotizaciones` y publica los importes solo para la revisión vigente. Si cambia el total al pagar, la app vuelve a cotizar y espera la aceptación explícita.
+3. Al confirmar, [crearPedidoDesdeCarrito](../../../app-mobile/src/services/crearPedidoDesdeCarrito.ts) guarda clave y cuerpo antes del POST. Si la respuesta se pierde, **Recuperar compra** reenvía esos datos en el flujo cotizado y puede recuperar el mismo ID. El carrito se limpia después de identificar el pedido confirmado. [Registro de recuperación](../validacion/D08-Recuperar-compra-interrumpida.md)
+4. [PedidosScreen](../../../app-mobile/src/screens/PedidosScreen.js) muestra el cobro persistido. Al cancelar, comunica el saldo confirmado a [WalletScreen](../../../app-mobile/src/screens/WalletScreen.tsx). Repetir la cancelación actualiza el estado visible sin publicar otro abono. [Registro de Wallet](../validacion/D12-Wallet-tras-cancelar.md)
+
+Para cotejar una compra, su reintento y el reembolso por ID, sigue la [ficha de checkout D15](../validacion/D15-Evidencia-del-checkout.md).
+
 ## Pruebas
 
 ```powershell
@@ -57,3 +66,17 @@ npm test -- --ci --runInBand
 ```
 
 Consulta los resultados y el alcance de la prueba manual en Android en el [registro de validación](../../calidad/validacion/revision-pruebas.md).
+
+## Cancelación desde Pedidos
+
+En [PedidosScreen](../../../app-mobile/src/screens/PedidosScreen.js), solicitarCancelacion pide confirmar un pedido pendiente. [backendClient](../../../app-mobile/src/services/backendClient.ts) envía PATCH /api/pedidos/:id/estado. Si corresponde usar el respaldo, la pantalla invoca cancelar_pedido con la sesión del comprador. La respuesta indica si se canceló y reembolsó.
+
+Aportes de Diego Vásquez San Martín · 74403c5.
+
+En el detalle, `mapPedido` usa los precios y subtotales históricos. `abrirPedido` selecciona la fila ya leída con la sesión del titular. La pantalla dibuja el QR a partir de su token persistido y muestra el comprobante del pedido retirado.
+
+## Cuenta, perfil y billetera
+
+- **Confirmar el correo.** [RegisterScreen](../../../app-mobile/src/screens/RegisterScreen.tsx) registra la cuenta y permite reenviar el correo. Al abrir el enlace, [App.handleDeepLink](../../../app-mobile/App.tsx) canjea el código PKCE o recupera la sesión de los tokens del enlace. La app actualiza su sesión al recibir la confirmación.
+- **Editar el perfil.** En [PerfilScreen](../../../app-mobile/src/screens/PerfilScreen.js), `guardarEdicion` valida los campos editables, persiste los cambios y comprueba el resultado. La pantalla informa si solo se guardó una parte. Desde el mismo perfil se abre [Políticas y ayuda](../../../app-mobile/src/screens/PoliticasAyudaScreen.tsx) para consultar las reglas de retiro y reembolso.
+- **Revisar o recargar saldo.** En [WalletScreen](../../../app-mobile/src/screens/WalletScreen.tsx), `cargarSaldo` resuelve la wallet del usuario y lee sus movimientos. `handleRecarga` invoca `recargar_saldo` y actualiza la vista.

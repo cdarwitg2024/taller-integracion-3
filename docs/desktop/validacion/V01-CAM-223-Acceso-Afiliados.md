@@ -57,3 +57,9 @@ El build finalizó correctamente con una advertencia por chunks superiores a
 Las pruebas verifican navegación y estado del cliente. No prueban la firma de
 un JWT, las políticas del servidor ni el ejecutable de Electron con cuentas
 reales. Esta entrega no cambia SQL, servicios de API o configuración de Cloud.
+
+## Aceptación de condiciones
+
+Desde [CondicionesCampana](../../../app-desktop/src/pages/dueno/CondicionesCampana.jsx), el dueño revisa la campaña de la cafetería y confirma la versión mostrada. [campanasService](../../../app-desktop/src/services/campanasService.js) verifica el acceso e invoca confirmar_condiciones_campana. Si la versión cambió, la pantalla debe volver a cargar las condiciones antes de aceptar.
+
+Aportes de Diego Vásquez San Martín · 83cab2a, 8fc19aa, 7a20c9d.

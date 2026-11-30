@@ -1,3 +1,6 @@
+// D16 · Recorrido vigente
+// editar actualiza el borrador y aplicar confirma el código no vacío. El callback onChange lleva el código o su retiro a src/screens/CartScreen.js y src/context/CartContext.js.
+
 import React, { useState } from 'react';
 import { View, Text } from 'react-native';
 import Input from './Input';

@@ -1,3 +1,6 @@
+// D16 · Recorrido vigente
+// CartItem muestra el subtotal de la línea y comunica los cambios de cantidad o retiro por callbacks a src/screens/CartScreen.js.
+
 import React, { useState } from 'react';
 import {
   View,

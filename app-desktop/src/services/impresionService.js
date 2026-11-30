@@ -1,3 +1,8 @@
+// imprimirComanda e imprimirBoleta generan su ticket con generarHtmlComanda o generarHtmlBoleta.
+// imprimirTicketHtml abre la impresión. getEstadoImpresion y registrarImpresion leen y actualizan el
+// contador local del pedido.
+// guardarArchivoConUbicacion entrega el PDF a ../../electron/preload.js (guardarArchivo) en Electron y
+// ofrece guardado desde el navegador en la versión web.
 import { parsearFecha, formatearHora } from '../utils/dateUtils';
 import { obtenerInfoCafeteria } from '../utils/cafeteriaInfo';
 

@@ -1,3 +1,6 @@
+// diferida permite resolver las cargas fuera de orden. preparar construye el escenario para
+// ../src/services/cargadorDashboard.js (crearCargadorDashboard) y renderizar comprueba el estado
+// visible.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');

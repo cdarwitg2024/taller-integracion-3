@@ -7,6 +7,9 @@
  * Continúa: lib/supabase.ts::supabase.from(productos), services/promociones.ts y hooks/useDisponibilidadProductos.js::useDisponibilidadProductos; onAddToCart continúa en App.tsx::addToCart.
  * Evidencia: 8726993, b898d03, 9d1fd2f, fa10c1c. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
  */
+// D16 · Recorrido vigente
+// MenuScreen conecta el catálogo con el carrito. handleAdd entrega el producto y la cafetería a App.tsx (addToCart) por onAddToCart.
+
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   View,

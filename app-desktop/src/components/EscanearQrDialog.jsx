@@ -1,3 +1,8 @@
+// procesarImagenSubida e iniciarCamara leen la imagen o el vídeo. validar llama a
+// ../services/backendApi.js (validarQr). reproducirSonidoExito y reproducirSonidoRechazo distinguen los
+// resultados en el lector.
+/* iniciarCamara prepara el lector. validar envía la credencial con backendApi.validarQr a POST
+ * /api/pedidos/validar-qr y presenta el resultado con feedback visual y sonoro. */
 import { useEffect, useRef, useState, useCallback } from 'react';
 import {
   Alert,

@@ -5,6 +5,9 @@
  * Continúa: utils/dateUtils.js::origenRetiroPedido resuelve el rótulo; la presentación termina en el diálogo.
  * Evidencia: 172efea, 0003952. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
  */
+// handleImprimirComanda y handleImprimirBoleta envían el pedido a ../services/impresionService.js
+// (imprimirComanda e imprimirBoleta). handleDescargarBoleta solicita el PDF a
+// ../services/boletaPdfService.jsx (generarBoletaBlob) y lo entrega a guardarArchivoConUbicacion.
 import { useState, useEffect, useRef } from 'react';
 import {
   Alert,

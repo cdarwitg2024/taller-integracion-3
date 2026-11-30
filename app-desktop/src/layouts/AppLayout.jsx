@@ -5,6 +5,9 @@
  * Continúa: components/sidebar.jsx::Sidebar y children provenientes de app.jsx::AuthenticatedLayout; termina en la composición visual.
  * Evidencia: 8e898fd, 841375d. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
  */
+// D16 · Recorrido vigente
+// AppLayout reúne Sidebar y el contenido de la ruta del dueño. El enrutado de app.jsx entrega la página que debe renderizar.
+
 import { Box } from '@mui/material';
 import Sidebar from '../components/sidebar';
 import { kdsColors } from '../theme/theme';

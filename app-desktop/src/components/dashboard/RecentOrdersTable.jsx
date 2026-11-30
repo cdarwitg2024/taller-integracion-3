@@ -5,6 +5,7 @@
  * Continúa: El render termina en components/dashboard/RecentOrdersTable.jsx dentro del panel que lo invoca.
  * Evidencia: 2019eb0. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
  */
+// RecentOrdersTable muestra los últimos pedidos. getEstadoChip asigna la etiqueta visual de cada estado.
 // ─── Componente: Tabla de Últimos Pedidos ────────────────────────────────────
 // Tabla normalizada para el dashboard del dueño. Usa componentes base y tokens.
 

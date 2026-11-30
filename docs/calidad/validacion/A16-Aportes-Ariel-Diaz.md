@@ -253,3 +253,31 @@ con `develop` `aae7605` integrado:
 Estas comprobaciones no incluyen APK/emulador, Docker local ni operaciones Cloud.
 La ejecución de CI del nuevo SHA se consulta después de publicar el PR; las
 validaciones históricas de otras tareas no se presentan como nuevas corridas A16.
+
+
+### Actualización tras integrar las documentaciones D16 y V16
+
+Se integró `develop` `b583101` el 29 de noviembre de 2026. Los conflictos de las
+cabeceras compartidas se resolvieron conservando los bloques A16 y todos los
+comentarios e instrucciones de esa base. En la guía móvil se mantienen tanto
+Funciones y recorridos documentados como Carrito, confirmación y recuperación,
+además de las secciones de cuenta, perfil y cancelación de los otros integrantes.
+La corrección de la secuencia intento → POST → validación → comprobante sigue presente.
+
+Se compararon los 87 archivos anotados con `b583101`: el contenido de develop se
+conserva íntegro y solo se antepone el bloque A16. Los seis documentos tienen
+270 enlaces relativos válidos y las 61 referencias de commits existen.
+
+La prueba de escritorio que espera una hora sin zona falló inicialmente con la
+zona local del equipo. Con UTC, como en CI, las 171 pruebas pasaron; no se cambió
+la lógica para resolverlo. Reproducción en PowerShell:
+
+```powershell
+$env:TZ = 'UTC'
+npm test --prefix app-desktop
+```
+
+Sobre esta combinación también pasaron las 441 pruebas móviles (43 suites,
+4 integraciones opt-in omitidas), TypeScript y el build de escritorio. El chequeo
+de diferencias y la búsqueda de marcadores de conflicto resultaron correctos.
+La nueva ejecución de CI se comprueba después de publicar el commit de integración.

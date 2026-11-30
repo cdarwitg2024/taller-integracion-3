@@ -5,10 +5,33 @@
  * Continúa: components/PedidoCard.jsx::PedidoCard consume TimeAgo; el contador termina en el Typography local y no altera pedidos.
  * Evidencia: f3aa692. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
  */
+// TimeAgo toma el instante inicial con parseInicio y muestra el tiempo transcurrido calculado por
+// formatTimeAgo.
 import { useEffect, useMemo, useState } from 'react';
 import { Typography } from '@mui/material';
 import { parsearFecha } from '../utils/dateUtils';
 import { COLORS } from '../design/tokens';
+
+function parseInicio(pedido) {
+  const fecha = parsearFecha(pedido.creado_en);
+  if (fecha) return fecha.getTime();
+
+  const partes = typeof pedido.hora === 'string'
+    ? pedido.hora.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)?$/i)
+    : null;
+  if (!partes) return null;
+
+  let hora = Number(partes[1]);
+  const minutos = Number(partes[2]);
+  const ampm = (partes[3] || '').toUpperCase();
+  if (minutos > 59 || (ampm ? hora < 1 || hora > 12 : hora > 23)) return null;
+  if (ampm === 'PM' && hora < 12) hora += 12;
+  if (ampm === 'AM' && hora === 12) hora = 0;
+
+  const candidata = new Date();
+  candidata.setHours(hora, minutos, 0, 0);
+  return candidata.getTime() <= Date.now() ? candidata.getTime() : null;
+}
 
 // Duración desde que entró el pedido, con unidades explícitas para el KDS.
 function formatTimeAgo(inicio, ahora) {
@@ -23,7 +46,10 @@ function formatTimeAgo(inicio, ahora) {
 }
 
 function TimeAgo({ pedido, sx }) {
-  const inicio = useMemo(() => parsearFecha(pedido.creado_en)?.getTime() ?? null, [pedido.creado_en]);
+  const inicio = useMemo(
+    () => parseInicio(pedido),
+    [pedido.creado_en, pedido.hora],
+  );
   const [ahora, setAhora] = useState(Date.now);
 
   useEffect(() => {

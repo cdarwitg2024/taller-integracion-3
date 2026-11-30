@@ -1,3 +1,7 @@
+// D16 · Recorrido vigente
+// crearEstadoCarrito inicializa el estado. actualizarEstadoCarrito limpia código y cotización al cambiar de cafetería, invalida importes al editar y descarta cotizaciones de otra revisión.
+// El reducer devuelve el nuevo estado a CartContext.js (CartProvider).
+
 export const crearEstadoCarrito = () => ({
   cart: [], cafeteriaId: null, codigo: '', cotizacion: null, requiereCotizacion: false, requiereRecotizar: false, revision: 0, idCarrito: 0,
 });

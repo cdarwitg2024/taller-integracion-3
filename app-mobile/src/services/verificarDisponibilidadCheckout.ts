@@ -1,3 +1,6 @@
+// D16 · Recorrido vigente
+// verificarDisponibilidadCheckout consulta productos en Supabase y devuelve a App.tsx (handleCheckout) la información de stock para una compra nueva.
+
 import { supabase } from '../lib/supabase';
 import { evaluarDisponibilidad, mensajeProblemas } from '../utils/revalidacionCarrito';
 
