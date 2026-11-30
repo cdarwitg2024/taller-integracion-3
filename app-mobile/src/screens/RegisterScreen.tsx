@@ -1,3 +1,5 @@
+/* handleRegister registra la cuenta con Supabase Auth y muestra la confirmación por correo cuando
+ * corresponde. handleResendConfirmation permite reenviar el mensaje desde esta pantalla. */
 import React, { useState } from 'react';
 import {
   Alert,

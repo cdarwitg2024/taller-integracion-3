@@ -1,3 +1,6 @@
+// D16 · Recorrido vigente
+// useCicloIntentoCompra coordina el reinicio del intento por cuenta y carrito. Delega en src/services/intentoCompra.ts (reiniciarIntentoCompra) para conservar compras inciertas cuando corresponde.
+
 import { useCallback, useEffect, useRef } from 'react';
 import { reiniciarIntentoCompra } from '../services/intentoCompra';
 

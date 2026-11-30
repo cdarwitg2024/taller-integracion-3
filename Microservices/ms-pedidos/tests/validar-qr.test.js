@@ -1,3 +1,5 @@
+// Los casos de entrega llaman a ../src/modules/pedidos/pedidos.service.js (validarQr) y comprueban el
+// resultado de confirmar_entrega_pedido, incluidos los escaneos repetidos.
 'use strict';
 
 const request = require('supertest');

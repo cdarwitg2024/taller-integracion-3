@@ -1,3 +1,5 @@
+// obtenerInfoCafeteria reúne los datos de la cafetería usados por ../services/impresionService.js y
+// ../services/boletaPdfService.jsx al componer la boleta.
 /**
  * Mapeo y resolución de información tributaria y de sucursal propia de cada cafetería.
  * Cada cafetería cuenta con su propio RUT, dirección de sucursal (SUC), ciudad y número de caja,

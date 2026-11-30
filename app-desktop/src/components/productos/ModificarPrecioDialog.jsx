@@ -1,3 +1,5 @@
+// handlePrecioChange recoge el importe. handleGuardar valida y llama a ../../services/productos.js
+// (updatePrecio) antes de notificar el resultado al catálogo.
 import { useState, useEffect, useMemo } from 'react';
 import {
   Dialog,

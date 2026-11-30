@@ -1,3 +1,5 @@
+// loadConfig lee el vínculo. handleSave y handleDesvincular llaman a ../../services/telegram_dueno.js
+// (guardarConfiguracion y desvincular) y actualizan el diálogo.
 import { useState, useEffect } from 'react';
 import {
   Dialog,

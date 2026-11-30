@@ -1,3 +1,6 @@
+// Los casos de campañas y dashboard cambian una condición en una copia temporal. tests/campanas.test.cjs
+// y tests/dashboard.test.cjs de app-desktop deben detectar la versión incorrecta o la respuesta
+// obsoleta.
 // Cada defecto se introduce en una copia aislada; se exige una aserción fallida.
 const fs = require('node:fs');
 const path = require('node:path');

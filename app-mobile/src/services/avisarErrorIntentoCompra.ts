@@ -1,3 +1,6 @@
+// D16 · Recorrido vigente
+// avisarErrorIntentoCompra identifica errores del intento. ofrecerResolverIntento presenta las acciones de continuar a Pedidos o resolver el bloqueo mediante callbacks de App.tsx.
+
 import { Alert } from 'react-native';
 import { ErrorIntentoCompra } from './intentoCompra';
 

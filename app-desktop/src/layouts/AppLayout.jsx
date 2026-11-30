@@ -1,3 +1,6 @@
+// D16 · Recorrido vigente
+// AppLayout reúne Sidebar y el contenido de la ruta del dueño. El enrutado de app.jsx entrega la página que debe renderizar.
+
 import { Box } from '@mui/material';
 import Sidebar from '../components/sidebar';
 import { kdsColors } from '../theme/theme';

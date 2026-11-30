@@ -1,3 +1,5 @@
+// loadData consulta ../../services/botService.js (checkHealth) y ../../services/telegram_dueno.js
+// (getConfiguracion) para mostrar el estado del bot y del vínculo.
 import { useState, useEffect } from 'react';
 import {
   Box,

@@ -1,3 +1,6 @@
+// D16 · Recorrido vigente
+// PaymentScreen valida la tarjeta de prueba y confirma el pago simulado mediante onPagoExitoso. WalletScreen.tsx monta este formulario y procesa el monto con handleRecarga.
+
 import React, { useState, useRef } from 'react';
 import {
   View,

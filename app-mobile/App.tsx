@@ -1,4 +1,12 @@
+// handleDeepLink procesa la URL inicial y los enlaces recibidos con la app abierta. Canjea el código
+// PKCE con auth.exchangeCodeForSession o restaura los tokens con auth.setSession. Al obtener una sesión,
+// actualiza el estado de App.
 import React, { useEffect, useRef, useState } from 'react';
+// D16 · Recorrido vigente
+// AppContent coordina la sesión y el carrito. handleCheckout revalida el stock y llama a src/services/crearPedidoDesdeCarrito.ts (crearPedidoDesdeCarrito).
+// Ante un total cambiado, solicitarNuevoTotal pide confirmación explícita. recuperarCompra llama a src/services/recuperarCompraCotizada.ts y publica el comprobante en PedidosScreen.
+// clearCart limpia el carrito tras confirmar y conserva los intentos inciertos. El saldo confirmado por PedidosScreen se comunica a WalletScreen para la cuenta activa.
+
 import {
   ActivityIndicator,
   AppState,

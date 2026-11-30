@@ -1,4 +1,13 @@
+// mapPedido conserva los precios y subtotales registrados en detalles_pedido. abrirPedido selecciona el
+// pedido cuyo comprobante o credencial se muestra aquí.
+/* solicitarCancelacion comprueba que el pedido esté pendiente y pide confirmación. Envía PATCH
+ * /api/pedidos/:id/estado mediante ../services/backendClient.ts (apiPatch) y contempla el respaldo
+ * cancelar_pedido. */
 import React, { useEffect, useLayoutEffect, useState, useCallback, useRef } from 'react';
+// D16 · Recorrido vigente
+// descuentoHistorico compara el detalle persistido con el total cobrado. abrirPedido muestra el comprobante o las credenciales persistidas en el detalle de esta pantalla.
+// solicitarCancelacion llama a PATCH /api/pedidos/:id/estado o a cancelar_pedido. Refleja la cancelación confirmada y comunica saldo_nuevo a App.tsx cuando existe.
+
 import {
   View,
   Text,

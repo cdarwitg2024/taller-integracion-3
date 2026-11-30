@@ -1,3 +1,10 @@
+# handle_boton_acceso_rapido y handle_callback_query seleccionan la consulta. cmd_suscribir y
+# cmd_desuscribir cambian las notificaciones mediante app/infrastructure/subscriber_repo.py (add y
+# remove).
+# cmd_stock_general identifica al dueño. responder_stock_general consulta
+# app/infrastructure/database.py (obtener_stock_general), formatea el inventario y responde en el
+# chat con enviar_o_editar.
+# cmd_ayuda envía al chat la guía de reposición y el teclado de accesos rápidos.
 import logging
 from datetime import datetime, timezone
 from typing import Dict, Any, List, Optional

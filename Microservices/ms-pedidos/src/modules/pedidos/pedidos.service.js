@@ -1,4 +1,10 @@
+/* En confirmarPago, la integración V10 interpreta la respuesta de procesar_pago. En validarQr, V11
+ * delega la entrega y la habilitación de la comisión a confirmar_entrega_pedido. */
 'use strict';
+
+// D16 · Recorrido vigente
+// confirmarPago delega en procesar_pago con la clave de reintento. La confirmación cotizada recupera el pedido guardado antes de volver a comprobar el catálogo.
+// La respuesta vuelve a pedidos.controller.js y al cliente de app-mobile/src/services/recuperarCompraCotizada.ts.
 
 /**
  * Lógica de pedidos de ms-pedidos.

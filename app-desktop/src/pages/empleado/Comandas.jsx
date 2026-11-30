@@ -1,3 +1,5 @@
+// handleCambiarEstado envía la transición a ../../services/pedidosService.js (updateEstado) y aplica el
+// pedido devuelto al tablero.
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { Alert, Box, Button, CircularProgress, Typography } from '@mui/material';
 

@@ -1,3 +1,7 @@
+// cambiarCafeteria invalida la consulta anterior. ejecutarCarga lee ./pedidosService.js (getAll) y reúne
+// los indicadores. refrescar repite la consulta y desmontar invalida resultados pendientes.
+/* crearCargadorDashboard coordina la carga de los datos del panel y descarta respuestas antiguas
+ * al cambiar de cafetería. El resultado vigente se publica en el estado del dashboard. */
 import { pedidosService as pedidosServiceOriginal } from './pedidosService';
 import { resumenComisiones as resumenComisionesOriginal } from './resumenComisiones';
 

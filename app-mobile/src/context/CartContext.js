@@ -1,3 +1,7 @@
+// D16 · Recorrido vigente
+// CartProvider hidrata el carrito. guardarCarrito persiste los productos y la reconfirmación en AsyncStorage.
+// setCart, setCodigo y guardarCotizacion delegan en estadoCodigoCarrito.js (actualizarEstadoCarrito) y publican el estado por useCart.
+
 import React, { createContext, useState, useReducer, useContext, useEffect, useCallback } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { crearEstadoCarrito, actualizarEstadoCarrito } from './estadoCodigoCarrito';

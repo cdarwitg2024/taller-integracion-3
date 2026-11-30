@@ -1,4 +1,10 @@
+// Dashboard conecta la cafetería activa con ../../services/cargadorDashboard.js
+// (crearCargadorDashboard). VistaDashboard presenta los indicadores, la carga y el reintento.
 import { useState, useEffect, useRef } from 'react';
+// D16 · Recorrido vigente
+// Dashboard obtiene el contexto de la cafetería y activa services/cargadorDashboard.js (crearCargadorDashboard).
+// VistaDashboard diferencia carga, error y estado listo. Los indicadores se muestran a partir del estado de la consulta vigente.
+
 import { Box, Grid, Alert, Button, LinearProgress, Typography } from '@mui/material';
 
 import { supabase, isSupabaseConfigured } from '../../services/supabaseClient';

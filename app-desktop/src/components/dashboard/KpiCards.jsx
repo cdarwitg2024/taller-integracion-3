@@ -1,3 +1,4 @@
+// KpiCards transforma las estadísticas recibidas en los indicadores visibles del panel.
 // ─── Componente: Tarjetas KPI (Panel Dueño) ─────────────────────────────────
 // Tarjetas de indicadores principales con diseño normalizado.
 

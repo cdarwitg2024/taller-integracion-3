@@ -1,3 +1,5 @@
+// parsearFecha interpreta la fecha recibida. formatearHora y formatearHoraBucket devuelven la hora de
+// presentación para las vistas y los gráficos.
 /**
  * Utilidades para manejo robusto de fechas y horas en CoffeeFaster.
  * Corrige el desfase de 3 horas (UTC vs Hora local de Chile / navegador),

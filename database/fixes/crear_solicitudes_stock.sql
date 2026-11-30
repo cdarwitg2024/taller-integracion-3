@@ -1,3 +1,6 @@
+-- D16 · Recorrido vigente
+-- Crea solicitudes_stock y las políticas que delimitan lectura, creación y resolución. app-desktop/src/services/solicitudes_stock.js consulta las filas desde el panel del dueño.
+
 -- ============================================================
 -- T17: Solicitudes de reposicion de stock
 -- ============================================================

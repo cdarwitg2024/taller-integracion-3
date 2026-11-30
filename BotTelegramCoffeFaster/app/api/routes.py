@@ -1,3 +1,5 @@
+# root identifica la API y health_check devuelve su estado. recibir_alerta_stock y simular_alerta_prueba
+# delegan en app/services/alert_service.py (procesar_alerta) y responden al cliente HTTP.
 from datetime import datetime, timezone
 from fastapi import APIRouter, Request, status
 from app.domain.models import AlertaStockPayload, AlertaResponse, ProductoData

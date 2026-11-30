@@ -54,7 +54,10 @@ test('KDS muestra la espera desde la creación del pedido con unidades explícit
     '../utils/dateUtils': dateUtils,
     '../design/tokens': { COLORS: { textPrimary: '#000' } },
   }).default;
-  const hora = (creado_en) => React.createElement(TimeAgo, { key: creado_en, pedido: { creado_en } });
+  const hora = (creado_en, extra = {}) => React.createElement(TimeAgo, {
+    key: `${creado_en}-${extra.hora}`,
+    pedido: { creado_en, ...extra },
+  });
   let tree;
   act(() => { tree = create(hora('2026-11-28T15:00:00-03:00')); });
   t.after(() => act(() => tree.unmount()));
@@ -63,6 +66,10 @@ test('KDS muestra la espera desde la creación del pedido con unidades explícit
   assert.match(textoRenderizado(tree.toJSON()), /7 min 5 s/);
   act(() => tree.update(hora('2026-11-28T19:34:55Z')));
   assert.match(textoRenderizado(tree.toJSON()), /5 s/);
+  act(() => tree.update(hora(undefined, { hora: '19:27' })));
+  assert.match(textoRenderizado(tree.toJSON()), /8 min 0 s/);
+  act(() => tree.update(hora(null, { hora: '25:99' })));
+  assert.match(textoRenderizado(tree.toJSON()), /Sin fecha/);
 });
 
 const KdsTopBar = props => React.createElement('kdstopbar', { 'data-conexion': props.conexion },
