@@ -1,6 +1,20 @@
 # Freeze de main, evidencia y ensayo HPA
 
-Plan revisado el **29 de noviembre de 2026** (America/Santiago). El freeze aún no se ha iniciado. Al iniciarlo, registrar la fecha y hora de inicio, la hora de término 48 horas después y el SHA completo de `main`.
+Plan revisado el **29 de noviembre de 2026** y registro actualizado el **30 de noviembre de 2026** (America/Santiago).
+
+## Evidencia del 30 de noviembre de 2026
+
+- [PR #134](https://github.com/cdarwitg2024/taller-integracion-3/pull/134) integrado. `refs/heads/main` en el remoto apunta a `c80c2642601f99a32640af832819e90bdf48da6b`.
+- La ventana de congelación del código se cuenta desde el merge, el **30 de noviembre a las 01:19:59**, hasta el **2 de diciembre a las 01:19:59**, hora de Santiago. El rollout de los tres microservicios se verificó posteriormente.
+- Las tres imágenes se construyeron desde un archivo Git del SHA de `main`. La etiqueta OCI `org.opencontainers.image.revision` coincide con ese SHA. Docker Hub publicó los índices y Kubernetes fijó los manifiestos `linux/amd64` por digest.
+
+| Servicio | Digest del índice publicado | Digest del Deployment y del Pod listo |
+|---|---|---|
+| `ms-cafeterias` | `sha256:f6ccbab333c3742a9c8048783a317ffa596cd5beafa1755844fbb5233337d8ed` | `sha256:18165fbbc3f250232ff999a62ce7eb60bfcc24d332b85c5410a98409215e5490` |
+| `ms-menus` | `sha256:f5a9401aab674afd11a3ee82d002f2b35195b0bfb0702db41032043299fe728e` | `sha256:9f5443d5256efc8d736a514bd01157cdd998c85d0feca873e03649a9a19fee7a` |
+| `ms-pedidos` | `sha256:cac0cea54104d49215f370148e662111a4d36f929870cc87d061c5a4eb95385a` | `sha256:5fb97eeac5dc241a1b51bcc0d361313aab59a48005e1518a34b5a6bddf286ca9` |
+
+Cada Deployment tenía una réplica lista con el digest previsto y un solo Pod activo tras terminar el rollout. El corte de afiliaciones y la comparación del gateway activo con el manifiesto de `main` siguen pendientes. También queda pendiente probar un retiro real con el `ms-pedidos` desplegado.
 
 ## Estado previo al cierre
 
@@ -24,7 +38,7 @@ Al cerrar la versión, registrar en esta guía el SHA final, el run de publicaci
 ## Guion de lectura (1–2 minutos)
 
 ~~~powershell
-git rev-parse main
+git ls-remote origin refs/heads/main
 git log -1 --oneline main
 git status --short
 kubectl -n student-cdarwitg get deploy -o custom-columns='NOMBRE:.metadata.name,IMAGEN:.spec.template.spec.containers[*].image,READY:.status.readyReplicas'
