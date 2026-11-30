@@ -1,3 +1,12 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
+ * Implementación y ajustes conservados; el archivo puede tener aportes posteriores de otros integrantes.
+ * idValido/porcentaje/campanaValida: validan identificadores, tasas y pertenencia de la respuesta.
+ * filtrarCampanasActivas: aplica estado, inicio inclusivo y fin exclusivo.
+ * listarCafeteriasAfiliados/listarCampanasActivas: consumen los listados y devuelven datos validados.
+ * Continúa: services/backendClient.ts::apiGet -> GET /api/cafeterias y GET /api/afiliados/cafeterias/:id/campanas (C04); OportunidadesScreen consume el resultado.
+ * Evidencia: df4fa67. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
 import { apiGet } from './backendClient';
 
 export type CafeteriaAfiliados = { id: number; nombre: string };

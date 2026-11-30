@@ -1,3 +1,10 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
+ * Implementación y ajustes conservados; el archivo puede tener aportes posteriores de otros integrantes.
+ * validarMontoRetiroSimulado: exige monto entero positivo no superior al disponible; el destino actual DESTINO_WALLET fue añadido posteriormente por otro integrante.
+ * Continúa: screens/afiliaciones/SolicitudRetiroSimulado.js::revisar usa la validación; no envía ni descuenta dinero.
+ * Evidencia: 49efb97. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
 export const DESTINO_WALLET = 'Wallet de compras';
 
 export function validarMontoRetiroSimulado(valor: string, disponible: number): { monto: number | null; error: string } {

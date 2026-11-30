@@ -1,3 +1,10 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
+ * Cambios parciales S2 en formato/presentación; no se atribuye el parseo posterior completo de fechas.
+ * formatTimeAgo: formato inicial de tiempo transcurrido, ampliado posteriormente por otro integrante; TimeAgo mantiene el texto mediante un intervalo que se libera al desmontar.
+ * Continúa: components/PedidoCard.jsx::PedidoCard consume TimeAgo; el contador termina en el Typography local y no altera pedidos.
+ * Evidencia: f3aa692. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
 // TimeAgo toma el instante inicial con parseInicio y muestra el tiempo transcurrido calculado por
 // formatTimeAgo.
 import { useEffect, useMemo, useState } from 'react';

@@ -1,3 +1,10 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
+ * Implementación y ajustes conservados; el archivo puede tener aportes posteriores de otros integrantes.
+ * consultarRetirosAfiliado: completa páginas de retiros propios con count exacto, valida referencias e identifica rechazos por estado HTTP además de error.code.
+ * Continúa: lib/sesion.js::leerConRenovacion -> lib/supabase.ts::supabase.from(retiros_afiliado); RetirosAfiliado recibe el historial validado.
+ * Evidencia: 8afd8b7, da6fb72. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
 import { supabase } from '../lib/supabase';
 import { leerConRenovacion } from '../lib/sesion';
 

@@ -1,3 +1,10 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
+ * Implementación y ajustes conservados; el archivo puede tener aportes posteriores de otros integrantes.
+ * Cafeteria: contrato de datos del catálogo, con identificador y datos opcionales de la cafetería; no ejecuta procesos.
+ * Continúa: App.tsx::handleSelectCafeteria y screens/MenuScreen.js::MenuScreen consumen el tipo recibido del catálogo.
+ * Evidencia: 64fccb5, b898d03. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
 export interface Cafeteria {
   /**
    * En la base `cafeterias.id` es un bigint, así que el tipo correcto es

@@ -1,3 +1,12 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
+ * Implementación y ajustes conservados; el archivo puede tener aportes posteriores de otros integrantes.
+ * MisAfiliacionesScreen: entrada única a oportunidades, códigos, ganancias e historial según afiliaciones aprobadas.
+ * recargar: consulta el perfil y avanza la revisión financiera al iniciar el refresco; alSolicitar integra la solicitud confirmada.
+ * volver: retorna al inicio de afiliaciones o al perfil; los efectos liberan listeners y descartan consultas anteriores al desmontar.
+ * Continúa: services/afiliaciones.ts::consultarAfiliaciones -> GET /api/afiliados/mi-perfil; recargar actualiza SaldoAfiliado, RetirosAfiliado y ComisionesAfiliado de screens/afiliaciones/.
+ * Evidencia: a7789d3, 54e4273, c368593, df4fa67. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, AppState, BackHandler, ScrollView, TouchableOpacity, View, Text, StyleSheet } from 'react-native';
 import Header from '../components/Header';

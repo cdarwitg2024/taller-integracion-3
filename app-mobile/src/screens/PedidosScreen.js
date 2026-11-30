@@ -1,3 +1,11 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
+ * Aporte parcial T14; cancelación, reembolsos, sincronización y detalle QR posteriores son compartidos.
+ * normalizarEstado/esActivo: clasifican pedidos activos frente a entregados/cancelados; mapPedido conserva la adaptación de registros.
+ * PedidosScreen: separación S1 de activos/inactivos y boleta sin credenciales utilizables para estados terminales.
+ * Continúa: lib/supabase.ts::supabase.from(pedidos) alimenta el listado y el detalle termina en el render de PedidosScreen.
+ * Evidencia: 8ed3e8c. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
 // mapPedido conserva los precios y subtotales registrados en detalles_pedido. abrirPedido selecciona el
 // pedido cuyo comprobante o credencial se muestra aquí.
 /* solicitarCancelacion comprueba que el pedido esté pendiente y pide confirmación. Envía PATCH

@@ -1,3 +1,10 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
+ * Pruebas con respuestas controladas; no acreditan un APK, una operación Cloud ni la implementación del servidor.
+ * texto: recoge el texto visible.
+ * Continúa: app-mobile/src/screens/MisAfiliacionesScreen.js::MisAfiliacionesScreen -> SaldoAfiliado/SolicitudRetiroSimulado; el recorrido termina en las aserciones test/test.each del mismo archivo.
+ * Evidencia: fbfe3b7. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
 import React from 'react';
 import { Text, TouchableOpacity } from 'react-native';
 import { act, create } from 'react-test-renderer';

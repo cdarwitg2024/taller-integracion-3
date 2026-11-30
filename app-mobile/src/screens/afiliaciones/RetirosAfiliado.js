@@ -1,3 +1,10 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
+ * Implementación y ajustes conservados; el archivo puede tener aportes posteriores de otros integrantes.
+ * RetirosAfiliado: muestra importe, fecha y estado; filtra por referencia y actualiza al confirmar un retiro, conservando el aislamiento de respuestas.
+ * Continúa: services/retirosAfiliado.ts::consultarRetirosAfiliado; seleccion/onVerHistorial desde MisAfiliacionesScreen fija la búsqueda y el resultado termina en el listado local.
+ * Evidencia: 8afd8b7, f080c34. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Text, TextInput, TouchableOpacity, View, StyleSheet } from 'react-native';
 import { consultarRetirosAfiliado } from '../../services/retirosAfiliado';

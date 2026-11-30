@@ -1,3 +1,10 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
+ * Base S1; el reenvío de confirmación y ajustes posteriores de identidad son compartidos.
+ * LoginScreen/handleLogin: formulario de acceso, validación de campos y solicitud de sesión a Supabase Auth.
+ * Continúa: app-mobile/src/lib/supabase.ts::supabase.auth.signInWithPassword; App.tsx::AppContent observa la sesión y abre el catálogo.
+ * Evidencia: 4136326, 98455c9, 925b1c6. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
 // handleResendConfirmation solicita otro correo a Supabase Auth y muestra el resultado en el formulario.
 // Al abrir el enlace, ../../App.tsx (handleDeepLink) procesa la sesión.
 import React, { useState } from 'react';

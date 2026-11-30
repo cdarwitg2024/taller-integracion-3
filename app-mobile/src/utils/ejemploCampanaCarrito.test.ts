@@ -1,3 +1,10 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
+ * Pruebas con respuestas controladas; no acreditan un APK, una operación Cloud ni la implementación del servidor.
+ * test/test.each: escenarios y aserciones de este archivo; no implementan funciones de producción.
+ * Continúa: app-mobile/src/utils/ejemploCampanaCarrito.ts; el recorrido termina en las aserciones test/test.each del mismo archivo.
+ * Evidencia: 693645b. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
 import { ejemploCampanaCarrito } from './ejemploCampanaCarrito';
 
 const campana = { tipo: 'carrito_completo', tasa_descuento: 15, tasa_comision: 10 };

@@ -1,3 +1,10 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
+ * Ajustes parciales de layout S2; no atribuye las funcionalidades de cada página hija.
+ * AppLayout: estructura inicial del KDS y panel con cabecera, menú y contenido sin duplicar la navegación.
+ * Continúa: components/sidebar.jsx::Sidebar y children provenientes de app.jsx::AuthenticatedLayout; termina en la composición visual.
+ * Evidencia: 8e898fd, 841375d. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
 // D16 · Recorrido vigente
 // AppLayout reúne Sidebar y el contenido de la ruta del dueño. El enrutado de app.jsx entrega la página que debe renderizar.
 

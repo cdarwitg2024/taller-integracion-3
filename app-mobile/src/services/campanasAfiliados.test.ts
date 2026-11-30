@@ -1,3 +1,10 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
+ * Pruebas con respuestas controladas; no acreditan un APK, una operación Cloud ni la implementación del servidor.
+ * responder: prepara una respuesta controlada.
+ * Continúa: app-mobile/src/services/campanasAfiliados.ts; el recorrido termina en las aserciones test/test.each del mismo archivo.
+ * Evidencia: df4fa67. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
 import { ApiError } from './backendClient';
 import { listarCafeteriasAfiliados, listarCampanasActivas } from './campanasAfiliados';
 import { supabase } from '../lib/supabase';

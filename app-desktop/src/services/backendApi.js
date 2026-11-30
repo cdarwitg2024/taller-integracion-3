@@ -1,3 +1,11 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
+ * Aporte S2-T9 al transporte autenticado; la operación servidor y cambios posteriores no son autoría completa de Ariel.
+ * getAccessToken: recupera el JWT de la sesión; request lo incorpora a las solicitudes y distingue falta de autorización.
+ * validarQr: envía la credencial con Authorization y devuelve la validación o su rechazo sin inventar una entrega local.
+ * Continúa: services/supabase.js::supabase.auth.getSession; cambiarEstadoPedido -> PATCH /api/pedidos/:id/estado y validarQr -> POST /api/pedidos/validar-qr en ms-pedidos.
+ * Evidencia: 27f3a21. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
 export const BASE_BACKEND =
   import.meta.env?.VITE_BACKEND || 'http://localhost:3000';
 

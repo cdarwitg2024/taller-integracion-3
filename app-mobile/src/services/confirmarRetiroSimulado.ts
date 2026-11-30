@@ -1,3 +1,13 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
+ * Implementación y ajustes conservados; el archivo puede tener aportes posteriores de otros integrantes.
+ * almacenamiento/enOrden: separan la persistencia y serializan operaciones de la misma cuenta.
+ * esComprobante/leer/guardar: validan y conservan monto, clave y comprobante en AsyncStorage.
+ * consultarIntentoRetiro: recupera la solicitud local; confirmarRetiroSimulado persiste antes del POST y mantiene clave ante respuesta incierta.
+ * prepararOtroRetiro: libera el intento confirmado; el descarte explícito de conflictos y el destino Wallet son ampliaciones posteriores de otro integrante.
+ * Continúa: backendClient.ts::apiPost -> POST /api/afiliados/retiros (C15) -> backend-node/src/modules/afiliados/afiliados.routes.js -> RPC traspasar_comisiones_a_wallet; solicitudes previas sin destino conservan registrar_retiro_simulado (V14).
+ * Evidencia: 2ef7006. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { randomUUID } from 'expo-crypto';
 import { ApiError, apiPost } from './backendClient';

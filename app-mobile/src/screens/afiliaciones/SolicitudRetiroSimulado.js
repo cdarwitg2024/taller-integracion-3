@@ -1,3 +1,12 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
+ * Implementación y ajustes conservados; el archivo puede tener aportes posteriores de otros integrantes.
+ * SolicitudRetiroSimulado/revisar: valida y presenta el monto sin escribir; enviar confirma o recupera la misma solicitud con bloqueo de doble envío.
+ * otro: prepara un nuevo retiro solo después del comprobante; el efecto recupera el intento guardado de la cuenta activa.
+ * SolicitudRetiroSimulado: soloComprobante muestra el recibo histórico cuando no hay saldo actual confirmado.
+ * Continúa: utils/retiroSimulado.ts::validarMontoRetiroSimulado y services/confirmarRetiroSimulado.ts::confirmarRetiroSimulado/consultarIntentoRetiro/prepararOtroRetiro; onConfirmado vuelve a SaldoAfiliado.
+ * Evidencia: 2ef7006, 49efb97, 36d75b0, f080c34. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Keyboard, Text, TextInput, TouchableOpacity, View, StyleSheet } from 'react-native';
 import { DESTINO_WALLET, validarMontoRetiroSimulado } from '../../utils/retiroSimulado';

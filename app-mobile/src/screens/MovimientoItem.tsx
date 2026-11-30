@@ -1,3 +1,10 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
+ * Cambio parcial de actividad S1; la presentación y clasificación actuales de Wallet no son autoría completa de Ariel.
+ * MovimientoItem: distinción inicial de identificadores temporales mediante esNuevo al presentar actividad.
+ * Continúa: screens/PerfilScreen.js::PerfilScreen entrega los movimientos; el render termina en esta tarjeta.
+ * Evidencia: fcd13e5. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
 import React, { useEffect, useRef, useState } from 'react';
 import {
   View,

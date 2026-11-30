@@ -1,3 +1,12 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
+ * Pruebas con respuestas controladas; no acreditan un APK, una operación Cloud ni la implementación del servidor.
+ * respuesta: crea una respuesta HTTP controlada.
+ * confirmar: recorre la confirmación del retiro.
+ * cuerpo: inspecciona el cuerpo y la clave enviados.
+ * Continúa: app-mobile/src/services/confirmarRetiroSimulado.ts; el recorrido termina en las aserciones test/test.each del mismo archivo.
+ * Evidencia: 2ef7006. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { randomUUID } from 'expo-crypto';
 import { supabase } from '../lib/supabase';

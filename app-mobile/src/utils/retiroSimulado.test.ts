@@ -1,3 +1,10 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
+ * Pruebas con respuestas controladas; no acreditan un APK, una operación Cloud ni la implementación del servidor.
+ * test/test.each: escenarios y aserciones de este archivo; no implementan funciones de producción.
+ * Continúa: app-mobile/src/utils/retiroSimulado.ts; el recorrido termina en las aserciones test/test.each del mismo archivo.
+ * Evidencia: 49efb97. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
 import { validarMontoRetiroSimulado } from './retiroSimulado';
 
 test.each(['1', '500', '700', ' 500 ', '000500'])('acepta un entero positivo dentro del disponible: %s', valor => {

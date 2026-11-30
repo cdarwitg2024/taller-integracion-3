@@ -1,3 +1,11 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
+ * Tarjeta y ajustes S2; detalle, información adicional y otras correcciones son compartidos.
+ * px: expresa tamaños en píxeles para MUI; PedidoCard presenta la comanda con productos y franja de retiro.
+ * PedidoCard: indicador de retiro próximo actualizado por efecto y bloqueo individual del botón mediante procesando; no cambia el pedido directamente.
+ * Continúa: utils/dateUtils.js::origenRetiroPedido/minutosHastaRetiro; onCambiarEstado vuelve a pages/empleado/Comandas.jsx::handleCambiarEstado.
+ * Evidencia: f3aa692, ac2dc17, 97271a1, 97e2d91. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
 // PedidoCard resume el pedido y delega la apertura del detalle y la transición de estado a los callbacks
 // del tablero ../../src/pages/empleado/Comandas.jsx (handleCambiarEstado).
 // ─── Componente: Tarjeta de Pedido (KDS / Panel Dueño) ──────────────────────

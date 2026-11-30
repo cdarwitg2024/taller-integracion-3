@@ -1,3 +1,11 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
+ * Implementación y ajustes conservados; el archivo puede tener aportes posteriores de otros integrantes.
+ * encode/quote/docker/sql: preparan valores efímeros y operaciones del entorno desechable sin registrar credenciales.
+ * port/waitFor/main: crean recursos, esperan disponibilidad y ejecutan la integración A03; authCall realiza solicitudes de Auth de prueba.
+ * Continúa: app-mobile/src/screens/afiliaciones/OportunidadesIntegracion.test.js; el bloque finally de main elimina los contenedores y archivos temporales propios.
+ * Evidencia: df4fa67. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
 // A03: pantalla Mobile -> gateway -> servicios -> Auth/PostgREST/PostgreSQL reales.
 // Solo crea contenedores, cuentas y datos desechables. No lee .env ni usa Cloud.
 'use strict';

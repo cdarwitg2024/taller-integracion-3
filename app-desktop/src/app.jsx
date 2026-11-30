@@ -1,3 +1,11 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
+ * Autenticación/enrutamiento S2 y modificaciones conservadas; las rutas de campañas y el resto de módulos son compartidos.
+ * rolNormalizado/destinoPorRol: normalizan el rol y resuelven el panel de destino; ProtectedRoute impide abrir un panel de otro rol.
+ * App/syncSession: integración de sesión Supabase y perfil; handleLogin recibe el usuario autenticado sin selector manual de rol.
+ * Continúa: pages/auth/Login.jsx::Login -> services/usuarios.js::login/getPerfilSesion; pages/empleado/Comandas.jsx::Comandas o panel del dueño según destinoPorRol.
+ * Evidencia: ea8c194, 30b04ff, 841375d. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
 // AuthenticatedLayout sincroniza el perfil y ProtectedRoute controla el acceso a la vista solicitada. La
 // ruta de afiliados abre ./pages/dueno/Afiliados.jsx (Afiliados).
 import { useState, useMemo, useEffect } from 'react';

@@ -1,3 +1,10 @@
+/**
+ * A16 | Aportes de Ariel Díaz contrastados con develop aae7605.
+ * Coordinación de pruebas S3; no atribuye la implementación de Auth/RLS o las RPC al autor del escenario.
+ * main: ampliación parcial para iniciar los escenarios móviles A06/A09/A10 a través del gateway y pasarles recursos efímeros.
+ * Continúa: .github/scripts/test-solicitudes-afiliacion-c05.cjs y test-mobile-afiliacion-a06.cjs::module.exports; los demás escenarios y la infraestructura base tienen otros autores.
+ * Evidencia: a7789d3, cf27ea0, 8afd8b7. Inventario: docs/calidad/validacion/A16-Aportes-Ariel-Diaz.md.
+ */
 // C03/C05/C15: gateway nginx -> backend-node (rutas de afiliados migradas)
 // -> Auth/GoTrue y PostgREST reales -> RLS/RPC.
 // Todos los recursos y cuentas se crean en contenedores desechables. Sin .env ni Cloud.
