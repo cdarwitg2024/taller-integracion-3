@@ -1,6 +1,6 @@
 # Estado actual de CoffeeFast
 
-Revisión documental del 11 de noviembre de 2026. El estado del código y las pruebas locales se contrastó con el repositorio. El módulo de campañas de afiliados se añadió el 15 de noviembre y se corrigió el 16 de noviembre; la gestión de solicitudes E10 se registró el 20 de noviembre. Las observaciones de Cloud y Kubernetes conservan la fecha de su verificación.
+Revisión documental del **29 de noviembre de 2026** (America/Santiago). Las evidencias históricas conservan sus fechas. El [plan del freeze](kubernetes/freeze-48h.md) reúne las referencias y las comprobaciones pendientes de la versión.
 
 ## Arquitectura
 
@@ -8,7 +8,7 @@ Revisión documental del 11 de noviembre de 2026. El estado del código y las pr
 - Desktop: React/Vite/Electron. Usa Supabase para lecturas y gestión; estados de pedidos, validación QR y campañas de afiliados se envían al gateway.
 - Gateway Nginx en el código: `/api/cafeterias` → ms-cafeterias:3002, `/api/menus` → ms-menus:3003, `/api/pedidos` → ms-pedidos:3005 y `/api/afiliados` → backend-node:3000. El gateway bloquea el acceso externo a `POST /api/menus/precios`.
 - `backend-node` sigue presente como servidor legacy, conserva el cliente de inventario anterior y ahora sirve las rutas de afiliados con las RPC y RLS de Supabase.
-- El 28 de noviembre se completó la migración local de afiliaciones a `backend-node`. Compose y los manifiestos de Kubernetes dirigen `/api/afiliados` a ese backend. Queda pendiente verificar el cambio de tráfico en el clúster. [Registro de validación](backend-node/guias/README.md#registro-de-validación-de-la-migración-de-afiliaciones).
+- El 28 de noviembre se completó la migración local de afiliaciones a `backend-node`. Compose y los manifiestos de Kubernetes dirigen `/api/afiliados` a ese backend. En la consulta del 29 de noviembre no se observó su Deployment en el namespace. El corte y la verificación de tráfico quedan pendientes. [Estado de Kubernetes](kubernetes/estado-actual.md).
 - KDS abre en **Hoy** según la fecha de creación en Santiago. **Comandas pasadas** permite revisar pedidos anteriores y conservar el acceso a registros sin fecha. Ambos períodos muestran pendientes, en preparación y listos, dentro de la cafetería del empleado. El contador usa `creado_en` y muestra la duración con unidades explícitas en la tarjeta y el detalle.
 - Se retiraron de backend-node el catálogo duplicado, sus dos mocks exclusivos y el endpoint de pago no implementado. Se conserva lo que aún tiene dependencias legacy; ver [alcance del retiro](backend-node/guias/README.md).
 - `BotTelegramCoffeFaster` es un servicio separado para alertas de stock.
@@ -18,6 +18,7 @@ Revisión documental del 11 de noviembre de 2026. El estado del código y las pr
 | Área | Código actual / evidencia | Pendiente |
 |---|---|---|
 | Identidad | Auth UUID → usuarios.auth_user_id → usuarios.id → cafeteria_usuarios | Sin asociación se bloquea la operación; no asumir cafetería 1 |
+| Auditoría de retiro KDS | La entrega guarda QR o token en la misma transacción. El panel del dueño consulta los registros de sus cafeterías. Se verificaron ambos métodos con Auth y PostgREST locales. El operador confirmó la instalación de la RPC auditada en Cloud. [Evidencia](calidad/validacion/revision-pruebas.md#auditoría-de-entregas-qr-y-token--29-de-noviembre-de-2026) | Publicar el parche de `ms-pedidos`, actualizar Desktop y validar un retiro real por cada método |
 | Cotización y compra afiliada (V06/C07) | [RPC de cotización](base-datos/validacion/V06-CAM-288-Cotizacion-carrito.md) en `db_CoffeeFaster` y rutas autenticadas de cotización y confirmación. [Prueba de gateway en Compose](microservicios/validacion/C07-cotizacion-compra-gateway.md) con doble de Supabase. | Publicación SQL; contrato transaccional V07/V08, reversión en PostgreSQL V15 y consumo móvil |
 | Código y cotización del carrito (D02/D03) | El código sigue a la cafetería activa. El carrito muestra los importes de C07, recotiza al quitar el código y envía el total aceptado y la clave de D07 al confirmar una cotización sin código. [Evidencia D03](mobile/validacion/D03-Cotizacion-carrito-completo.md) | Confirmación móvil con código; comprobación visual en dispositivo |
 | Intento de compra (D07) | UUID y cuerpo original persistidos por cuenta/confirmación. Ante un pago incierto ofrece revisar Pedidos sin repetir stock ni POST. Doble toque bloqueado, reinicio persistente y renovación incluso con vaciado agrupado. Diagnóstico y reinicio explícito ante errores locales. [Registro local](mobile/validacion/D07-Clave-intento-compra.md) | Idempotencia transaccional en backend; recuperación automática por clave y comprobación en dispositivo |
@@ -71,6 +72,8 @@ El aviso de voz se dispara por un pedido nuevo recibido por Realtime con voz act
 - **Autorización posterior del usuario: activar en Cloud stock y dependencias del panel.** Ejecutado con respaldo, ensayo reversible y publicación transaccional. La definición Cloud conserva `generar_token_retiro`, `codigo_pedido`, validación de franja y el contrato anterior de credenciales; agrega el alias `codigo_retiro` para Mobile. Ver [promociones y configuración](base-datos/promociones-configuracion-dueno.md).
 
 ## Últimas validaciones registradas
+
+- 29 de noviembre: 172 pruebas de Desktop, 167 de `ms-pedidos`, cinco verificaciones de sensibilidad de escritorio, build Vite y diez escenarios HTTP de auditoría contra Supabase local. Las cifras de las revisiones anteriores se mantienen como referencia histórica.
 
 - Mobile: 68 pruebas en 11 suites, con regresiones de sesión vencida y recuperación de pedidos. Las lecturas reintentan una vez tras renovar el JWT. El flujo de compra y cancelación conserva sus llamadas de escritura sin reintento automático por vencimiento.
 - Desktop: 167 pruebas locales, incluidas 51 de campañas (7 nuevas de E07, 1 de E14, 5 de E08 y 2 de E13), 26 del KDS (24 de cambio de cafetería y 2 de reintentos) añadidas en E04, 16 de gestión de solicitudes añadidas en E10, 18 del resumen de comisiones añadidas en E11, 1 de actualización del resumen añadida en E12, 1 de cotejo añadida en E15, 1 de corrección de diferencias añadida en E09 y 1 de aislamiento entre cafeterías añadida en V02. Backend legacy: 36 pruebas vigentes aprobadas. Microservicios: 214, además de 5 de shared. Telegram: 11, incluida una integración con PostgreSQL.

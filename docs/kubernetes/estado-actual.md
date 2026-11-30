@@ -1,8 +1,20 @@
 # Kubernetes — referencia vigente
 
-Revisión: 1 de noviembre de 2026. Los datos de ejecución siguientes son una observación de esa fecha, no una garantía permanente ni una prueba de origen Git de las imágenes.
+Revisión del **29 de noviembre de 2026** (America/Santiago). Consulta de solo lectura en el contexto `estudiante-cdarwitg`, namespace `student-cdarwitg`.
 
-## Arquitectura y observación
+## Inventario del 29 de noviembre
+
+| Deployment | Imagen declarada | Réplicas listas / deseadas |
+|---|---|---|
+| gateway | `nginx:1.27-alpine` | 1/1 |
+| ms-cafeterias | `cdarwitg2024/ms-cafeterias:68bea2c` | 1/1 |
+| ms-menus | `cdarwitg2024/ms-menus:68bea2c` | 1/1 |
+| ms-pedidos | `cdarwitg2024/ms-pedidos@sha256:e0fe9f4ca21d83709f6c4a2d16af93a44c4ae599052b1ce919da15f018501a01` | 1/1 |
+| ms-afiliados | `cdarwitg2024/ms-afiliados@sha256:d8e28320c2928ef4b235703bf1e6cbeeab3bdd8a463ee0e62172b658a70c2bae` | 0/0 |
+
+El `imageID` del Pod listo de `ms-pedidos` coincide con el digest declarado. La etiqueta OCI de esa imagen identifica el commit `27df7e959a874f84cd656ee9673b7995266bbaef`. El parche de auditoría preparado localmente quedó sin publicar. No se observó un Deployment de `backend-node`; el preflight del CD exige que esté listo y que el gateway enrute las afiliaciones hacia él.
+
+## Observación histórica del 1 de noviembre
 
 Contexto consultado: estudiante-cdarwitg. Namespace de los recursos: student-cdarwitg. No confundir estos dos nombres.
 

@@ -1,6 +1,8 @@
 # CI/CD de CoffeeFast
 
-Revisado el 28 de noviembre de 2026 contra los workflows del repositorio. CI comprueba cambios antes de integrarlos. CD publica las imágenes del commit validado y despliega por digest.
+Revisado el 29 de noviembre de 2026 contra los workflows del repositorio. CI comprueba cambios antes de integrarlos. CD publica las imágenes del commit validado y despliega por digest.
+
+La consulta del clúster del 29 de noviembre no encontró el Deployment `backend-node`, requerido por el preflight de CD Kubernetes. Las verificaciones de la auditoría de entregas corresponden al entorno local. [Estado del clúster](../../kubernetes/estado-actual.md) · [Validación local](../validacion/revision-pruebas.md)
 
 La publicación y el despliegue se inician manualmente en `main` y requieren sus respectivas variables de habilitación. El estado real de esas variables y de los Environments se verifica en GitHub.
 

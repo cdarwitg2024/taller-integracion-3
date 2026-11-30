@@ -1,12 +1,14 @@
 # Despliegue Kubernetes de CoffeeFast
 
-Revisado el 11 de noviembre de 2026 contra los workflows y manifiestos locales. La última inspección documentada del clúster conserva su fecha. Ver [estado observado](../estado-actual.md).
+Revisado el 29 de noviembre de 2026 contra los workflows y manifiestos locales. En la consulta del namespace de ese día, `ms-pedidos` conservaba su imagen anterior y `backend-node` no figuraba como Deployment. [Estado observado](../estado-actual.md)
 
 ## Entrega de una versión de main
 
 1. Ejecutar **CD Docker** en `main` con la publicación habilitada. El workflow exige los cuatro CI y publica un manifiesto `release.json` con el SHA y los digests de los cuatro microservicios.
 2. Ejecutar **CD Kubernetes** para el mismo SHA con el ID del run exitoso y la autorización del workflow. El validador comprueba el manifiesto antes de acceder al clúster y el workflow actualiza las imágenes por digest.
 3. Conservar el SHA, el manifiesto, el resultado del rollout y el `imageID` de los Pods listos como evidencia de trazabilidad. Consultar los pasos y comandos en [CI/CD](../../calidad/ci-cd/CI-CD.md#revisar-errores-y-reconocer-el-commit-desplegado).
+
+El preflight requiere `backend-node` listo y el upstream de afiliaciones cargado en Nginx. El primer corte sigue pendiente en el namespace consultado. [Procedimiento de corte](#primer-despliegue-de-backend-node-para-afiliados)
 
 ## Antes de publicar
 

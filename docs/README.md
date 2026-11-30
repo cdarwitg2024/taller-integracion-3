@@ -2,6 +2,8 @@
 
 [Estado funcional del proyecto](estado-actual.md) · [Estado de Kubernetes](kubernetes/estado-actual.md)
 
+[Preparación del freeze de 48 horas · 29 de noviembre de 2026](kubernetes/freeze-48h.md)
+
 Las guías de operación, investigaciones y evidencias de validación se agrupan por componente. Los informes de tareas anteriores registran el resultado de su entorno y fecha. Las propuestas de arquitectura retirada se conservan como referencia histórica.
 
 [V16 · Resumen de aportes y recorridos de Diego Vásquez San Martín](calidad/V16-aportes-diego-vasquez.md)

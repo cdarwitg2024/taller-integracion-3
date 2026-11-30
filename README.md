@@ -138,6 +138,7 @@ Ver [`docs/kubernetes/operacion/DESPLIEGUE.md`](docs/kubernetes/operacion/DESPLI
 | [`docs/microservicios/operacion/puesta_en_marcha_flujo_pedidos.md`](docs/microservicios/operacion/puesta_en_marcha_flujo_pedidos.md) | Guia completa para levantar el entorno y ejecutar el flujo de pedidos |
 | [`docs/estado-actual.md`](docs/estado-actual.md) | Funcionalidades implementadas y pendientes |
 | [`docs/kubernetes/estado-actual.md`](docs/kubernetes/estado-actual.md) | Estado del cluster Kubernetes |
+| [`docs/kubernetes/freeze-48h.md`](docs/kubernetes/freeze-48h.md) | Plan de freeze, revisión del 29 de noviembre de 2026 |
 
 ## Ejecutar pruebas
 

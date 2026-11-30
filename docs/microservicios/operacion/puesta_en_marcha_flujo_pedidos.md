@@ -1,6 +1,6 @@
 # Puesta en marcha — apps, gateway y Supabase
 
-Revisado el 11 de noviembre de 2026. Ver [estado funcional y pendientes](../../estado-actual.md).
+Revisado el 29 de noviembre de 2026. Ver [estado funcional y pendientes](../../estado-actual.md).
 
 ## Configuración
 
@@ -71,6 +71,8 @@ Para pruebas locales, ver los comandos del documento de estado. La aceptación d
 El lector del KDS envía la credencial y el método (`qr` para cámara o imagen, `token` para ingreso manual) a `POST /api/pedidos/validar-qr`. Para un pedido listo y autorizado, `confirmar_entrega_pedido_auditada` confirma la entrega, habilita la comisión aplicable y guarda el registro en `public.logs_validacion_qr` dentro de una sola transacción. Un segundo intento informa que el pedido ya fue entregado y conserva el registro de éxito original. [Lector KDS](../../../app-desktop/src/components/EscanearQrDialog.jsx) · [Servicio de pedidos](../../../Microservices/ms-pedidos/src/modules/pedidos/pedidos.service.js)
 
 Aplica el ajuste SQL con la tabla `logs_validacion_qr` y la RPC `confirmar_entrega_pedido` ya instaladas, antes de actualizar `ms-pedidos` y el cliente de escritorio. El ajuste conserva la fecha y el motivo históricos en los esquemas que usaban `creado_en` y `motivo_rechazo`. El método histórico que no se guardó se muestra como «Sin registrar». El panel **Logs de validación** actualiza la lista cada diez segundos y limita la lectura a las cafeterías asignadas al dueño. [Ajuste SQL](../../../database/fixes/auditar_entrega_qr.sql) · [Panel del dueño](../../../app-desktop/src/pages/dueno/LogsValidacion.jsx)
+
+El 29 de noviembre el operador confirmó que la función auditada quedó instalada en Supabase Cloud. La imagen del parche quedó construida localmente. La publicación, la actualización de Desktop y la comprobación con un retiro real siguen pendientes. [Registro de validación](../../calidad/validacion/revision-pruebas.md)
 
 Aportes de Diego Vásquez San Martín · c0bb688, 646f97a.
 
